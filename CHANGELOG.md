@@ -28,6 +28,13 @@ Version 2026112900. Animated scenes get explainer-video motion (contract svg-2).
 - New example scene: `examples/svg2-macronutrients.svg` (carbohydrate, protein and fat, with a try-it step).
 - New module `mod_visuallearning/svgmotion`; `svgscene` drives it from the narration hooks the player already calls.
 
+
+### Fixed
+- AI Course Builder: a lesson could be reported as built with no narration at all, when the order for its voice
+  clips failed to go out (for example while the service was busy); nothing was charged, but learners got a silent
+  lesson. The builder now orders any missing narration and pictures again and waits for them, for up to half an
+  hour, before it reports the lesson as built.
+
 ## [1.10.0] - 2026-11-28
 
 Version 2026112800. Brings together "Bring your own AI" (merged to main on 26 November as 2026112600) with Moodle 5.3

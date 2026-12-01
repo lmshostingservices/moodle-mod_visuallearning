@@ -220,7 +220,8 @@ class requests {
      * @return array
      */
     public static function animation_body(stdClass $book, string $prompt, int $maxcredits): array {
-        return ['prompt' => $prompt, 'contract' => lmslabs::animation_contract() ?? lmslabs::ANIMATION_CONTRACT, 'language' => (string)$book->language,
+        $contract = lmslabs::animation_contract() ?? lmslabs::ANIMATION_CONTRACT;
+        return ['prompt' => $prompt, 'contract' => $contract, 'language' => (string)$book->language,
             'learnerLevel' => \mod_visuallearning\local\learner_levels::of($book),
             'teachingApproach' => approaches::of($book)->key(), 'purpose' => 'animation', 'maxCredits' => $maxcredits];
     }
@@ -1322,6 +1323,18 @@ class requests {
                 : $pages * \mod_visuallearning\local\picture_modes::CARDS * lmslabs::approved_price('card');
         }
         return 0;
+    }
+
+    /**
+     * Orders any pictures or narration that the automatic build of a lesson left unmade.
+     *
+     * @param stdClass $book
+     * @param \context_module $context
+     * @param int $userid who confirmed the pages
+     * @param int $budget credits approved beyond the pages' included media
+     */
+    public static function complete_autobuild(stdClass $book, \context_module $context, int $userid, int $budget): void {
+        self::autobuild($book, $context, $userid, $budget);
     }
 
     /**

@@ -198,6 +198,9 @@ class generator {
             return ['status' => 'blocked', 'error' => 'Visual Learning request was not found.', 'retryable' => false];
         }
         if ($request->status === 'completed') {
+            if (self::media_unfinished($book, $cm, $request)) {
+                return ['status' => 'running', 'retryable' => false];
+            }
             $pages = $DB->get_records('visuallearning_pages', ['visuallearningid' => $book->id], 'pagenum ASC');
             $pagecount = count($pages);
             if ($pagecount < 1) {
@@ -346,5 +349,44 @@ class generator {
             return 'advanced';
         }
         return 'adult';
+    }
+
+    /**
+     * Whether the lesson's pictures and narration are still being made.
+     *
+     * The pages are written first, then their media is ordered on its own. If an order failed to go out (for
+     * example a busy service), nothing was charged and the page has no narration, so it is ordered again here.
+     * After half an hour the lesson is reported as built, and any missing media shows to the teacher as usual.
+     *
+     * @param \stdClass $book
+     * @param \cm_info|\stdClass $cm
+     * @param \stdClass $request the completed write request
+     * @return bool
+     */
+    private static function media_unfinished(\stdClass $book, $cm, \stdClass $request): bool {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/visuallearning/lib.php');
+        if (time() - (int)$request->timemodified > 30 * MINSECS) {
+            return false;
+        }
+        $context = \context_module::instance($cm->id);
+        $open = ['visuallearningid' => (int)$book->id, 'status' => 'pending'];
+        if ($DB->record_exists('visuallearning_aireq', $open)) {
+            return true;
+        }
+        \mod_visuallearning\local\media::refresh($book, $context);
+        $where = 'visuallearningid = ? AND (imagestatus = ? OR audiostatus = ?)';
+        $params = [(int)$book->id, VISUALLEARNING_MEDIA_PENDING, VISUALLEARNING_MEDIA_PENDING];
+        $missing = $DB->record_exists_select('visuallearning_pages', $where, $params);
+        if (!$missing) {
+            return false;
+        }
+        $sent = json_decode((string)$request->body, true) ?: [];
+        if (empty($sent['_autobuild'])) {
+            return false;
+        }
+        $budget = (int)($sent['_autobudget'] ?? 0);
+        \mod_visuallearning\local\ai\requests::complete_autobuild($book, $context, (int)$request->userid, $budget);
+        return true;
     }
 }
