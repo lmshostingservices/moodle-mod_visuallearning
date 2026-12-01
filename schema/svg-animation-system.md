@@ -172,6 +172,53 @@ point, not everywhere.
 - Order of drawing: background, subject, labels, guide character last (on top). Give the guide room in every stage.
 - Check each stage at progress 0, .5 and 1, and try it at the ends of each slider, for overlaps and clipping.
 
+SVG-3 CAST (only when the brief says CONTRACT: svg-3; everything in SVG-2 MOTION still applies)
+Real people, hands and faces are drawn by the player, never by you: a figure you draw yourself looks wrong. You only
+say who stands where and what they do. Equipment comes from the LMS Labs library when the brief says LIBRARY:
+available. You draw the setting (room, site, floor, background), diagrams, arrows and labels, as before.
+- PEOPLE. An EMPTY group: <g data-vl-actor="ROLE" .../> (no children). Roles: worker, miner, electrician, nurse,
+  doctor, paramedic, chef, office, teacher, student, scientist, welder, beekeeper, cleaner, farmer, retail, person.
+  Each role is a complete look with the right uniform and PPE.
+  - data-vl-pos-0..3="x y": where the person's FEET touch the ground in each stage (pos-0 = before stage 1; put it
+    off the plate, x -80 or 880, to walk in). The figure is about 210 tall at data-vl-scale="1" (0.6 to 1.4 to suit
+    the scene's depth); its feet are at y, its head about 210 above. Moving between positions, it walks there,
+    facing the way it goes, during data-vl-at="a b" (default "0 .5") of the stage.
+  - data-vl-face="left" or "right" (default right); data-vl-face-N to turn in a stage.
+  - data-vl-pose-N="p1 p2 ...": the poses of stage N in turn, each held for an equal share of the stage (blend
+    smoothly). data-vl-pose-0 is the pose before stage 1 (default stand). Poses: stand, talk, present, point, wave,
+    think, reach, carry, lift (knees bent, back straight), bend (bending at the back: the wrong way to lift), crouch,
+    kneel, cpr (kneeling, arms straight), inspect (looking down at something held), push, pull, climb, sit, type,
+    weld, slip (feet sliding out), fall (lying on the back), hurt, stop (hand up), shrug, cheer. Moving poses: walk,
+    run, scrub, compress (CPR compressions), nod, gesture. Walking with another pose keeps that pose's arms.
+  - data-vl-mood-N="m1 m2": faces in turn: happy, neutral, talk (speaking), focus, worried, alarmed, pain.
+  - data-vl-point-N="x y; x y": the near arm points at these scene points in turn during stage N.
+  - data-vl-hold="clipboard|phone|tablet|spanner|torch|cup|box|hose|pen|torchwelder|smoker|frame|mop": an object in
+    the near hand.
+  - data-vl-look="skin:1-6 hair:short|crop|side|curly|long|bun|pony|hijab|bald top:#hex bottom:#hex hat:#hex
+    add:gloves,goggles remove:hardhat": changes to the role's look. Vary skin tones and hair across a lesson's people;
+    keep each person's look the same on every page.
+  - A person is in the same group as the scene, so the camera, show and hide apply to it. Leave room for the figure
+    (about 90 wide, 210 tall at scale 1) and never let it cover a label. Use at most three people per scene.
+- LIBRARY OBJECTS (only when LIBRARY: available). An EMPTY group: <g data-vl-asset="NAME" data-vl-desc="..."
+  data-vl-h="H" transform="translate(x y)"/>. NAME: one or two lower-case words joined by hyphens, the common name
+  (forklift, haul-truck, beehive, cpr-manikin, welding-bench, wet-floor-sign, ladder, wall-clock, fire-extinguisher,
+  microscope ...). data-vl-desc: up to 15 words saying exactly which kind and view (for example "counterbalance
+  forklift, side view"). The object is drawn side-on, facing right, with its bottom centre at the group's origin (so
+  translate to the point where it stands on the ground); data-vl-h is its height in scene units (or data-vl-w its
+  width); add data-vl-flip="1" to face left. Never draw anything inside the group.
+  - Parts that must move: data-vl-parts="forks mast" lists them (one word each). Move them with
+    data-vl-set-N="forks:1 mast:.5" on the object: each part goes from 0 (rest) to 1 (fully moved: forks raised,
+    lid open, tray tipped, chest pressed) during data-vl-at of stage N (default "0 .7"); data-vl-set-0 is the start.
+    A clock's hands go round once (hour) or twelve times (minute) from 0 to 1.
+  - Draw the object yourself only when it is the subject being explained in detail (a diagram of a heart, an
+    engine's cylinder): library objects are for equipment in a scene.
+- EFFECTS. <g data-vl-fx="sparks|smoke|steam|drips|fire" transform="translate(x y)"/> at the source (empty group;
+  smoke and steam rise from it, drips fall, sparks spray). data-vl-amount="2-14". Show and hide them with
+  data-vl-show and data-vl-hide. data-vl-fx="flow" on a group of stroked paths makes dashes flow along them.
+- Draw order: background, setting, objects and people in depth order (further away first), labels last. A person
+  kneeling beside something on the floor (a casualty, a manikin, a pipe) is behind it: write the person first.
+  Keep every person inside each stage's camera when the card is about what they do.
+
 KEEP IT SMALL (every token counts)
 - Reuse shapes with <defs> and <use>; prefer rect, circle, ellipse and line to long paths; whole-number
   coordinates; short ids and class names; no comments; one <style> element.

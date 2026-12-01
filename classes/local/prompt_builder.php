@@ -828,8 +828,11 @@ SHAPE;
         if (($own = self::teacher_instructions($book, 600)) !== '') {
             $lines[] = 'TEACHER\'S INSTRUCTIONS (follow them unless they conflict with accuracy or safety): ' . $own;
         }
-        if (ai\lmslabs::animation_contract() === ai\lmslabs::ANIMATION_CONTRACT_MOTION) {
+        $contract = ai\lmslabs::animation_contract();
+        if ($contract === ai\lmslabs::ANIMATION_CONTRACT_MOTION) {
             $lines = array_merge($lines, self::svg2_lines($book));
+        } else if ($contract === ai\lmslabs::ANIMATION_CONTRACT_CAST) {
+            $lines = array_merge($lines, self::svg3_lines($book, !\mod_visuallearning\byok::local(ai\requests::ANIMATION)));
         }
         $lines[] = 'Use only facts the cards give; never invent numbers. Answer with the SVG only.';
         $out = implode("\n", $lines);
@@ -859,6 +862,26 @@ SHAPE;
             'TRY IT: add one when the concept has one or two numbers a learner could change and see the effect; otherwise '
                 . 'leave it out.',
         ];
+    }
+
+    /**
+     * The svg-3 lines of a scene brief: the svg-2 motion layer, plus the cast (rigged people drawn by the player) and,
+     * when LMS Labs draws the scene, objects from its shared asset library.
+     *
+     * @param \stdClass $book
+     * @param bool $library whether LMS Labs draws the scene (and so can fill data-vl-asset objects from its library)
+     * @return string[]
+     */
+    public static function svg3_lines(\stdClass $book, bool $library): array {
+        $lines = self::svg2_lines($book);
+        $lines[1] = 'CONTRACT: svg-3 (use the SVG-2 MOTION tags and the SVG-3 CAST).';
+        $lines[] = 'CAST: never draw a person, a hand or a face yourself. Every person is a data-vl-actor with a role, '
+            . 'poses and moods for each stage; give the lesson\'s people the same role and look on every page.';
+        $lines[] = $library
+            ? 'LIBRARY: available. Place equipment, vehicles, animals and tools as data-vl-asset objects (name, short '
+                . 'description, the parts that must move); draw only the setting, diagrams and labels yourself.'
+            : 'LIBRARY: none. Draw objects yourself; people are still data-vl-actor.';
+        return $lines;
     }
 
     /**

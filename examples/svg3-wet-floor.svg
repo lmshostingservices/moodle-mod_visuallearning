@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-labelledby="t d" class="stage-all" data-stage-seconds="6" data-vl-camera-1="0 0 800 560" data-vl-camera-2="190 150 560 392" data-vl-camera-3="0 0 800 560">
+<title id="t">Slips on wet floors</title>
+<desc id="d">A worker reading a clipboard walks through a warehouse towards an unmarked spill. Their feet slide out on the wet floor and they fall backwards. A cleaner then mops the spill and puts out a yellow wet-floor sign, and the worker gets back up.</desc>
+<style>
+text{font-family:"VL Sans","Plus Jakarta Sans","Segoe UI",Roboto,system-ui,sans-serif}
+.k{font-size:9.5px;font-weight:700;letter-spacing:.13em;fill:#64748b}
+.n{font-size:13.5px;font-weight:700;fill:#0f172a}
+.card{fill:#fff;stroke:#e2e8f0}
+.lead{stroke:#94a3b8;stroke-width:1.4;fill:none;stroke-linecap:round}
+.pin{fill:#0f172a;stroke:#fff;stroke-width:2}
+.ti{font-size:24px;font-weight:800;fill:#0f172a;letter-spacing:-.02em}
+.eb{font-size:11px;font-weight:800;letter-spacing:.16em;fill:#e11d48}
+</style>
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#dfe6ee"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#b6c2d1"/></linearGradient>
+<radialGradient id="wet" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#e0f2fe"/><stop offset=".6" stop-color="#7dd3fc" stop-opacity=".75"/><stop offset="1" stop-color="#38bdf8" stop-opacity=".55"/></radialGradient>
+<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0f172a" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0f172a" flood-opacity=".09"/></filter>
+<g id="box"><rect width="46" height="34" rx="2" fill="#c08a4b"/><rect x="17" width="12" height="34" fill="#d9a066" opacity=".6"/></g>
+</defs>
+<rect width="800" height="400" fill="url(#wall)"/>
+<rect y="400" width="800" height="160" fill="url(#floor)"/>
+<path d="M0 400H800" stroke="#94a3b8" stroke-width="2"/>
+<g fill="none" stroke="#f59e0b" stroke-width="6"><path d="M40 230V400M200 230V400M600 230V400M760 230V400"/></g>
+<g fill="none" stroke="#1d4ed8" stroke-width="7"><path d="M34 260H206M34 330H206M594 260H766M594 330H766"/></g>
+<use href="#box" x="50" y="226"/><use href="#box" x="110" y="226"/><use href="#box" x="70" y="296"/><use href="#box" x="140" y="296"/>
+<use href="#box" x="610" y="226"/><use href="#box" x="690" y="296"/><use href="#box" x="630" y="296"/>
+<path d="M0 470H800" stroke="#facc15" stroke-width="6" stroke-dasharray="40 24" opacity=".7"/>
+<text class="eb" x="32" y="52">WORKPLACE SAFETY</text>
+<text class="ti" x="32" y="82">Slips on wet floors</text>
+<g data-vl-hide="3" data-vl-at=".55 .9"><ellipse cx="455" cy="492" rx="78" ry="16" fill="url(#wet)"/><ellipse cx="430" cy="488" rx="22" ry="4" fill="#fff" opacity=".7"/></g>
+<g data-vl-asset="wet-floor-sign" data-vl-desc="yellow A-frame wet floor sign" data-vl-h="84" transform="translate(559 500)" data-vl-show="3" data-vl-pop="1" data-vl-at=".1 .3"></g>
+<g data-vl-actor="worker" data-vl-hold="clipboard" data-vl-scale="1.05" data-vl-pos-0="-60 500" data-vl-pos-1="250 500" data-vl-pos-2="440 500" data-vl-pos-3="440 500" data-vl-pose-1="inspect" data-vl-pose-2="inspect slip fall" data-vl-pose-3="fall hurt stand" data-vl-at="0 .45" data-vl-mood-1="focus" data-vl-mood-2="focus alarmed pain" data-vl-mood-3="pain worried happy"></g>
+<g data-vl-actor="cleaner" data-vl-hold="mop" data-vl-pos-0="900 500" data-vl-pos-1="900 500" data-vl-pos-2="900 500" data-vl-pos-3="640 500" data-vl-face="left" data-vl-pose-3="walk scrub scrub" data-vl-at="0 .35" data-vl-mood-3="worried focus happy"></g>
+<g data-vl-show="1" data-vl-hide="2" data-vl-at=".35 .6"><path class="lead" d="M455 492L560 380"/><circle class="pin" cx="455" cy="492" r="5"/><rect class="card" x="520" y="340" width="168" height="52" rx="10" filter="url(#cs)"/><text class="k" x="534" y="360">HAZARD</text><text class="n" x="534" y="380">Unmarked spill</text></g>
+<g data-vl-show="2" data-vl-hide="3" data-vl-at=".45 .65"><path class="lead" d="M470 470L590 330"/><circle class="pin" cx="470" cy="470" r="5"/><rect class="card" x="520" y="282" width="210" height="52" rx="10" filter="url(#cs)"/><text class="k" x="534" y="302">WHAT HAPPENS</text><text class="n" x="534" y="322">Feet slide, body falls back</text></g>
+<g data-vl-show="3" data-vl-at=".35 .55"><path class="lead" d="M560 430L640 200"/><circle class="pin" cx="560" cy="430" r="5"/><rect class="card" x="560" y="150" width="214" height="52" rx="10" filter="url(#cs)"/><text class="k" x="574" y="170">CONTROL</text><text class="n" x="574" y="190">Sign it, then clean it now</text></g>
+</svg>

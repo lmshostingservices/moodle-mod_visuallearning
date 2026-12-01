@@ -318,10 +318,39 @@ final class svg_animation_test extends \advanced_testcase {
         $this->assertStringContainsString('TRY IT:', $brief);
         $this->assertSame('svg-2', \mod_visuallearning\local\ai\requests::animation_body($book, $brief, 6)['contract']);
 
-        $this->contracts = ['svg-3'];
+        $this->contracts = ['svg-9'];
         \cache::make('mod_visuallearning', 'capabilities')->purge();
         set_config('caps_images', '', 'mod_visuallearning');
         $this->assertNull(lmslabs::animation_contract());
+    }
+
+    public function test_svg3_is_asked_for_when_listed_with_the_cast_and_library(): void {
+        [$book, , $page] = $this->book();
+        $this->contracts = ['svg-1', 'svg-2', 'svg-3'];
+        \cache::make('mod_visuallearning', 'capabilities')->purge();
+        set_config('caps_images', '', 'mod_visuallearning');
+        $this->assertSame('svg-3', lmslabs::animation_contract());
+        $brief = prompt_builder::svg_prompt($book, $page);
+        $this->assertStringContainsString('CONTRACT: svg-3', $brief);
+        $this->assertStringNotContainsString('CONTRACT: svg-2', $brief);
+        $this->assertStringContainsString('GUIDE CHARACTER:', $brief);
+        $this->assertStringContainsString('CAST: never draw a person', $brief);
+        $this->assertStringContainsString('LIBRARY: available.', $brief);
+        $this->assertSame('svg-3', \mod_visuallearning\local\ai\requests::animation_body($book, $brief, 6)['contract']);
+        $lines = prompt_builder::svg3_lines($book, false);
+        $this->assertContains('LIBRARY: none. Draw objects yourself; people are still data-vl-actor.', $lines);
+        $this->assertStringContainsString('SVG-3 CAST', prompt_builder::svg_system());
+    }
+
+    public function test_svg3_cast_tags_survive_cleaning(): void {
+        $svg = file_get_contents(__DIR__ . '/../examples/svg3-wet-floor.svg');
+        $clean = svg_sanitiser::clean($svg, 'vl-p1');
+        $this->assertNotNull($clean);
+        foreach (['data-vl-actor="worker"', 'data-vl-actor="cleaner"', 'data-vl-pose-2="inspect slip fall"',
+                'data-vl-hold="clipboard"', 'data-vl-mood-3="pain worried happy"', 'data-vl-asset="wet-floor-sign"',
+                'data-vl-camera-2="190 150 560 392"'] as $tag) {
+            $this->assertStringContainsString($tag, $clean);
+        }
     }
 
     public function test_svg2_tags_survive_cleaning_and_try_it_is_rebuilt(): void {

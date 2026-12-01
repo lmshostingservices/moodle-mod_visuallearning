@@ -2,6 +2,38 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.12.0] - 2026-12-01
+
+Version 2026120100. Animated scenes get a cast: real-looking people, library equipment and effects (contract svg-3).
+No database change.
+
+### Animated scenes: svg-3
+- **People drawn by the player, not the AI:** Claude no longer draws people, hands or faces (they looked wrong). It
+  places an empty `data-vl-actor` with a role (worker, miner, electrician, nurse, doctor, paramedic, chef, office,
+  teacher, student, scientist, welder, beekeeper, cleaner, farmer, retail, person) and the player draws a rigged,
+  consistently proportioned figure in the right uniform and PPE, with six skin tones and nine hair styles (hijab
+  included).
+- **Poses and moves timed to the narration:** 25 poses (point, carry, lift, bend, kneel, cpr, climb, weld, slip, fall,
+  hurt ...) and moving poses (walk, run, scrub, compress, nod, gesture). People walk between places with their feet on
+  the ground, carry on holding what they hold while they walk, point at what each card names and change face (happy,
+  talk, focus, worried, alarmed, pain). Every frame is still worked out from (stage, progress), so scrubbing, pausing
+  and replays stay exact.
+- **Held props:** clipboard, phone, tablet, spanner, torch, cup, box, hose, pen, welding torch, smoker, frame, mop.
+- **Library objects with moving parts:** when LMS Labs draws the scene, equipment comes from its shared asset library
+  (`data-vl-asset`), already drawn and checked, with named parts the scene moves from 0 to 1 (`data-vl-set-N`):
+  forks rise, a tray tips about its hinge, a lid opens, a clock's hands turn. A part can also pulse (`chest:~1`), in
+  step with CPR compressions.
+- **Effects:** sparks, smoke, steam, drips, fire, and flowing dashes along a path (`data-vl-fx`).
+- **Smaller, cheaper scenes:** the AI writes a few kilobytes of placement instead of drawing every shape.
+- The plugin asks for svg-3 only when LMS Labs lists it in `animations.contracts`; until then it keeps svg-2 or
+  svg-1. Sites on "Bring your own AI" get svg-3 with people and effects, but no library (`LIBRARY: none`): their AI
+  still draws objects itself. Existing scenes are unchanged; Remake gives a page the new style.
+- The AI still writes no code. The cast's shapes are made by the plugin's own module; looks and props accept only known
+  names and `#hex` colours. The sanitiser is unchanged and keeps every `data-vl-*` tag.
+- New example scene: `examples/svg3-wet-floor.svg` (a slip on an unmarked spill, then the sign and the clean-up).
+- New module `mod_visuallearning/svgactors`; `svgmotion` builds the cast and moves it with the rest of the motion layer.
+- Tests: `tests/svgactors.test.cjs` (poses, grounding, looks, effects).
+
 ## [1.11.0] - 2026-11-29
 
 Version 2026112900. Animated scenes get explainer-video motion (contract svg-2). No database change.

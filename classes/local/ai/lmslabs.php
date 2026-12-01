@@ -111,14 +111,20 @@ class lmslabs {
     public const ANIMATION_CONTRACT_MOTION = 'svg-2';
 
     /**
-     * The contract new animated scenes are drawn to: svg-2 when LMS Labs (or the site's own AI) lists it, otherwise
-     * svg-1, or null when neither is listed.
+     * @var string The svg-3 contract: svg-2 plus the cast (rigged people the player draws, library objects with moving
+     * parts that LMS Labs draws in, and effects).
+     */
+    public const ANIMATION_CONTRACT_CAST = 'svg-3';
+
+    /**
+     * The contract new animated scenes are drawn to: the newest that LMS Labs (or the site's own AI) lists (svg-3,
+     * then svg-2, then svg-1), or null when none is listed.
      *
      * @return string|null
      */
     public static function animation_contract(): ?string {
         $listed = (array)(self::capabilities('images')['animations']['contracts'] ?? []);
-        foreach ([self::ANIMATION_CONTRACT_MOTION, self::ANIMATION_CONTRACT] as $contract) {
+        foreach ([self::ANIMATION_CONTRACT_CAST, self::ANIMATION_CONTRACT_MOTION, self::ANIMATION_CONTRACT] as $contract) {
             if (in_array($contract, $listed, true)) {
                 return $contract;
             }

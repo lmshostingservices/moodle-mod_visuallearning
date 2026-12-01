@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * The svg-2 motion layer of AI-drawn scenes: camera moves, lines that draw themselves, a guide character that points
+ * The svg-2 and svg-3 motion layer of AI-drawn scenes: camera moves, lines that draw themselves, a guide character that points
  * and reacts, counters, and a "try it" step the learner plays with once the page has been heard.
  *
  * The scene holds no code. Claude only tags its shapes with data-vl-* attributes (see schema/svg-animation-system.md,
@@ -25,6 +25,8 @@
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+import * as Actors from 'mod_visuallearning/svgactors';
 
 /** Attributes a try-it control may drive. */
 const BINDABLE = ['x', 'y', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'opacity', 'tx', 'ty',
@@ -220,7 +222,10 @@ export const parseTry = (svg) => {
  */
 export const attach = (svg, options = {}) => {
     const all = (sel) => Array.from(svg.querySelectorAll(sel));
-    const has = svg.hasAttribute('data-vl-try') || [1, 2, 3].some((n) => svg.hasAttribute('data-vl-camera-' + n))
+    // The svg-3 cast: effects, rigged people and the moving parts of library objects.
+    Actors.buildEffects(svg);
+    const cast = Actors.buildActors(svg).concat(Actors.buildParts(svg));
+    const has = cast.length || svg.hasAttribute('data-vl-try') || [1, 2, 3].some((n) => svg.hasAttribute('data-vl-camera-' + n))
         || svg.querySelector('[data-vl-draw],[data-vl-show],[data-vl-hide],[data-vl-guide],[data-vl-count],[data-vl-seq],'
             + '[data-vl-move-1],[data-vl-move-2],[data-vl-move-3]');
     if (!has) {
@@ -523,6 +528,7 @@ export const attach = (svg, options = {}) => {
                 m.style.opacity = m.getAttribute('data-vl-mood') === mood ? '' : '0';
             });
         });
+        cast.forEach((c) => c.render(s, reduced ? 1 : u, trying));
         // Try it: the learner's values drive shapes, texts and what shows.
         if (trying) {
             binds.forEach(({el, list}) => {
@@ -605,6 +611,9 @@ export const attach = (svg, options = {}) => {
     const idle = (now) => {
         lastNow = now;
         const t = now / 1000;
+        if (!reduced) {
+            cast.forEach((c) => c.idle(now));
+        }
         guides.forEach((gd) => {
             if (!gd.at) {
                 return;

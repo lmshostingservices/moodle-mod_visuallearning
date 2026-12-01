@@ -274,7 +274,7 @@ class engine {
                     '/[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}]/u',
                     $prompt
                 )
-                || !in_array($v['contract'] ?? null, ['svg-1', 'svg-2'], true)
+                || !in_array($v['contract'] ?? null, ['svg-1', 'svg-2', 'svg-3'], true)
                 || !is_string($v['language'] ?? null) || self::utf16($v['language']) < 2 || self::utf16($v['language']) > 32
                 || !in_array($v['learnerLevel'] ?? null, ['primary', 'secondary', 'adult', 'advanced'], true)
                 || !in_array($v['teachingApproach'] ?? null, ['story', 'science'], true)
@@ -293,7 +293,7 @@ class engine {
             try {
                 $svg = self::usable_animation(
                     (self::$aicall)($system, $prompt, self::SVG_TOKENS),
-                    $v['contract'] === 'svg-2' ? self::MAX_SVG2 : self::MAX_SVG
+                    $v['contract'] === 'svg-1' ? self::MAX_SVG : self::MAX_SVG2
                 );
                 return [200, ['content-type' => 'image/svg+xml', 'x-credits-charged' => '0'], $svg];
             } catch (\Throwable $e) {
