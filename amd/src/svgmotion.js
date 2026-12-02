@@ -253,8 +253,14 @@ export const attach = (svg, options = {}) => {
     const orig = new Map();
     const remember = (el) => {
         if (!orig.has(el)) {
+            // Something the scene shows later starts hidden anyway, so a hand-set opacity="0" on it would keep it
+            // hidden for good: treat that as fully visible once shown.
+            let opacity = el.hasAttribute('opacity') ? Number(el.getAttribute('opacity')) : 1;
+            if (!(opacity > 0) && el.hasAttribute('data-vl-show')) {
+                opacity = 1;
+            }
             orig.set(el, {
-                opacity: el.hasAttribute('opacity') ? Number(el.getAttribute('opacity')) : 1,
+                opacity,
                 transform: el.getAttribute('transform') || '',
                 attrs: {},
             });

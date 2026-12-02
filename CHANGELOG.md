@@ -46,6 +46,9 @@ No database change; one new site setting.
   the sound gate (peak, loudness against the voice, length, sync within one frame). See
   `docs/LMSLABS_ANIMATIONS.md` and the 1.13.0 handover.
 
+### Found by building the PGA golf sample on the real player
+- Something a scene shows later now always becomes visible, even if the scene also set opacity="0" on it (that kept it hidden for good). The realism check now fails a shot whose ball is not visible, instead of measuring a hidden one.
+
 ### Found by reviewing every question style in the real player
 - A pick question with text answers is labelled "Pick the answer" (it said "Pick the picture").
 - Pick the picture: the right or wrong panel now sits under the four picture cards instead of squeezing them into a narrow column.
