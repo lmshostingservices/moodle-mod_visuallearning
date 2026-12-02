@@ -1424,7 +1424,7 @@ class Player {
                 }
                 rows += '<li class="pb-result"><span class="pb-result-num">' + num + '</span>' +
                     '<span class="pb-result-name"><strong>' + p.title + '</strong><span>' +
-                    esc(this.str('qtype_' + p.question.type)) + '</span></span>' +
+                    esc(this.typeLabel(p.question)) + '</span></span>' +
                     '<span class="pb-result-dots" aria-hidden="true">' + dots + '</span>' +
                     '<span class="pb-result-label ' + cls + '">' + esc(label) + '</span></li>';
             });
@@ -1856,6 +1856,7 @@ class Player {
         const showFigure = !!page.image && !pictureAnswers;
         figure.hidden = !showFigure;
         section.classList.toggle('has-figure', showFigure);
+        section.classList.remove('has-picks');
         if (showFigure) {
             const img = figure.querySelector('img');
             img.src = page.image;
@@ -1869,7 +1870,7 @@ class Player {
 
         this.q('.pb-q-pills').innerHTML = '<span class="pb-q-pill pb-q-pill--type"><svg viewBox="0 0 24 24" aria-hidden="true" ' +
             'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-            TYPE_ICONS[q.type] + '</svg>' + esc(this.str('qtype_' + q.type)) + '</span>' +
+            TYPE_ICONS[q.type] + '</svg>' + esc(this.typeLabel(q)) + '</span>' +
             '<span class="pb-q-pill">' + esc(this.str('frompage', step.page + 1)) + ' · ' + page.title + '</span>';
         this.q('.pb-q-label').textContent = this.str('checkx', step.check) + ' · ' +
             this.str('questionof', {n: step.n, total: step.total});
@@ -1960,6 +1961,19 @@ class Player {
     }
 
     /**
+     * The question's type label: a pick question with text answers is "Pick the answer", not "Pick the picture".
+     *
+     * @param {Object} q The question
+     * @return {string}
+     */
+    typeLabel(q) {
+        if (q.type === 'pick' && !(q.options || []).some((o) => o.image)) {
+            return this.str('qtype_picktext');
+        }
+        return this.str('qtype_' + q.type);
+    }
+
+    /**
      * Pick the picture: four cards (pictures, or text cards when the lesson has no option pictures).
      *
      * @param {HTMLElement} body
@@ -1969,6 +1983,7 @@ class Player {
         const tried = this.wrong[page.id] || [];
         const pictures = page.question.options.some((o) => o.image);
         body.classList.toggle('is-text', !pictures);
+        this.q('.pb-question').classList.toggle('has-picks', pictures);
         page.question.options.forEach((option, i) => {
             const card = this.button('', 'pb-pick', () => {
                 if (card.disabled) {

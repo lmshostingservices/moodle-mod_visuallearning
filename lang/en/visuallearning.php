@@ -656,6 +656,7 @@ $string['player_pressplay'] = 'Press Listen to hear this page';
 $string['player_previous'] = 'Previous';
 $string['player_qtype_match'] = 'Match them up';
 $string['player_qtype_pick'] = 'Pick the picture';
+$string['player_qtype_picktext'] = 'Pick the answer';
 $string['player_qtype_sort'] = 'Sort into groups';
 $string['player_qtype_truefalse'] = 'True or false';
 $string['player_questionof'] = 'Question {$a->n} of {$a->total}';

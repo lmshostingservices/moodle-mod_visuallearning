@@ -46,6 +46,10 @@ No database change; one new site setting.
   the sound gate (peak, loudness against the voice, length, sync within one frame). See
   `docs/LMSLABS_ANIMATIONS.md` and the 1.13.0 handover.
 
+### Found by reviewing every question style in the real player
+- A pick question with text answers is labelled "Pick the answer" (it said "Pick the picture").
+- Pick the picture: the right or wrong panel now sits under the four picture cards instead of squeezing them into a narrow column.
+
 ### Found and fixed by testing 10 scenes in the real player
 - Short strokes now accelerate into contact like a pendulum (they used to slow almost to a stop at the ball) and use
   a real tempo (backstroke about twice the forward stroke) with a backswing sized to the shot.
