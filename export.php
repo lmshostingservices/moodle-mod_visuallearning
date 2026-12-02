@@ -106,12 +106,12 @@ if ($questions) {
 $buttons = html_writer::link(
     new moodle_url($url, ['action' => 'download', 'sesskey' => sesskey()]),
     get_string('export_download', 'mod_visuallearning'),
-    ['class' => 'btn btn-primary']
+    ['class' => 'mds-btn btn btn-primary mds-btn--size-md']
 );
 $buttons .= html_writer::link(
     new moodle_url('/mod/visuallearning/manage.php', ['id' => $cm->id, 'step' => 4]),
     get_string('back'),
-    ['class' => 'btn btn-link']
+    ['class' => 'mds-link']
 );
 echo html_writer::div(html_writer::span(get_string('export_free', 'mod_visuallearning'), 'vl-export-free') .
     html_writer::div($buttons, 'pb-manage-actions'), 'vl-export-foot');

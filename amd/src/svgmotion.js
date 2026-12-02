@@ -27,6 +27,7 @@
  */
 
 import * as Actors from 'mod_visuallearning/svgactors';
+import * as Measured from 'mod_visuallearning/svgmeasured';
 
 /** Attributes a try-it control may drive. */
 const BINDABLE = ['x', 'y', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'opacity', 'tx', 'ty',
@@ -57,7 +58,14 @@ const stageOf = (el, name) => {
  * @param {number[]} fallback
  * @returns {number[]}
  */
+let stageMs = 4000;
 const windowOf = (el, fallback) => {
+    // data-vl-secs="a b": the window in real seconds from the start of the stage (1.13.0), so a ball flies at the
+    // same speed however long the narration is.
+    const secs = nums(el.getAttribute('data-vl-secs'));
+    if (secs.length === 2 && secs[1] >= secs[0]) {
+        return [clamp(secs[0] * 1000 / stageMs), clamp(secs[1] * 1000 / stageMs)];
+    }
     const v = nums(el.getAttribute('data-vl-at')).map((n) => clamp(n));
     return v.length === 2 && v[1] >= v[0] ? v : fallback;
 };
@@ -224,10 +232,11 @@ export const attach = (svg, options = {}) => {
     const all = (sel) => Array.from(svg.querySelectorAll(sel));
     // The svg-3 cast: effects, rigged people and the moving parts of library objects.
     Actors.buildEffects(svg);
-    const cast = Actors.buildActors(svg).concat(Actors.buildParts(svg));
+    const cast = Actors.buildActors(svg).concat(Measured.buildMeasured(svg, {allowComplex: !!options.allowComplex}))
+        .concat(Actors.buildParts(svg));
     const has = cast.length || svg.hasAttribute('data-vl-try') || [1, 2, 3].some((n) => svg.hasAttribute('data-vl-camera-' + n))
         || svg.querySelector('[data-vl-draw],[data-vl-show],[data-vl-hide],[data-vl-guide],[data-vl-count],[data-vl-seq],'
-            + '[data-vl-move-1],[data-vl-move-2],[data-vl-move-3]');
+            + '[data-vl-move-1],[data-vl-move-2],[data-vl-move-3],[data-vl-along-1],[data-vl-along-2],[data-vl-along-3]');
     if (!has) {
         return null;
     }
@@ -278,6 +287,40 @@ export const attach = (svg, options = {}) => {
         return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
     };
     const moves = all('[data-vl-move-1],[data-vl-move-2],[data-vl-move-3]');
+    // 1.13.0: something moving along a path (a ball's flight, a roll), at real speed with data-vl-secs.
+    // data-vl-along-N="pathname"; data-vl-ease="out" (a struck ball slows down), "linear" (flight), "in" or "inout";
+    // data-vl-drop="1" shrinks and hides it at the end (into a hole, a cup, a drain).
+    const findPath = (v) => {
+        const name = String(v || '').replace(/^#/, '').replace(/[^\w.-]/g, '');
+        return name ? svg.querySelector('[id="' + name + '"],[id$="-' + name + '"]') : null;
+    };
+    const alongs = all('[data-vl-along-1],[data-vl-along-2],[data-vl-along-3]').map((el) => {
+        remember(el);
+        const legs = [null, 1, 2, 3].map((n) => {
+            const p = n ? findPath(el.getAttribute('data-vl-along-' + n)) : null;
+            if (!p || typeof p.getTotalLength !== 'function') {
+                return null;
+            }
+            let len = 0;
+            try {
+                len = p.getTotalLength();
+            } catch (e) {
+                len = 0;
+            }
+            return len > 0 ? {p, len, o: p.getPointAtLength(0)} : null;
+        });
+        return {el, legs, easeName: el.getAttribute('data-vl-ease') || 'inout', drop: el.getAttribute('data-vl-drop') === '1'};
+    });
+    const easeBy = {linear: (x) => x, out: (x) => 1 - (1 - x) * (1 - x), in: (x) => x * x, inout: ease};
+    // 1.13.0: sound effects at moments of a stage: data-vl-sfx-N="strike@0.72s land@1.9s cup@3.1s" (seconds, or
+    // fractions without the s). Only while the stage plays live, never when scrubbed.
+    const sfxList = all('[data-vl-sfx-1],[data-vl-sfx-2],[data-vl-sfx-3]').concat(
+        ['data-vl-sfx-1', 'data-vl-sfx-2', 'data-vl-sfx-3'].some((a) => svg.hasAttribute(a)) ? [svg] : []);
+    const sfxAt = [null, 1, 2, 3].map((n) => (n ? sfxList.flatMap((el) => String(el.getAttribute('data-vl-sfx-' + n) || '')
+        .trim().split(/\s+/).map((w) => /^([a-z]+)@([\d.]+)(s?)$/.exec(w)).filter(Boolean)
+        .map((x) => ({name: x[1], at: Number(x[2]), secs: x[3] === 's'}))) : []));
+    let lastStage = 0;
+    let lastU = 0;
     moves.forEach(remember);
     const counts = all('text[data-vl-count],tspan[data-vl-count]');
     const seqs = all('[data-vl-seq]');
@@ -392,11 +435,26 @@ export const attach = (svg, options = {}) => {
      *
      * @param {number} s stage 1-3
      * @param {number} u progress through it, 0-1
+     * @param {number} [ms] the stage's length, so real-speed windows (data-vl-secs) play in real seconds
+     * @param {boolean} [live] the stage is playing (not scrubbed or held), so its sound effects may fire
      */
     // eslint-disable-next-line complexity -- One pass over every kind of tag keeps each frame consistent.
-    const render = (s, u) => {
+    const render = (s, u, ms, live) => {
         stageNow = s;
         progressNow = u;
+        if (ms > 0) {
+            stageMs = ms;
+        }
+        if (live && options.onSfx && s === lastStage && u > lastU && !values) {
+            sfxAt[s].forEach((x) => {
+                const f = x.secs ? x.at * 1000 / stageMs : x.at;
+                if (lastU < f && u >= f) {
+                    options.onSfx(x.name);
+                }
+            });
+        }
+        lastStage = s;
+        lastU = u;
         const trying = !!values;
         if (trying) {
             s = 3;
@@ -528,7 +586,28 @@ export const attach = (svg, options = {}) => {
                 m.style.opacity = m.getAttribute('data-vl-mood') === mood ? '' : '0';
             });
         });
-        cast.forEach((c) => c.render(s, reduced ? 1 : u, trying));
+        alongs.forEach((a) => {
+            const first = a.legs.find((l) => l);
+            let dx = 0;
+            let dy = 0;
+            let done = false;
+            for (let n = 1; n <= 3 && n <= s; n++) {
+                const leg = a.legs[n];
+                if (!leg) {
+                    continue;
+                }
+                const w = windowOf(a.el, [0, 0.6]);
+                const raw = s > n ? 1 : (w[1] > w[0] ? clamp((u - w[0]) / (w[1] - w[0])) : (u >= w[0] ? 1 : 0));
+                const pt = leg.p.getPointAtLength(leg.len * (easeBy[a.easeName] || ease)(reduced ? 1 : raw));
+                dx = pt.x - first.o.x;
+                dy = pt.y - first.o.y;
+                done = raw >= 1 && a.legs.lastIndexOf(leg) === a.legs.length - 1 - [...a.legs].reverse().findIndex((l) => l);
+            }
+            a.el.style.opacity = String(orig.get(a.el).opacity * (a.drop && done ? 0 : 1));
+            a.el.setAttribute('transform', ('translate(' + dx.toFixed(2) + ' ' + dy.toFixed(2) + ') '
+                + orig.get(a.el).transform).trim());
+        });
+        cast.forEach((c) => c.render(s, reduced ? 1 : u, trying, stageMs));
         // Try it: the learner's values drive shapes, texts and what shows.
         if (trying) {
             binds.forEach(({el, list}) => {

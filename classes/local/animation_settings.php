@@ -61,4 +61,18 @@ class animation_settings {
             . "Art direction controls appearance, not an unrelated lesson topic. Never invent measurements. "
             . "Use static fallback if the explanation cannot be represented accurately.";
     }
+
+    /**
+     * Whether complex full-body motion (tier 3, such as a full golf swing) may play in this lesson.
+     *
+     * Off unless the site allows it AND the lesson asks for detailed animations: complex motion is the easiest thing
+     * to get wrong, so by default the player swaps it for its simple version and lets the objects tell the story.
+     *
+     * @param \stdClass $book Lesson record
+     * @return bool
+     */
+    public static function allow_complex_motion(\stdClass $book): bool {
+        return (bool)get_config('mod_visuallearning', 'allowcomplexmotion')
+            && self::values($book)['animationcomplexity'] === 'detailed';
+    }
 }

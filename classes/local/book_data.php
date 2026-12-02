@@ -167,7 +167,9 @@ class book_data {
 
         return [
             'cmid' => (int)$cm->id,
-            'animationsettings' => animation_settings::values($book),
+            'animationsettings' => animation_settings::values($book) + [
+                'allowcomplexmotion' => animation_settings::allow_complex_motion($book),
+            ],
             'title' => format_string($book->name, true, ['context' => $context]),
             'intro' => trim(strip_tags((string)$book->intro)) !== ''
                 ? format_module_intro('visuallearning', $book, $cm->id, false) : '',

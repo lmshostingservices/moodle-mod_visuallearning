@@ -240,7 +240,7 @@ echo html_writer::div(
     html_writer::link(
         new moodle_url($url, ['download' => 'csv']),
         get_string('downloadcsv', 'mod_visuallearning'),
-        ['class' => 'btn btn-secondary']
+        ['class' => 'mds-btn btn btn-secondary mds-btn--size-md']
     ),
     'mb-3',
 );
@@ -265,7 +265,7 @@ if ($asked && $rows) {
         html_writer::link(
             new moodle_url($url, ['download' => 'attempts']),
             get_string('report_attemptscsv', 'mod_visuallearning'),
-            ['class' => 'btn btn-secondary btn-sm']
+            ['class' => 'mds-btn btn btn-secondary mds-btn--size-sm']
         ),
         'vl-attempts-head'
     );

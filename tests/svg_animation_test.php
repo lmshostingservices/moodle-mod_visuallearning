@@ -340,13 +340,45 @@ final class svg_animation_test extends \advanced_testcase {
         $lines = prompt_builder::svg3_lines($book, false);
         $this->assertContains('LIBRARY: none. Draw objects yourself; people are still data-vl-actor.', $lines);
         $this->assertStringContainsString('SVG-3 CAST', prompt_builder::svg_system());
+        $this->assertStringContainsString('SVG-3 MOTION, SOUND AND REALISM', prompt_builder::svg_system());
+        $this->assertContains('COMPLEX MOTION: not allowed. Use simple actions; a golf-swing plays as golf-strike '
+            . '(contact at 0.72 s).', $lines);
+    }
+
+    public function test_complex_motion_needs_the_site_setting_and_detailed_animations(): void {
+        $this->resetAfterTest();
+        $book = (object)['animationmode' => 'animated', 'animationcomplexity' => 'detailed', 'animationpacing' => 'normal'];
+        $this->assertFalse(\mod_visuallearning\local\animation_settings::allow_complex_motion($book));
+        set_config('allowcomplexmotion', 1, 'mod_visuallearning');
+        $this->assertTrue(\mod_visuallearning\local\animation_settings::allow_complex_motion($book));
+        $book->animationcomplexity = 'standard';
+        $this->assertFalse(\mod_visuallearning\local\animation_settings::allow_complex_motion($book));
+    }
+
+    public function test_scene_complexity_is_limited_when_cleaned(): void {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" '
+            . 'data-vl-sfx-1="strike@0.72s boom@1s cup@3.1s land@1.9 strike@2s roll@2.1s"><path id="fly" d="M0 0L10 10"/>'
+            . '<g data-vl-actor="golfer" data-vl-motion-1="golf-strike" data-vl-motion-2="moonwalk" '
+            . 'data-vl-pose-2="walk wave cheer"/><g data-vl-actor="nurse"/><g data-vl-actor="chef"/>'
+            . '<circle data-vl-along-1="fly" data-vl-secs="0.72 2.2" data-vl-ease="out" data-vl-drop="1" r="4"/></svg>';
+        $clean = svg_sanitiser::clean($svg, 'vl-p1');
+        $this->assertSame(svg_sanitiser::MAX_PEOPLE, substr_count($clean, 'data-vl-actor'));
+        $this->assertStringContainsString('data-vl-motion-1="golf-strike"', $clean);
+        $this->assertStringNotContainsString('moonwalk', $clean);
+        $this->assertStringContainsString('data-vl-pose-2="walk wave"', $clean);
+        $this->assertStringContainsString('data-vl-sfx-1="strike@0.72s cup@3.1s land@1.9 strike@2s"', $clean);
+        $kept = ['data-vl-along-1="fly"', 'data-vl-secs="0.72 2.2"', 'data-vl-ease="out"', 'data-vl-drop="1"',
+            'id="vl-p1-fly"'];
+        foreach ($kept as $tag) {
+            $this->assertStringContainsString($tag, $clean);
+        }
     }
 
     public function test_svg3_cast_tags_survive_cleaning(): void {
         $svg = file_get_contents(__DIR__ . '/../examples/svg3-wet-floor.svg');
         $clean = svg_sanitiser::clean($svg, 'vl-p1');
         $this->assertNotNull($clean);
-        foreach (['data-vl-actor="worker"', 'data-vl-actor="cleaner"', 'data-vl-pose-2="inspect slip fall"',
+        foreach (['data-vl-actor="worker"', 'data-vl-actor="cleaner"', 'data-vl-pose-2="slip fall"',
                 'data-vl-hold="clipboard"', 'data-vl-mood-3="pain worried happy"', 'data-vl-asset="wet-floor-sign"',
                 'data-vl-camera-2="190 150 560 392"'] as $tag) {
             $this->assertStringContainsString($tag, $clean);

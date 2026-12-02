@@ -204,4 +204,12 @@ if ($ADMIN->fulltree) {
             0
         )
     );
+    $settings->add(
+        new admin_setting_configcheckbox(
+            "$component/allowcomplexmotion",
+            get_string('settings_allowcomplexmotion', $component),
+            get_string('settings_allowcomplexmotion_desc', $component),
+            0
+        )
+    );
 }

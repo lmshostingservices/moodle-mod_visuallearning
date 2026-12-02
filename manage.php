@@ -384,11 +384,11 @@ $nav = function (int $n, bool $nextok, string $hint = ''): string {
     $back = $n > 1 ? html_writer::tag(
         'button',
         get_string('wizard_back', 'mod_visuallearning'),
-        ['type' => 'button', 'class' => 'btn btn-secondary', 'data-goto' => $n - 1]
+        ['type' => 'button', 'class' => 'mds-btn btn btn-secondary mds-btn--size-md', 'data-goto' => $n - 1]
     ) : html_writer::span('');
     $next = '';
     if ($n < 4) {
-        $attrs = ['type' => 'button', 'class' => 'btn btn-primary', 'data-goto' => $n + 1];
+        $attrs = ['type' => 'button', 'class' => 'mds-btn btn btn-primary mds-btn--size-md', 'data-goto' => $n + 1];
         if (!$nextok) {
             $attrs['disabled'] = 'disabled';
         }
@@ -1021,11 +1021,15 @@ if ($total) {
     );
 }
 $preview = new moodle_url('/mod/visuallearning/view.php', ['id' => $cm->id]);
-$actions = html_writer::link($preview, get_string('previewbook', 'mod_visuallearning'), ['class' => 'btn btn-primary']);
+$actions = html_writer::link(
+    $preview,
+    get_string('previewbook', 'mod_visuallearning'),
+    ['class' => 'mds-btn btn btn-primary mds-btn--size-md']
+);
 $actions .= html_writer::link(
     new moodle_url('/mod/visuallearning/export.php', ['id' => $cm->id]),
     get_string('export_button', 'mod_visuallearning'),
-    ['class' => 'btn btn-secondary']
+    ['class' => 'mds-btn btn btn-secondary mds-btn--size-md']
 );
 echo html_writer::div($actions, 'pb-manage-actions vl-ready-actions');
 // What to do next.

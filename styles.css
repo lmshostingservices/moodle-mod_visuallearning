@@ -89,7 +89,7 @@
 .mod-visuallearning .pb-progress-track {
     flex: 1;
     height: 8px;
-    border-radius: 99px;
+    border-radius: var(--mds-border-radius-pill, 9999px);
     background: var(--mds-bg-surface-strong, #e9ecef);
     overflow: hidden;
 }
@@ -112,7 +112,7 @@
     display: inline-flex;
     align-items: center;
     gap: .45rem;
-    border-radius: 99px;
+    border-radius: var(--mds-border-radius-pill, 9999px);
     border: 1px solid var(--pb-line);
     background: var(--mds-bg-surface-default, #fff);
     padding: .45rem 1rem;
@@ -253,7 +253,7 @@
     letter-spacing: .05em;
     text-transform: uppercase;
     padding: .3rem .75rem;
-    border-radius: 99px;
+    border-radius: var(--mds-border-radius-pill, 9999px);
     background: var(--pb-concept-soft);
     color: var(--pb-concept);
 }
@@ -283,7 +283,7 @@
     align-items: center;
     gap: 6px;
     padding: 5px 11px 5px 9px;
-    border-radius: 99px;
+    border-radius: var(--mds-border-radius-pill, 9999px);
     background: var(--mds-bg-surface-subtle, #f8f9fa);
     color: var(--mds-text-subtle, #495057);
     font-size: .85rem;
@@ -468,7 +468,7 @@
     align-items: center;
     gap: 5px;
     padding: 3px 9px 3px 7px;
-    border-radius: 99px;
+    border-radius: var(--mds-border-radius-pill, 9999px);
     font-size: .78rem;
     font-weight: 700;
 }
@@ -921,7 +921,7 @@
     border: 1px solid var(--pb-line);
     background: var(--mds-bg-surface-default, #fff);
     color: var(--pb-ink);
-    border-radius: 99px;
+    border-radius: var(--mds-border-radius-pill, 9999px);
     padding: .6rem 1.2rem;
     font-weight: 700;
     font-size: .98rem;
@@ -1015,7 +1015,7 @@
     align-items: center;
     gap: .7rem;
     border: 0;
-    border-radius: 99px;
+    border-radius: var(--mds-border-radius-pill, 9999px);
     padding: 1rem 1.8rem;
     font-size: 1.15rem;
     font-weight: 800;
@@ -1274,7 +1274,7 @@
     align-items: center;
     gap: .5rem;
     border: 0;
-    border-radius: 99px;
+    border-radius: var(--mds-border-radius-pill, 9999px);
     padding: .6rem 1.15rem .6rem .8rem;
     font-weight: 800;
     font-size: .98rem;
@@ -2379,7 +2379,7 @@
 .mod-visuallearning .pb-q-seg {
     width: 30px;
     height: 6px;
-    border-radius: 3px;
+    border-radius: var(--mds-border-radius-sm, 4px);
     background: var(--mds-bg-surface-strong, #e9ecef);
     transition: background .3s;
 }
@@ -4724,7 +4724,7 @@
     font-size: .95rem;
     line-height: 1.2;
     color: #fff;
-    background: #0f172a url([[pix:mod_visuallearning|playglyph]]) no-repeat 1rem center / .85rem;
+    background: var(--mds-text-default, #1d2125) url([[pix:mod_visuallearning|playglyph]]) no-repeat 1rem center / .85rem;
     box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .6);
     cursor: pointer;
     animation: vl-svgscene-in .45s ease both;
@@ -4732,7 +4732,7 @@
 
 .mod-visuallearning .vl-svgscene-normal:hover,
 .mod-visuallearning .vl-svgscene-normal:focus-visible {
-    background-color: #1e293b;
+    background-color: var(--mds-color-gray-800, #343a40);
     outline: 3px solid rgba(59, 130, 246, .55);
     outline-offset: 2px;
 }
@@ -4771,7 +4771,7 @@
     max-width: 100%;
     height: 44px;
     margin: 0;
-    accent-color: var(--mds-primary, #4338ca);
+    accent-color: var(--mds-bg-interactive-primary-default, #0f6cbf);
     cursor: pointer;
 }
 
@@ -4780,14 +4780,14 @@
     align-items: center;
     gap: .5rem;
     min-height: 44px;
-    border: 1px solid #c7d2fe;
+    border: 1px solid var(--mds-color-blue-100, #cfe2f2);
     border-radius: 999px;
     padding: .55rem 1.15rem;
     font-weight: 700;
     font-size: .95rem;
     line-height: 1.2;
-    color: #3730a3;
-    background: #eef0ff;
+    color: var(--mds-text-feedback-primary, #062b4c);
+    background: var(--mds-bg-feedback-primary-light, #e7f0f9);
     cursor: pointer;
     animation: vl-svgscene-in .45s ease both;
 }
@@ -4801,14 +4801,14 @@
     width: .7rem;
     height: .7rem;
     border-radius: 50%;
-    background: #4338ca;
+    background: var(--mds-bg-interactive-primary-default, #0f6cbf);
     box-shadow: 0 0 0 4px rgba(67, 56, 202, .18);
 }
 
 .mod-visuallearning .vl-svgscene-try[aria-pressed="true"] {
     color: #fff;
-    background: #4338ca;
-    border-color: #4338ca;
+    background: var(--mds-bg-interactive-primary-default, #0f6cbf);
+    border-color: var(--mds-bg-interactive-primary-default, #0f6cbf);
 }
 
 .mod-visuallearning .vl-svgscene-try[aria-pressed="true"]::before {
@@ -4849,20 +4849,20 @@
     min-height: 40px;
     font-weight: 700;
     font-size: .95rem;
-    color: #0f172a;
+    color: var(--mds-text-default, #1d2125);
 }
 
 .mod-visuallearning .vl-svgscene-tryrow input {
     width: 100%;
     min-width: 0;
-    accent-color: #4338ca;
+    accent-color: var(--mds-bg-interactive-primary-default, #0f6cbf);
     cursor: pointer;
 }
 
 .mod-visuallearning .vl-svgscene-tryrow output {
     text-align: right;
     font-variant-numeric: tabular-nums;
-    color: #4338ca;
+    color: var(--mds-bg-interactive-primary-default, #0f6cbf);
     white-space: nowrap;
 }
 
@@ -4873,8 +4873,8 @@
     font-weight: 700;
     font-size: .95rem;
     line-height: 1.45;
-    color: #065f46;
-    background: #ecfdf5;
+    color: var(--mds-text-feedback-success, #153114);
+    background: var(--mds-bg-feedback-success-light, #ebf2ea);
 }
 
 .mod-visuallearning .vl-svgscene-verdict:empty {
@@ -4882,13 +4882,13 @@
 }
 
 .mod-visuallearning .vl-svgscene-verdict[data-tone="warn"] {
-    color: #9a3412;
-    background: #fff7ed;
+    color: var(--mds-text-feedback-warning, #60451f);
+    background: var(--mds-bg-feedback-warning-light, #fdf7ed);
 }
 
 .mod-visuallearning .vl-svgscene-verdict[data-tone="bad"] {
-    color: #991b1b;
-    background: #fef2f2;
+    color: var(--mds-text-feedback-danger, #51140d);
+    background: var(--mds-bg-feedback-danger-light, #faeae9);
 }
 
 @media (max-width: 575.98px) {
@@ -5242,7 +5242,7 @@
     left: 1.05rem;
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: var(--mds-border-radius-sm, 4px);
     background: var(--mds-text-muted, #6a737b);
     transform: rotate(45deg);
 }
@@ -5255,10 +5255,10 @@
     max-width: 720px;
     margin: 1.2rem auto 0;
     padding: .9rem 1.1rem;
-    border: 1px solid #c8d9ef;
-    border-radius: 14px;
-    color: #1d3a5c;
-    background: linear-gradient(180deg, #f5f9fe, #edf4fc);
+    border: 1px solid var(--mds-border-feedback-primary, #9fc4e5);
+    border-radius: var(--mds-border-radius-lg, 12px);
+    color: var(--mds-text-feedback-primary, #062b4c);
+    background: var(--mds-bg-feedback-primary-light, #e7f0f9);
 }
 
 .path-mod-visuallearning .vl-quote-ownai p {
@@ -5460,11 +5460,12 @@
     font-display: swap;
 }
 
-/* Labels, cards and titles of animated scenes and technical models ("VL Sans"). Plus Jakarta Sans, SIL OFL 1.1. */
+/* Labels, cards and titles of animated scenes and technical models ("VL Sans"): Noto Sans, the Moodle Design System
+   typeface, bundled so scenes look the same in SCORM packages and offline. SIL OFL 1.1. */
 @font-face {
     font-family: "VL Sans";
-    src: url([[font:mod_visuallearning|jakarta.woff2]]) format("woff2");
-    font-weight: 200 800;
+    src: url([[font:mod_visuallearning|notosans.woff2]]) format("woff2");
+    font-weight: 100 900;
     font-display: swap;
 }
 
@@ -6091,7 +6092,7 @@ html.vl-htmlembed-open:has(> body.path-mod-visuallearning) {
 }
 
 .path-mod-visuallearning .vl-htmlembed-close:focus-visible {
-    outline: 3px solid #0e88ff;
+    outline: 3px solid var(--mds-focus-default, #0f6cbf);
     outline-offset: 2px;
 }
 

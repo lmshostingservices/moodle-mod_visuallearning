@@ -109,18 +109,19 @@ if ($current) {
         $tests .= html_writer::tag(
             'button',
             get_string('customhtml_testcard', 'mod_visuallearning', $n + 1),
-            ['type' => 'button', 'class' => 'btn btn-outline-secondary btn-sm', 'data-vl-test' => 'card', 'data-card' => $n + 1]
+            ['type' => 'button', 'class' => 'mds-btn btn btn-outline-secondary mds-btn--size-sm', 'data-vl-test' => 'card',
+                'data-card' => $n + 1]
         );
     }
     $tests .= html_writer::tag(
         'button',
         get_string('customhtml_testall', 'mod_visuallearning'),
-        ['type' => 'button', 'class' => 'btn btn-outline-secondary btn-sm', 'data-vl-test' => 'finish']
+        ['type' => 'button', 'class' => 'mds-btn btn btn-outline-secondary mds-btn--size-sm', 'data-vl-test' => 'finish']
     );
     $tests .= html_writer::tag(
         'button',
         get_string('customhtml_testreset', 'mod_visuallearning'),
-        ['type' => 'button', 'class' => 'btn btn-outline-secondary btn-sm', 'data-vl-test' => 'reset']
+        ['type' => 'button', 'class' => 'mds-btn btn btn-outline-secondary mds-btn--size-sm', 'data-vl-test' => 'reset']
     );
     echo html_writer::start_div('vl-customhtml-preview card');
     echo html_writer::div(
@@ -139,7 +140,11 @@ if ($current) {
             false,
             get_string('customhtml_remove_confirm', 'mod_visuallearning')
         ) .
-        html_writer::link($back, get_string('customhtml_done', 'mod_visuallearning'), ['class' => 'btn btn-primary']),
+        html_writer::link(
+            $back,
+            get_string('customhtml_done', 'mod_visuallearning'),
+            ['class' => 'mds-btn btn btn-primary mds-btn--size-md']
+        ),
         'card-body vl-customhtml-actions'
     );
     echo html_writer::end_div();
@@ -154,7 +159,7 @@ echo html_writer::tag(
     html_writer::tag(
         'button',
         get_string('customhtml_prompt_copy', 'mod_visuallearning'),
-        ['type' => 'button', 'class' => 'btn btn-secondary mt-2', 'data-vl-copy' => 'vl-customhtml-prompt',
+        ['type' => 'button', 'class' => 'mds-btn btn btn-secondary mds-btn--size-md mt-2', 'data-vl-copy' => 'vl-customhtml-prompt',
         'data-done' => get_string(
             'customhtml_prompt_copied',
             'mod_visuallearning'

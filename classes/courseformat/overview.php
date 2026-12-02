@@ -45,7 +45,11 @@ class overview extends \core_courseformat\activityoverviewbase {
         return new overviewitem(
             get_string('actions'),
             get_string('report', 'mod_visuallearning'),
-            \html_writer::link($url, get_string('report', 'mod_visuallearning'), ['class' => 'btn btn-outline-secondary btn-sm']),
+            \html_writer::link(
+                $url,
+                get_string('report', 'mod_visuallearning'),
+                ['class' => 'mds-btn btn btn-outline-secondary mds-btn--size-sm']
+            ),
             text_align::CENTER,
         );
     }

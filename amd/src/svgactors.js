@@ -79,6 +79,8 @@ export const ROLES = {
         hair: 'short', skin: 2},
     retail: {top: '#16a34a', bottom: '#1f2937', shoe: '#1f2937', sleeve: 'short', extras: ['apron', 'lanyard'],
         apron: '#166534', hair: 'long', skin: 4},
+    golfer: {top: '#1d3b6e', bottom: '#ced4da', shoe: '#ffffff', sleeve: 'short', extras: ['collar', 'gloves'], glove: '#ffffff',
+        hair: 'short', skin: 3},
     person: {top: '#2563eb', bottom: '#334155', shoe: '#1f2937', sleeve: 'short', extras: [], hair: 'short', skin: 3},
 };
 
@@ -488,7 +490,9 @@ const poseList = (text) => String(text || '').trim().split(/\s+/).filter((n) => 
  * @param {SVGSVGElement} svg
  * @returns {Object[]} actors, each with render(s, u, trying) and idle(now)
  */
-export const buildActors = (svg) => Array.from(svg.querySelectorAll('[data-vl-actor]')).map((g) => {
+export const buildActors = (svg) => Array.from(svg.querySelectorAll('[data-vl-actor]'))
+    // People with a measured motion (data-vl-motion-N) are drawn by mod_visuallearning/svgmeasured.
+    .filter((g) => ![0, 1, 2, 3].some((n) => g.hasAttribute('data-vl-motion-' + n))).map((g) => {
     const role = ROLES[g.getAttribute('data-vl-actor')] || ROLES.person;
     const over = parseLook(g.getAttribute('data-vl-look'));
     const look = {...role, ...over, extras: role.extras.filter((x) => !(over.remove || []).includes(x))

@@ -1531,6 +1531,8 @@ class Player {
         this.diagram = renderer.render(box, page.diagram, {
             label: this.str('diagramlabel', page.alt || page.title),
             pacing: (this.data.animationsettings || {}).animationpacing || 'normal',
+            allowComplex: !!(this.data.animationsettings || {}).allowcomplexmotion,
+            onSfx: (name) => Sounds.play(name),
             strings: {replay: this.str('animationreplay'), stageReplay: this.str('animationstagereplay'),
                 normal: this.str('animationnormal'), close: this.str('zoomclose'),
                 scrub: this.str('animationscrub'), tryit: this.str('animationtryit'),

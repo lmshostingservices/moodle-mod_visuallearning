@@ -249,7 +249,7 @@ final class unlock {
             $html .= \html_writer::link(
                 $url,
                 get_string('notactivated_open', 'mod_visuallearning'),
-                ['class' => 'btn btn-primary']
+                ['class' => 'mds-btn btn btn-primary mds-btn--size-md']
             );
         }
         return $html;

@@ -260,7 +260,7 @@ export const render = (container, spec, options = {}) => {
 
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // An svg-2 scene: its tagged shapes are moved here, timed exactly to each card's clip.
-    const motion = Motion.attach(svg, {reduced});
+    const motion = Motion.attach(svg, {reduced, allowComplex: !!options.allowComplex, onSfx: options.onSfx});
     if (motion) {
         // Lay the scene out at once (before the first label fit), so hidden steps are known to be hidden.
         motion.render(1, 1);
@@ -327,7 +327,8 @@ export const render = (container, spec, options = {}) => {
                 }
             }
             if (!motion.trying) {
-                motion.render(m.stage, m.mode === 'still' ? 1 : m.elapsed / m.length);
+                motion.render(m.stage, m.mode === 'still' ? 1 : m.elapsed / m.length, m.length,
+                    m.mode === 'narrate' || m.mode === 'normal');
                 syncScrub();
             } else {
                 motion.idle(now);

@@ -169,7 +169,9 @@ class svg_sanitiser {
             $el->setAttribute('style', $inline);
         }
 
-        // svg-2: the try-it definition is rebuilt from the fields the player reads, or dropped.
+        self::limit_complexity($xpath);
+
+        // The svg-2 try-it definition is rebuilt from the fields the player reads, or dropped.
         if ($root->hasAttribute('data-vl-try')) {
             $try = self::clean_try((string)$root->getAttribute('data-vl-try'));
             if ($try === null) {
@@ -192,6 +194,64 @@ class svg_sanitiser {
         }
         $out = $doc->saveXML($root);
         return $out !== false && strlen($out) <= self::MAX_BYTES ? $out : null;
+    }
+
+    /** @var int At most this many people in one scene (more always looks crowded and confusing). */
+    public const MAX_PEOPLE = 2;
+    /** @var int At most this many poses a person takes in one stage (one simple action per stage, plus a return). */
+    public const MAX_POSES = 2;
+    /** @var int At most this many sound effects in one stage. */
+    public const MAX_SFX = 4;
+    /** @var string[] Measured motions the player knows (mod_visuallearning/svgmeasured). */
+    public const MOTIONS = ['golf-swing', 'golf-strike', 'golf-chip', 'golf-putt', 'golf-address'];
+    /** @var string[] Sound effects the player makes (mod_visuallearning/sounds). */
+    public const SFX = ['strike', 'chip', 'putt', 'land', 'roll', 'cup', 'cheer', 'pop', 'swoosh', 'chime', 'clack', 'sparkle'];
+
+    /**
+     * Keeps a scene simple enough to look right (1.13.0): two people at most, one simple action per stage, only
+     * measured motions, and a few known sounds. Anything beyond the limits is removed, never guessed at.
+     *
+     * @param \DOMXPath $xpath
+     */
+    protected static function limit_complexity(\DOMXPath $xpath): void {
+        $people = 0;
+        foreach (iterator_to_array($xpath->query('//*[@data-vl-actor]')) as $el) {
+            if (++$people > self::MAX_PEOPLE) {
+                $el->parentNode->removeChild($el);
+                continue;
+            }
+            for ($n = 0; $n <= 3; $n++) {
+                $pose = 'data-vl-pose-' . $n;
+                if ($el->hasAttribute($pose)) {
+                    $list = preg_split('/\s+/', trim((string)$el->getAttribute($pose)));
+                    $el->setAttribute($pose, implode(' ', array_slice($list, 0, self::MAX_POSES)));
+                }
+                $motion = 'data-vl-motion-' . $n;
+                if ($el->hasAttribute($motion) && !in_array(trim((string)$el->getAttribute($motion)), self::MOTIONS, true)) {
+                    $el->removeAttribute($motion);
+                }
+            }
+        }
+        foreach (iterator_to_array($xpath->query('//*[@data-vl-sfx-1 or @data-vl-sfx-2 or @data-vl-sfx-3]')) as $el) {
+            for ($n = 1; $n <= 3; $n++) {
+                $attr = 'data-vl-sfx-' . $n;
+                if (!$el->hasAttribute($attr)) {
+                    continue;
+                }
+                $keep = [];
+                foreach (preg_split('/\s+/', trim((string)$el->getAttribute($attr))) as $word) {
+                    if (preg_match('/^([a-z]+)@(\d{1,2}(?:\.\d{1,3})?)(s?)$/', $word, $m) && in_array($m[1], self::SFX, true)) {
+                        $keep[] = $word;
+                    }
+                }
+                $keep = array_slice($keep, 0, self::MAX_SFX);
+                if ($keep) {
+                    $el->setAttribute($attr, implode(' ', $keep));
+                } else {
+                    $el->removeAttribute($attr);
+                }
+            }
+        }
     }
 
     /**

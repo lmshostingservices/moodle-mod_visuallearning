@@ -2,6 +2,54 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.13.0] - 2026-12-02
+
+Version 2026120200. Animations become measured, real-speed, realistic, audible and Moodle Design System throughout.
+No database change; one new site setting.
+
+### Reference-first people (measured, not guessed)
+- **Measured people (`mod_visuallearning/svgmeasured`):** a person doing a sport or technique is drawn from a motion
+  measured from reference images: a pose model reads 19 body points from 5 to 10 photos per stage and the median is
+  kept. The new 2.5D figure turns its hips, chest and head, plants its feet and is drawn in the flat house style. The
+  first measured set is golf: `golf-strike`, `golf-chip`, `golf-putt`, `golf-address` and `golf-swing`
+  (`<g data-vl-actor="golfer" data-vl-motion-N="golf-strike" data-vl-motion-at-N="0.3">`).
+- **Complexity limit:** motions have tiers (1 objects, 2 simple person actions, 3 complex full-body motion). Tier 3
+  (a full golf swing) is swapped for its simple version unless the new site setting **Allow complex motion in
+  animations** is on and the lesson is set to detailed animations (off by default). The sanitiser also keeps every
+  scene to two people, two poses a stage, known motions and known sounds.
+
+### Real speed, real physics
+- **Real-speed motion:** `data-vl-secs="a b"` times anything in real seconds from the start of its stage, so a ball
+  flies at the same speed however long the narration is. Measured motions always play at real speed.
+- **Paths:** `data-vl-along-N` moves an element along a path (a ball's flight or roll) with `data-vl-ease`
+  (`out` for a struck ball that slows down) and `data-vl-drop` (into a cup or drain).
+- **Realism rules in the scene prompt:** contact at the measured contact time, the struck thing leaves faster than
+  the thing that hit it and then only slows, the next action waits for the last to finish, everything a card
+  describes happens inside its stage, and a ball drops in only at a slow roll.
+
+### Sound effects inside animations
+- **`data-vl-sfx-N="strike@0.72s land@1.9s cup@3.1s"`** plays effects at exact moments of a stage, only while it plays
+  (never when scrubbed). New effects, made live with Web Audio (no files, no ElevenLabs): strike, chip, putt, land,
+  roll, cup and cheer, alongside pop, swoosh, chime, clack and sparkle. The lesson's sound switch mutes them.
+
+### Moodle Design System everywhere
+- Scene labels, cards, pills, tags, legends and panels follow MDS tokens: Noto Sans (bundled as "VL Sans" so SCORM
+  and offline packages look the same), MDS colours, radii and a 12px minimum, with WCAG AA contrast required.
+- Every plugin button now uses the MDS Button classes (`mds-btn`), the export link uses MDS Link, and the stylesheet's
+  remaining raw colours and radii were moved to MDS tokens (with MDS fallbacks).
+- Plus Jakarta Sans is replaced by Noto Sans (SIL OFL 1.1).
+
+### Quality gates (LMS Labs server)
+- Scenes are measured before they are shown or charged: contrast against the real pixels behind each text, padding
+  and fit, collisions and clipping, type size on desktop and mobile, MDS conformance, the motion gate (bones,
+  planted feet, ground contact, frame jumps), the realism gate (contact, speed ratio, deceleration, order, fit) and
+  the sound gate (peak, loudness against the voice, length, sync within one frame). See
+  `docs/LMSLABS_ANIMATIONS.md` and the 1.13.0 handover.
+
+### Tests
+- `tests/svgmeasured.test.cjs`: the motion gate for every measured motion, contact timing and the complexity
+  fallback (8 tests).
+
 ## [1.12.0] - 2026-12-01
 
 Version 2026120100. Animated scenes get a cast: real-looking people, library equipment and effects (contract svg-3).

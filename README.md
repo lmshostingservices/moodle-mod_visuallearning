@@ -43,7 +43,7 @@ Animated diagrams are drawn by Claude, as SVG.
   card is read, its stage plays slowly in time with the voice; after the last card the learner can replay the
   whole animation at normal speed. Pages with nothing that moves keep their picture and cost nothing extra.
 - Animated diagrams and technical models share one house style: shaded 3D drawing, label cards set in the
-  bundled label font (Plus Jakarta Sans), colour that carries meaning, and parts that change shape or move the way
+  bundled label font (Noto Sans, the Moodle Design System typeface), colour that carries meaning, and parts that change shape or move the way
   the real thing does.
 - Every SVG is cleaned by the plugin's safety filter before it is saved or shown.
 

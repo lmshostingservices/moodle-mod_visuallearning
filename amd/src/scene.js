@@ -195,7 +195,7 @@ export const render = (container, input, options = {}) => {
                 ? options.onStageReplay(card || 1) : select(card || 1)]].forEach(([label, handler]) => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'btn btn-outline-secondary btn-sm';
+            button.className = 'mds-btn btn btn-outline-secondary mds-btn--size-sm';
             button.textContent = label;
             button.style.color = spec.style.foreground;
             button.style.borderColor = spec.style.foreground;
