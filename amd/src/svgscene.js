@@ -195,7 +195,9 @@ export const fitText = (svg, canGrow = true) => {
         } else if (anchor === 'end') {
             room = Math.min(tb.right, limitR) - limitL;
         }
-        const factor = Math.max(0.78, Math.min(1, room / tb.width));
+        // Never below 12px (the Moodle Design System minimum, 1.13.0): a label that still does not fit is condensed
+        // instead of being made too small to read.
+        const factor = Math.max(0.78, size > 0 ? Math.min(1, 12 / size) : 0.78, Math.min(1, room / tb.width));
         t.style.fontSize = (size * factor).toFixed(2) + 'px';
         t.dataset.vlSized = '1';
         tb = box(t);
@@ -265,8 +267,11 @@ export const render = (container, spec, options = {}) => {
         // Lay the scene out at once (before the first label fit), so hidden steps are known to be hidden.
         motion.render(1, 1);
     }
-    const NORMAL_STAGE_MS = 3200;
     const stageSeconds = Number(svg.getAttribute('data-stage-seconds')) || 6;
+    // A scene timed in real seconds (1.13.0: data-vl-secs, measured motions) needs whole stages at normal speed, or a
+    // ball still rolling at 3.2 s would never reach the cup.
+    const realTime = !!svg.querySelector('[data-vl-secs],[data-vl-motion-1],[data-vl-motion-2],[data-vl-motion-3]');
+    const NORMAL_STAGE_MS = realTime ? Math.max(4000, stageSeconds * 1000) : 3200;
     const m = {stage: 1, elapsed: 0, length: stageSeconds * 1000 / slowOf(options), mode: 'still', all: false};
     // A scene that teaches a real rhythm (CPR compressions, a heartbeat) asks never to be slowed down.
     const slow = svg.getAttribute('data-realtime') === 'true' ? 1 : (PACE[options.pacing] || PACE.normal);

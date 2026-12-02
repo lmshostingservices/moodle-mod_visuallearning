@@ -28,7 +28,7 @@ No database change; one new site setting.
   describes happens inside its stage, and a ball drops in only at a slow roll.
 
 ### Sound effects inside animations
-- **`data-vl-sfx-N="strike@0.72s land@1.9s cup@3.1s"`** plays effects at exact moments of a stage, only while it plays
+- **`data-vl-sfx-N="strike@0.86s land@1.9s cup@3.1s"`** plays effects at exact moments of a stage, only while it plays
   (never when scrubbed). New effects, made live with Web Audio (no files, no ElevenLabs): strike, chip, putt, land,
   roll, cup and cheer, alongside pop, swoosh, chime, clack and sparkle. The lesson's sound switch mutes them.
 
@@ -46,9 +46,17 @@ No database change; one new site setting.
   the sound gate (peak, loudness against the voice, length, sync within one frame). See
   `docs/LMSLABS_ANIMATIONS.md` and the 1.13.0 handover.
 
+### Found and fixed by testing 10 scenes in the real player
+- Short strokes now accelerate into contact like a pendulum (they used to slow almost to a stop at the ball) and use
+  a real tempo (backstroke about twice the forward stroke) with a backswing sized to the shot.
+- "Replay complete animation" gives real-time scenes full 4-second stages (it used 3.2 s, cutting off late events).
+- The label fitter never shrinks scene text below 12px.
+- Eyebrows use #495057: #6a737b fails AA contrast on tinted plates.
+- The svg-3 wet-floor example uses MDS label styles.
+
 ### Tests
 - `tests/svgmeasured.test.cjs`: the motion gate for every measured motion, contact timing and the complexity
-  fallback (8 tests).
+  fallback, and the club at full speed at contact (8 tests).
 
 ## [1.12.0] - 2026-12-01
 

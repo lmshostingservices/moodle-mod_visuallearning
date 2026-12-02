@@ -51,9 +51,10 @@ for (const name of Object.keys(M.LIBRARY.motions)) {
 }
 
 test('contact times are measured from the motion (the ball must start moving exactly then)', () => {
-    assert.equal(M.IMPACT['golf-strike'], 0.72);
+    assert.equal(M.IMPACT['golf-strike'], 0.864);
     assert.equal(M.IMPACT['golf-swing'], 1.02);
-    assert.ok(M.IMPACT['golf-putt'] > 0.4 && M.IMPACT['golf-putt'] < 0.8);
+    assert.equal(M.IMPACT['golf-chip'], 0.825);
+    assert.equal(M.IMPACT['golf-putt'], 0.9);
 });
 
 test('the club head reaches the ball at contact and moves faster just before it than at the top', () => {
@@ -63,8 +64,13 @@ test('the club head reaches the ball at contact and moves faster just before it 
         const at = M.propTip(M.frameAt(name, tc));
         const ball = M.LIBRARY.ball;
         assert.ok(Math.abs(at[0] - ball[0]) < 0.06, `${name} misses the ball: ${at[0].toFixed(3)} vs ${ball[0]}`);
-        const v = D(M.propTip(M.frameAt(name, tc - 0.02)), at);
-        assert.ok(v > 0, `${name} club is still at contact`);
+        // The club is at (or near) its fastest at contact, never slowing to a stop at the ball.
+        const speed = (t) => D(M.propTip(M.frameAt(name, t - 0.005)), M.propTip(M.frameAt(name, t)));
+        let top = 0;
+        for (let t = 0.1; t <= tc; t += 0.005) {
+            top = Math.max(top, speed(t));
+        }
+        assert.ok(speed(tc) >= top * 0.8, `${name} club slows into the ball: ${speed(tc)} vs ${top}`);
     }
 });
 

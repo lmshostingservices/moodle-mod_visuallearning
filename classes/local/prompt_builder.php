@@ -883,7 +883,7 @@ SHAPE;
             : 'LIBRARY: none. Draw objects yourself; people are still data-vl-actor.';
         $lines[] = animation_settings::allow_complex_motion($book)
             ? 'COMPLEX MOTION: allowed. A measured golf-swing plays in full; time the ball to its contact at 1.02 s.'
-            : 'COMPLEX MOTION: not allowed. Use simple actions; a golf-swing plays as golf-strike (contact at 0.72 s).';
+            : 'COMPLEX MOTION: not allowed. Use simple actions; a golf-swing plays as golf-strike (contact at 0.86 s).';
         $lines[] = 'REALISM: real-speed motion (data-vl-secs), sounds on their events (data-vl-sfx-N), and the REALISM '
             . 'RULES of the SVG-3 MOTION section; labels and panels in Moodle Design System tokens.';
         return $lines;

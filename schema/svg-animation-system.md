@@ -69,7 +69,8 @@ radii for text and its containers.
   #d7e4d6 green, #f4d6d2 red, #fcefdc yellow).
 - Radii: 4, 6, 8, 12 or 16 (12 for cards and panels, 16 for the plate), or a full pill (rx = half the height).
 - Title 26px weight 700, letter-spacing -.02em, #1d2125. Eyebrow 12px weight 600, letter-spacing .06em, capitals,
-  #6a737b, after a small accent bar (18 x 4, rx 2) in #0f6cbf at the left. Subtitle 13px weight 600 #6a737b.
+  #495057 (text subtle: #6a737b fails contrast on tinted plates), after a small accent bar (18 x 4, rx 2) in #0f6cbf
+  at the left. Subtitle 13px weight 600 #495057.
 - Every label is a card: a white rounded rect (height 44, rx 12, stroke #dee2e6 1px) with a soft two-layer shadow
   (feDropShadow dy 1 blur 1.2 opacity .08, then dy 6 blur 7 opacity .09). Inside, 14px padding: a 9px colour dot
   (the meaning colour of the part) beside a small kicker in capitals (12px weight 600, letter-spacing .06em,
@@ -235,7 +236,7 @@ SVG-3 MOTION, SOUND AND REALISM (1.13.0; only when the brief says CONTRACT: svg-
 - MEASURED PEOPLE. For a person doing a sport or technique the library has measured, put an empty
   <g data-vl-actor="golfer" data-vl-motion-N="NAME" data-vl-motion-at-N="SECONDS" data-vl-pos-N="x y"/> instead of
   poses. The motion was measured from reference images, so it looks right. Motions (name: length, contact time):
-  golf-strike 1.2 s, contact 0.72 s; golf-chip 1.05 s, contact 0.63 s; golf-putt 0.95 s, contact 0.57 s;
+  golf-strike 1.2 s, contact 0.86 s; golf-chip 1.1 s, contact 0.83 s; golf-putt 1.2 s, contact 0.9 s;
   golf-address (standing ready). golf-swing (1.7 s, contact 1.02 s) is complex: the player plays golf-strike
   instead unless the site allows complex motion, so time the ball for whichever plays (the brief says which).
   data-vl-motion-at-N is when the motion starts, in seconds after its stage starts (default 0.3). The figure is
@@ -247,7 +248,7 @@ SVG-3 MOTION, SOUND AND REALISM (1.13.0; only when the brief says CONTRACT: svg-
   during its window: data-vl-ease="linear" for flight, "out" for anything struck or thrown that then slows (a
   rolling ball), "in" for things that speed up (falling), "inout" otherwise. data-vl-drop="1" makes it vanish at
   the end (into a hole, a cup, a drain). Start the path where the element is.
-- SOUND. data-vl-sfx-N="name@time" on the root, times in seconds with s (strike@0.72s) or fractions: strike (club
+- SOUND. data-vl-sfx-N="name@time" on the root, times in seconds with s (strike@0.86s) or fractions: strike (club
   or bat on a ball), chip, putt, land, roll, cup (ball into a cup), cheer (crowd), pop, swoosh, chime, clack,
   sparkle. At most four in a stage, each exactly at its event (the contact time, the moment of landing).
 - REALISM RULES (the scene is measured against these before it is shown; a scene that fails is redrawn):

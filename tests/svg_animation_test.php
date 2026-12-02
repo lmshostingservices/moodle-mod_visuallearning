@@ -342,7 +342,7 @@ final class svg_animation_test extends \advanced_testcase {
         $this->assertStringContainsString('SVG-3 CAST', prompt_builder::svg_system());
         $this->assertStringContainsString('SVG-3 MOTION, SOUND AND REALISM', prompt_builder::svg_system());
         $this->assertContains('COMPLEX MOTION: not allowed. Use simple actions; a golf-swing plays as golf-strike '
-            . '(contact at 0.72 s).', $lines);
+            . '(contact at 0.86 s).', $lines);
     }
 
     public function test_complex_motion_needs_the_site_setting_and_detailed_animations(): void {

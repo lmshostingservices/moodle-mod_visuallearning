@@ -2,20 +2,20 @@
 <title id="t">Slips on wet floors</title>
 <desc id="d">A worker reading a clipboard walks through a warehouse towards an unmarked spill. Their feet slide out on the wet floor and they fall backwards. A cleaner then mops the spill and puts out a yellow wet-floor sign, and the worker gets back up.</desc>
 <style>
-text{font-family:"VL Sans","Plus Jakarta Sans","Segoe UI",Roboto,system-ui,sans-serif}
-.k{font-size:9.5px;font-weight:700;letter-spacing:.13em;fill:#64748b}
-.n{font-size:13.5px;font-weight:700;fill:#0f172a}
-.card{fill:#fff;stroke:#e2e8f0}
-.lead{stroke:#94a3b8;stroke-width:1.4;fill:none;stroke-linecap:round}
-.pin{fill:#0f172a;stroke:#fff;stroke-width:2}
-.ti{font-size:24px;font-weight:800;fill:#0f172a;letter-spacing:-.02em}
-.eb{font-size:11px;font-weight:800;letter-spacing:.16em;fill:#e11d48}
+text{font-family:"VL Sans","Noto Sans",system-ui,sans-serif}
+.k{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#6a737b}
+.n{font-size:14px;font-weight:600;fill:#1d2125}
+.card{fill:#fff;stroke:#dee2e6}
+.lead{stroke:#8f959e;stroke-width:1.4;fill:none;stroke-linecap:round}
+.pin{fill:#1d2125;stroke:#fff;stroke-width:2}
+.ti{font-size:24px;font-weight:700;fill:#1d2125;letter-spacing:-.02em}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#ca3120}
 </style>
 <defs>
 <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#dfe6ee"/></linearGradient>
 <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#b6c2d1"/></linearGradient>
 <radialGradient id="wet" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#e0f2fe"/><stop offset=".6" stop-color="#7dd3fc" stop-opacity=".75"/><stop offset="1" stop-color="#38bdf8" stop-opacity=".55"/></radialGradient>
-<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0f172a" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0f172a" flood-opacity=".09"/></filter>
+<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1d2125" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1d2125" flood-opacity=".09"/></filter>
 <g id="box"><rect width="46" height="34" rx="2" fill="#c08a4b"/><rect x="17" width="12" height="34" fill="#d9a066" opacity=".6"/></g>
 </defs>
 <rect width="800" height="400" fill="url(#wall)"/>
