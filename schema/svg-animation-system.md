@@ -12,7 +12,7 @@ ANSWER FORMAT
   aria-labelledby="t d" class="stage-all" data-stage-seconds="6">
   (add data-realtime="true" only as described under ANIMATION). Then <title id="t"> (the page's concept) and
   <desc id="d"> (one or two sentences on what the animation shows, for screen readers).
-- At most 40 KB. Aim for 12 to 30 KB: spend the size on accurate shapes, motion and labels, never on decoration.
+- At most 40 KB (svg-2: 48 KB). Aim for 12 to 30 KB: spend the size on accurate shapes, motion and labels, never on decoration.
 
 STAGES
 - The player sets the root's class to "stage-1", "stage-2", "stage-3" or "stage-all". Write the stage rules in one
@@ -43,7 +43,7 @@ ANIMATION
   at the true rate and add data-realtime="true" to the root: the player then never slows the scene down.
 
 STYLE (the house style; follow it closely)
-- Background: a full rounded plate, <rect width="800" height="560" rx="22"> with a soft vertical gradient.
+- Background: a full rounded plate, <rect width="800" height="560" rx="16"> with a soft vertical gradient.
 - The subject sits in the middle with its label cards in a column on each side (see LABEL CARDS). Short names
   inside large parts (RA, LV) are white bold text.
 - Card panels are optional: the player shows the cards' text beside the scene.
@@ -57,28 +57,40 @@ STYLE (the house style; follow it closely)
   strokes (dark outline, main colour, a thin light highlight offset to the top left), a small ellipse cap on open
   vessel ends, a soft blurred shadow under the subject, and a faint dot texture on fluids.
 
-LABEL CARDS AND TYPE (the world-class finish; follow exactly)
-- Font: font-family "VL Sans","Plus Jakarta Sans","Segoe UI",Roboto,system-ui,sans-serif (the player provides
-  "VL Sans"). Title 26px weight 800, letter-spacing -.02em, #0f172a. Eyebrow 11px weight 800, letter-spacing .16em, in
-  the accent colour, after a small accent bar (18 x 4, rx 2) at the left. Subtitle 12.5px weight 600 #64748b.
-- Every label is a card: a white rounded rect (height 44, rx 12, stroke #e2e8f0 1px) with a soft two-layer shadow
+LABEL CARDS AND TYPE (Moodle Design System; follow exactly)
+Every label, card, pill, tag, legend and panel uses Moodle Design System (MDS) tokens: no other colours, fonts or
+radii for text and its containers.
+- Font: font-family "VL Sans","Noto Sans",system-ui,sans-serif (the player provides "VL Sans", which is Noto Sans,
+  the MDS typeface). Weights 400, 600 or 700 only. Every text is at least 12px.
+- Colours: text #1d2125 (MDS text default), secondary text #6a737b (text muted), the accent #0f6cbf (Moodle blue),
+  card and panel borders #dee2e6 (border default), white surfaces, pale fills #f8f9fa or #e9ecef. Meaning colours
+  come from the MDS palette: blue #0f6cbf, cyan #008196, green #357a32, red #ca3120, yellow #f0ad4e (with text
+  #60451f on yellow), orange #ff7518, purple #613d7c; pale tints of these for fills (#cfe2f2 blue, #cce6ea cyan,
+  #d7e4d6 green, #f4d6d2 red, #fcefdc yellow).
+- Radii: 4, 6, 8, 12 or 16 (12 for cards and panels, 16 for the plate), or a full pill (rx = half the height).
+- Title 26px weight 700, letter-spacing -.02em, #1d2125. Eyebrow 12px weight 600, letter-spacing .06em, capitals,
+  #495057 (text subtle: #6a737b fails contrast on tinted plates), after a small accent bar (18 x 4, rx 2) in #0f6cbf
+  at the left. Subtitle 13px weight 600 #495057.
+- Every label is a card: a white rounded rect (height 44, rx 12, stroke #dee2e6 1px) with a soft two-layer shadow
   (feDropShadow dy 1 blur 1.2 opacity .08, then dy 6 blur 7 opacity .09). Inside, 14px padding: a 9px colour dot
-  (the meaning colour of the part) beside a small kicker in capitals (9.5px weight 700, letter-spacing .13em,
-  #64748b, for example VALVE, CHAMBER, MOVING PART) above the name (13.5px weight 700, #0f172a). Kicker baseline 17px
-  and name baseline 33px from the card top; text starts 31px in from the card edge.
-- Card width = 44 + 7.2 x the number of characters of the name (or 6.7 x the kicker's, if longer), rounded up. All
+  (the meaning colour of the part) beside a small kicker in capitals (12px weight 600, letter-spacing .06em,
+  #6a737b, for example VALVE, CHAMBER, MOVING PART) above the name (14px weight 600, #1d2125). Kicker baseline 17px
+  and name baseline 34px from the card top; text starts 31px in from the card edge.
+- Card width = 44 + 7.6 x the number of characters of the name (or 7.4 x the kicker's, if longer), rounded up. All
   cards in one column share the width of the widest, aligned to one edge, so the column reads as a tidy list.
 - Columns: left cards end about 24px before the subject, right cards start about 24px after it, and every card stays
   24px inside the plate. Cards in a column are at least 12px apart (a 56px pitch or more).
-- Each card has a leader: a straight 1.4px line (#94a3b8, round caps) from the card's inner edge, at its middle, to a
-  pin on the part: a dark dot (r 3.8, #0f172a, 2px white rim) on a soft halo (r 8, the meaning colour, opacity .22).
+- Each card has a leader: a straight 1.4px line (#8f959e, round caps) from the card's inner edge, at its middle, to a
+  pin on the part: a dark dot (r 3.8, #1d2125, 2px white rim) on a soft halo (r 8, the meaning colour, opacity .22).
   Leaders never cross each other or another card. A pin on a moving part moves with it (animate cx/cy and the
   leader's x2/y2 with the same keyTimes).
-- Notes such as "To the lungs" or "Heat to the room" are tags: 24px-high pills (rx 12) in a pale tint of their
-  colour with a slightly darker 1px stroke and 11.5px weight 700 text in the colour, 12px padding each side.
-- A legend is one card listing colour dots with 12.5px weight 700 names, top right when there is room. Its width is
-  14 + 9 (dot) + 8 + 7.3 x the characters of the longest name + 14, rounded up; never narrower.
+- Notes such as "To the lungs" or "Heat to the room" are tags: 28px-high pills (rx 14) in a pale tint of their
+  colour with a 1px stroke in the colour and 12px weight 600 text in the darker shade of the colour (blue #094173,
+  cyan #004d5a, green #20491e, red #51140d, yellow #60451f), 12px padding each side.
+- A legend is one card listing colour dots with 13px weight 600 names, top right when there is room. Its width is
+  14 + 9 (dot) + 8 + 7.6 x the characters of the longest name + 14, rounded up; never narrower.
 - A label of a part that belongs to one stage takes that stage's class, so it fades with it.
+- Every text must reach WCAG AA contrast against what is behind it: 4.5:1 (3:1 for text 18px bold or 24px and up).
 
 SPACING (the scene must never look cramped)
 - Keep 24px clear inside the plate edges, and 16px between any two labels, pills or panels (never touching).
@@ -111,6 +123,143 @@ HAND-DRAWN LOOK (only when the brief says SCENE LOOK: hand-drawn sketch)
 - Each stage draws itself: give its strokes pathLength="1", stroke-dasharray:1, and a CSS animation from
   stroke-dashoffset 1 to 0 over about 2 seconds that starts when the stage class is set
   (for example .stage-2 .s2 .draw{animation:pen 2.2s ease-out both}). Earlier stages stay, faded to about 25%.
+
+SVG-2 MOTION (only when the brief says CONTRACT: svg-2; otherwise ignore this section)
+The player moves tagged shapes in time with each card's voice clip. Everything above still applies (stage classes,
+SMIL loops, house style); these data-vl-* tags add explainer-video motion on top. A stage's "progress" runs from 0 at
+the start of its card's clip to 1 at the end. Tags never contain code. Use them where they help the learner see the
+point, not everywhere.
+- CAMERA. On the root: data-vl-camera-1, -2, -3 = "x y w h", a viewBox for each stage (inherit the one before when
+  left out). Keep the 10:7 shape (w = h x 800/560). Zoom in to the part a card is about (never closer than w 360)
+  and pull back out when the next card widens the view. The camera glides in each stage's first quarter. Anything
+  that must be read in a stage lies inside that stage's camera, 16px from its edges.
+- DRAW-ON. data-vl-draw="N" on a stroked path, line, polyline, polygon, rect, circle or ellipse: it draws itself in
+  stage N (and stays drawn later). Use it for outlines of the subject in stage 1, arrows, graph lines and guide lines
+  as they are mentioned. Optional data-vl-at="a b" (fractions of the stage, default "0 .6") says when.
+- SHOW AND HIDE. data-vl-show="N" fades a shape or group in during stage N; data-vl-hide="N" fades it out.
+  data-vl-at as above (default "0 .3"). Before its stage a shown thing is invisible. Prefer these to stage classes
+  for things that appear while a card is read (add data-vl-pop to make a shown object spring up from its centre: use it
+  for the key objects a card introduces), at the moment the narration names them (estimate the moment from the
+  card's wording: a word half-way through the card is at about .5).
+- MOVE. data-vl-move-N="dx dy" slides a shape by that much during stage N (adds up over stages; data-vl-at, default
+  "0 .6"). Use it for markers, pointers and parts that travel to a new place.
+- COUNT. On a text: data-vl-count="N" data-vl-from="1" data-vl-to="64", optional data-vl-curve="double" (steps by
+  doubling), data-vl-prefix, data-vl-suffix (" cells"), data-vl-decimals. Only numbers the cards give.
+- SEQUENCE. data-vl-seq="N" on a group: its children appear one after another during stage N (data-vl-curve=
+  "double" to show doubling: 1, 2, 4 ... children). At most 64 children; reuse one shape with <use>.
+- GUIDE CHARACTER. When the brief asks for one: a friendly, simple mascot drawn from the lesson's own world (a probe
+  thermometer, a spark, a drop of water, a hard hat), about 100-140px tall, flat colours with the house gradients,
+  big readable face, no text on it. It is a helper, never the subject, and never covers what is taught.
+  - Draw it around its own origin (0,0 = middle of its head) inside <g data-vl-guide data-vl-scale="1"
+    data-vl-pos-0="x y" data-vl-pos-1="x y" data-vl-pos-2="x y" data-vl-pos-3="x y">. pos-N is where it stands
+    during stage N (it walks there in the stage's first quarter); pos-0 is where it starts (off the plate, for
+    example x 900, to enter in stage 1). Keep it inside each stage's camera, beside the subject.
+  - One pointing arm: <g data-vl-arm data-vl-pivot="px py" data-vl-rest="120"> drawn along +x from (0,0) to the
+    hand, with the pivot at the shoulder in the character's own coordinates. data-vl-point-N="x y; x y" on the guide
+    lists scene points it points at during stage N, in order, each held for its share of the stage. Point at what
+    the card names, in the order it names them.
+  - Faces: up to three groups <g data-vl-mood="happy">, "worried", "alarmed" (the first is the default), each a
+    complete face (eyes, brows, mouth). data-vl-mood-N="happy worried" on the guide: the moods of stage N in turn.
+    Mood follows the content: calm for a rule, worried as a risk builds, alarmed at the point of danger.
+  - Optional eyes group data-vl-blink (blinks). Optional speech bubble <g data-vl-say="N"> with at most four words
+    (13-14px bold) shown during stage N: a reaction ("Uh oh!"), never the card's text.
+- TRY IT (only when the concept has one or two numbers a learner could change and see the effect: temperature,
+  time, voltage, load, speed, dose; leave it out otherwise). After the page has been heard, the learner gets sliders.
+  - On the root: data-vl-try='{"controls":[{"id":"temp","label":"Temperature","min":-5,"max":75,"step":1,
+    "value":22,"unit":"°C"}],"rules":[{"when":{"temp":[null,5]},"say":"Safe: …","mood":"happy","tone":"ok"},…]}'.
+    At most two controls; ids are short letters; values and ranges only from the cards or the plain facts of the
+    topic. Rules are checked in order (first match wins); "when" holds [low, high] per control (null = open end);
+    "say" is one short sentence the player shows; tone ok, warn or bad. Cover every value with some rule.
+  - In try it the scene shows its stage-3 view (at data-vl-camera-try, or the root viewBox). The player lays the
+    sliders over the bottom 30% of that view: keep that strip free of anything that must be read. Then:
+    data-vl-bind="temp:y:-5=474,75=90" moves an attribute along straight stops as the value changes (attributes x y
+    cx cy r rx ry width height x1 x2 y1 y2 opacity, or tx ty rotate for a transform; several separated by ";");
+    data-vl-when="temp:5..60&hours:2.." shows a shape only while every range holds;
+    data-vl-text="temp" (or a sum such as "carbs*17+fat*37") writes the value into a text (data-vl-suffix adds a
+    unit); data-vl-camera-try="x y w h" on the root sets the view for try it (default: the root viewBox);
+    data-vl-count-bind / data-vl-seq-bind="hours:0..2" drive a count or sequence from a value (with optional
+    data-vl-count-when / data-vl-seq-when gates); data-vl-try-only shows a shape only in try it, data-vl-narration-only
+    hides it there; on the guide, data-vl-pos-try="x y" and data-vl-point-try="x y", and its face follows the rule.
+  - Check that every rule is true for every value it covers.
+- Order of drawing: background, subject, labels, guide character last (on top). Give the guide room in every stage.
+- Check each stage at progress 0, .5 and 1, and try it at the ends of each slider, for overlaps and clipping.
+
+SVG-3 CAST (only when the brief says CONTRACT: svg-3; everything in SVG-2 MOTION still applies)
+Real people, hands and faces are drawn by the player, never by you: a figure you draw yourself looks wrong. You only
+say who stands where and what they do. Equipment comes from the LMS Labs library when the brief says LIBRARY:
+available. You draw the setting (room, site, floor, background), diagrams, arrows and labels, as before.
+- PEOPLE. An EMPTY group: <g data-vl-actor="ROLE" .../> (no children). Roles: worker, miner, electrician, nurse,
+  doctor, paramedic, chef, office, teacher, student, scientist, welder, beekeeper, cleaner, farmer, retail, person.
+  Each role is a complete look with the right uniform and PPE.
+  - data-vl-pos-0..3="x y": where the person's FEET touch the ground in each stage (pos-0 = before stage 1; put it
+    off the plate, x -80 or 880, to walk in). The figure is about 210 tall at data-vl-scale="1" (0.6 to 1.4 to suit
+    the scene's depth); its feet are at y, its head about 210 above. Moving between positions, it walks there,
+    facing the way it goes, during data-vl-at="a b" (default "0 .5") of the stage.
+  - data-vl-face="left" or "right" (default right); data-vl-face-N to turn in a stage.
+  - data-vl-pose-N="p1 p2 ...": the poses of stage N in turn, each held for an equal share of the stage (blend
+    smoothly). data-vl-pose-0 is the pose before stage 1 (default stand). Poses: stand, talk, present, point, wave,
+    think, reach, carry, lift (knees bent, back straight), bend (bending at the back: the wrong way to lift), crouch,
+    kneel, cpr (kneeling, arms straight), inspect (looking down at something held), push, pull, climb, sit, type,
+    weld, slip (feet sliding out), fall (lying on the back), hurt, stop (hand up), shrug, cheer. Moving poses: walk,
+    run, scrub, compress (CPR compressions), nod, gesture. Walking with another pose keeps that pose's arms.
+  - data-vl-mood-N="m1 m2": faces in turn: happy, neutral, talk (speaking), focus, worried, alarmed, pain.
+  - data-vl-point-N="x y; x y": the near arm points at these scene points in turn during stage N.
+  - data-vl-hold="clipboard|phone|tablet|spanner|torch|cup|box|hose|pen|torchwelder|smoker|frame|mop": an object in
+    the near hand.
+  - data-vl-look="skin:1-6 hair:short|crop|side|curly|long|bun|pony|hijab|bald top:#hex bottom:#hex hat:#hex
+    add:gloves,goggles remove:hardhat": changes to the role's look. Vary skin tones and hair across a lesson's people;
+    keep each person's look the same on every page.
+  - A person is in the same group as the scene, so the camera, show and hide apply to it. Leave room for the figure
+    (about 90 wide, 210 tall at scale 1) and never let it cover a label. Use at most two people per scene (the player removes any more); each person does one simple
+    action per stage (at most two poses in a stage).
+- LIBRARY OBJECTS (only when LIBRARY: available). An EMPTY group: <g data-vl-asset="NAME" data-vl-desc="..."
+  data-vl-h="H" transform="translate(x y)"/>. NAME: one or two lower-case words joined by hyphens, the common name
+  (forklift, haul-truck, beehive, cpr-manikin, welding-bench, wet-floor-sign, ladder, wall-clock, fire-extinguisher,
+  microscope ...). data-vl-desc: up to 15 words saying exactly which kind and view (for example "counterbalance
+  forklift, side view"). The object is drawn side-on, facing right, with its bottom centre at the group's origin (so
+  translate to the point where it stands on the ground); data-vl-h is its height in scene units (or data-vl-w its
+  width); add data-vl-flip="1" to face left. Never draw anything inside the group.
+  - Parts that must move: data-vl-parts="forks mast" lists them (one word each). Move them with
+    data-vl-set-N="forks:1 mast:.5" on the object: each part goes from 0 (rest) to 1 (fully moved: forks raised,
+    lid open, tray tipped, chest pressed) during data-vl-at of stage N (default "0 .7"); data-vl-set-0 is the start.
+    A clock's hands go round once (hour) or twelve times (minute) from 0 to 1.
+  - Draw the object yourself only when it is the subject being explained in detail (a diagram of a heart, an
+    engine's cylinder): library objects are for equipment in a scene.
+- EFFECTS. <g data-vl-fx="sparks|smoke|steam|drips|fire" transform="translate(x y)"/> at the source (empty group;
+  smoke and steam rise from it, drips fall, sparks spray). data-vl-amount="2-14". Show and hide them with
+  data-vl-show and data-vl-hide. data-vl-fx="flow" on a group of stroked paths makes dashes flow along them.
+- Draw order: background, setting, objects and people in depth order (further away first), labels last. A person
+  kneeling beside something on the floor (a casualty, a manikin, a pipe) is behind it: write the person first.
+  Keep every person inside each stage's camera when the card is about what they do.
+
+SVG-3 MOTION, SOUND AND REALISM (1.13.0; only when the brief says CONTRACT: svg-3)
+- MEASURED PEOPLE. For a person doing a sport or technique the library has measured, put an empty
+  <g data-vl-actor="golfer" data-vl-motion-N="NAME" data-vl-motion-at-N="SECONDS" data-vl-pos-N="x y"/> instead of
+  poses. The motion was measured from reference images, so it looks right. Motions (name: length, contact time):
+  golf-strike 1.2 s, contact 0.86 s; golf-chip 1.1 s, contact 0.83 s; golf-putt 1.2 s, contact 0.9 s;
+  golf-address (standing ready). golf-swing (1.7 s, contact 1.02 s) is complex: the player plays golf-strike
+  instead unless the site allows complex motion, so time the ball for whichever plays (the brief says which).
+  data-vl-motion-at-N is when the motion starts, in seconds after its stage starts (default 0.3). The figure is
+  about 210 tall at data-vl-scale 1, its feet at data-vl-pos-N, the ball 7 x scale units in front of its lead foot.
+  Never draw a person doing a sport yourself, and never use a motion that is not in this list.
+- REAL SPEED. Motion of real things plays at real speed: data-vl-secs="a b" on any moving element is its window
+  in seconds after its stage starts (instead of data-vl-at). A stage lasts at least 4 seconds.
+- PATHS. data-vl-along-N="pathname" moves an element along a path (give the path that id; it may be invisible)
+  during its window: data-vl-ease="linear" for flight, "out" for anything struck or thrown that then slows (a
+  rolling ball), "in" for things that speed up (falling), "inout" otherwise. data-vl-drop="1" makes it vanish at
+  the end (into a hole, a cup, a drain). Start the path where the element is.
+- SOUND. data-vl-sfx-N="name@time" on the root, times in seconds with s (strike@0.86s) or fractions: strike (club
+  or bat on a ball), chip, putt, land, roll, cup (ball into a cup), cheer (crowd), pop, swoosh, chime, clack,
+  sparkle. At most four in a stage, each exactly at its event (the contact time, the moment of landing).
+- REALISM RULES (the scene is measured against these before it is shown; a scene that fails is redrawn):
+  1. Contact: a struck thing starts moving exactly at the motion's contact time (motion-at + contact), never
+     before, and the tool reaches it at that moment.
+  2. Speed: it leaves faster than the thing that hit it (a putted ball about 1.3 to 1.7 times the putter head's
+     speed), then only slows down while it rolls or slides (ease "out"); nothing speeds up on its own.
+  3. Order: the next action waits until the last one has finished (a golfer walks to the ball only after it stops).
+  4. Fit: everything a card describes starts and finishes inside that card's stage; nothing freezes mid-air.
+  5. Gentle finish: a ball drops into a cup only at a slow roll.
+  6. Complexity: one person's simple action per stage at most, with the objects telling the story.
 
 KEEP IT SMALL (every token counts)
 - Reuse shapes with <defs> and <use>; prefer rect, circle, ellipse and line to long paths; whole-number
@@ -156,16 +305,16 @@ WORKED EXAMPLE (how blood flows through the heart; the chambers change shape on 
 <title id="ht">Blood flow through the heart</title>
 <desc id="hd">Front view of the heart. Blood low in oxygen enters the right atrium from the venae cavae, passes the tricuspid valve into the right ventricle and is pumped through the pulmonary valve to the lungs. Oxygen-rich blood returns through the pulmonary veins to the left atrium, passes the mitral valve into the left ventricle and is pumped through the aortic valve into the aorta.</desc>
 <style>
-text{font-family:"VL Sans","Plus Jakarta Sans","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif}
+text{font-family:"VL Sans","Noto Sans",system-ui,sans-serif}
 .eb{font-size:11px;font-weight:800;letter-spacing:.16em}
-.ti{font-size:26px;font-weight:800;fill:#0f172a;letter-spacing:-.02em}
-.sub{font-size:12.5px;font-weight:600;fill:#64748b}
-.k{font-size:9.5px;font-weight:700;letter-spacing:.13em;fill:#64748b}
-.n{font-size:13.5px;font-weight:700;fill:#0f172a;letter-spacing:-.005em}
+.ti{font-size:26px;font-weight:700;fill:#1d2125;letter-spacing:-.02em}
+.sub{font-size:13px;font-weight:600;fill:#6a737b}
+.k{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#6a737b}
+.n{font-size:14px;font-weight:600;fill:#1d2125}
 .tg{font-size:11.5px;font-weight:700}
-.card{fill:#fff;stroke:#e2e8f0;stroke-width:1}
-.lead{stroke:#94a3b8;stroke-width:1.4;fill:none;stroke-linecap:round}
-.pin{fill:#0f172a;stroke:#fff;stroke-width:2}
+.card{fill:#fff;stroke:#dee2e6;stroke-width:1}
+.lead{stroke:#8f959e;stroke-width:1.4;fill:none;stroke-linecap:round}
+.pin{fill:#1d2125;stroke:#fff;stroke-width:2}
 .ab{font-size:21px;font-weight:800;fill:#fff;opacity:.95}
 .flap{stroke:#fff;stroke-width:4.5;stroke-linecap:round;transform-box:fill-box}
 .av .flap{animation:av 1.8s infinite ease-in-out}.sl .flap{animation:sl 1.8s infinite ease-in-out}
@@ -180,7 +329,7 @@ text{font-family:"VL Sans","Plus Jakarta Sans","Segoe UI",Roboto,"Helvetica Neue
 .stage-3 .fr{opacity:.1}
 </style>
 <defs>
-<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0f172a" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0f172a" flood-opacity=".09"/></filter>
+<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1d2125" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1d2125" flood-opacity=".09"/></filter>
 <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#7f1d1d" flood-opacity=".22"/></filter>
 <filter id="bl"><feGaussianBlur stdDeviation="9"/></filter>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfe"/><stop offset="1" stop-color="#eef1f6"/></linearGradient>

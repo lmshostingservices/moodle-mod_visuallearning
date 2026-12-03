@@ -8,15 +8,13 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace mod_visuallearning\aicoursebuilder;
-
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * AI Course Builder adapter for AI Visual Learning.
@@ -26,6 +24,7 @@ defined('MOODLE_INTERNAL') || die();
  * @license https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class generator {
+    /** @var string This plugin's component, as AI Course Builder knows it. */
     private const COMPONENT = 'mod_visuallearning';
 
     /**
@@ -154,8 +153,10 @@ class generator {
             null,
             $idempotencykey
         );
-        if (!empty($quote['hold']) || ($quote['items'][\mod_visuallearning\local\ai\requests::WRITE] ?? 0) !== 1
-                || (int)$quote['credits'] !== $estimate) {
+        if (
+            !empty($quote['hold']) || ($quote['items'][\mod_visuallearning\local\ai\requests::WRITE] ?? 0) !== 1
+                || (int)$quote['credits'] !== $estimate
+        ) {
             throw new \moodle_exception('generatornotready', 'local_aicoursebuilder', '', 'Visual Learning quote unavailable');
         }
         $confirmed = \mod_visuallearning\local\ai\requests::confirm(
@@ -164,8 +165,10 @@ class generator {
             (int)$USER->id,
             $estimate
         );
-        if (count($confirmed) !== 1 || $confirmed[0]->operation !== \mod_visuallearning\local\ai\requests::WRITE
-                || empty($confirmed[0]->id)) {
+        if (
+            count($confirmed) !== 1 || $confirmed[0]->operation !== \mod_visuallearning\local\ai\requests::WRITE
+                || empty($confirmed[0]->id)
+        ) {
             throw new \moodle_exception('generationfailed', 'local_aicoursebuilder');
         }
         $requestid = (string)$confirmed[0]->id;
@@ -195,6 +198,9 @@ class generator {
             return ['status' => 'blocked', 'error' => 'Visual Learning request was not found.', 'retryable' => false];
         }
         if ($request->status === 'completed') {
+            if (self::media_unfinished($book, $cm, $request)) {
+                return ['status' => 'running', 'retryable' => false];
+            }
             $pages = $DB->get_records('visuallearning_pages', ['visuallearningid' => $book->id], 'pagenum ASC');
             $pagecount = count($pages);
             if ($pagecount < 1) {
@@ -251,19 +257,44 @@ class generator {
         }
     }
 
+    /**
+     * Whether AI Course Builder is installed and can generate lessons for this plugin.
+     *
+     * @return bool
+     */
     public static function is_available(): bool {
         return class_exists('\local_aicoursebuilder\local\generator_runtime')
             && \local_aicoursebuilder\local\generator_runtime::component_available(self::COMPONENT);
     }
 
+    /**
+     * Credits AI Course Builder estimates for a lesson brief.
+     *
+     * @param array $brief Lesson brief
+     * @return int
+     */
     public static function estimate(array $brief): int {
         return \local_aicoursebuilder\local\generator_runtime::estimate(self::COMPONENT, self::prepare_brief($brief));
     }
 
+    /**
+     * Start generating a lesson for an activity.
+     *
+     * @param int $cmid Course module id
+     * @param array $brief Lesson brief
+     * @return string Job id
+     */
     public static function generate(int $cmid, array $brief): string {
         return \local_aicoursebuilder\local\generator_runtime::generate(self::COMPONENT, $cmid, self::prepare_brief($brief));
     }
 
+    /**
+     * The status of a generation job.
+     *
+     * @param int $cmid Course module id
+     * @param string $jobid Job id
+     * @return array
+     */
     public static function status(int $cmid, string $jobid): array {
         return \local_aicoursebuilder\local\generator_runtime::status(self::COMPONENT, $cmid, $jobid);
     }
@@ -318,5 +349,44 @@ class generator {
             return 'advanced';
         }
         return 'adult';
+    }
+
+    /**
+     * Whether the lesson's pictures and narration are still being made.
+     *
+     * The pages are written first, then their media is ordered on its own. If an order failed to go out (for
+     * example a busy service), nothing was charged and the page has no narration, so it is ordered again here.
+     * After half an hour the lesson is reported as built, and any missing media shows to the teacher as usual.
+     *
+     * @param \stdClass $book
+     * @param \cm_info|\stdClass $cm
+     * @param \stdClass $request the completed write request
+     * @return bool
+     */
+    private static function media_unfinished(\stdClass $book, $cm, \stdClass $request): bool {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/visuallearning/lib.php');
+        if (time() - (int)$request->timemodified > 30 * MINSECS) {
+            return false;
+        }
+        $context = \context_module::instance($cm->id);
+        $open = ['visuallearningid' => (int)$book->id, 'status' => 'pending'];
+        if ($DB->record_exists('visuallearning_aireq', $open)) {
+            return true;
+        }
+        \mod_visuallearning\local\media::refresh($book, $context);
+        $where = 'visuallearningid = ? AND (imagestatus = ? OR audiostatus = ?)';
+        $params = [(int)$book->id, VISUALLEARNING_MEDIA_PENDING, VISUALLEARNING_MEDIA_PENDING];
+        $missing = $DB->record_exists_select('visuallearning_pages', $where, $params);
+        if (!$missing) {
+            return false;
+        }
+        $sent = json_decode((string)$request->body, true) ?: [];
+        if (empty($sent['_autobuild'])) {
+            return false;
+        }
+        $budget = (int)($sent['_autobudget'] ?? 0);
+        \mod_visuallearning\local\ai\requests::complete_autobuild($book, $context, (int)$request->userid, $budget);
+        return true;
     }
 }

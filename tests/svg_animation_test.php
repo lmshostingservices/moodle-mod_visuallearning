@@ -23,6 +23,9 @@ use mod_visuallearning\local\picture_modes;
 use mod_visuallearning\local\prompt_builder;
 use mod_visuallearning\local\svg_sanitiser;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(svg_sanitiser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(requests::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(media::class)]
 /**
  * Animated SVG scenes: the safety filter, the picture mode, the brief and the paid request through LMS Labs.
  *
@@ -30,10 +33,10 @@ use mod_visuallearning\local\svg_sanitiser;
  * @category   test
  * @copyright  2026 LMS Hosting Services
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_visuallearning\local\svg_sanitiser
+ * @covers     \mod_visuallearning\local\ai\requests
+ * @covers     \mod_visuallearning\local\media
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(svg_sanitiser::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(requests::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(media::class)]
 final class svg_animation_test extends \advanced_testcase {
     /** @var array POSTs made to the fake LMS Labs: [url, body]. */
     protected $posts = [];
@@ -43,6 +46,9 @@ final class svg_animation_test extends \advanced_testcase {
 
     /** @var bool Whether the fake LMS Labs says it draws animated scenes. */
     protected $drawsanimations = true;
+
+    /** @var string[] The SVG contracts the fake LMS Labs lists. */
+    protected $contracts = ['svg-1'];
 
     /** @var string A small valid scene with a stage per card. */
     protected const SCENE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" class="stage-all" '
@@ -72,7 +78,7 @@ final class svg_animation_test extends \advanced_testcase {
                         'voices' => [['name' => 'en-AU-Chirp3-HD-Aoede']]]],
                     'aspectRatios' => ['4:3'],
                     'animations' => $this->drawsanimations
-                        ? ['credits' => lmslabs::ANIMATION_CREDITS, 'contracts' => ['svg-1']] : null,
+                        ? ['credits' => lmslabs::ANIMATION_CREDITS, 'contracts' => $this->contracts] : null,
                 ])];
             }
             if (str_contains($url, '/api/credits')) {
@@ -125,8 +131,10 @@ final class svg_animation_test extends \advanced_testcase {
             . '<animate attributeName="onclick" to="x"/><text>ok</text></svg>';
         $out = svg_sanitiser::clean($evil, 'vls1');
         $this->assertNotNull($out);
-        foreach (['script', 'onload', 'onclick', 'javascript', 'foreignObject', '<image', '<a ', 'http://x', 'http://e',
-                'evil', '@import', '<set', 'attributeName="onclick"'] as $bad) {
+        foreach (
+            ['script', 'onload', 'onclick', 'javascript', 'foreignObject', '<image', '<a ', 'http://x', 'http://e',
+                'evil', '@import', '<set', 'attributeName="onclick"'] as $bad
+        ) {
             $this->assertStringNotContainsString($bad, $out);
         }
         $this->assertStringContainsString('<use href="#vls1-r"/>', $out);
@@ -139,6 +147,7 @@ final class svg_animation_test extends \advanced_testcase {
     }
 
     public function test_sanitiser_keeps_the_animation_and_scopes_it(): void {
+        // phpcs:ignore moodle.Strings.ForbiddenStrings.Found -- Markdown code fences, not shell backticks.
         $out = svg_sanitiser::clean("```svg\n" . self::SCENE . "\n```", 'vls7');
         $this->assertNotNull($out);
         $this->assertStringContainsString('id="vls7"', $out);
@@ -156,14 +165,23 @@ final class svg_animation_test extends \advanced_testcase {
     }
 
     public function test_picture_lessons_are_never_turned_into_animated_ones(): void {
-        $this->assertSame(picture_modes::SINGLE,
-            picture_modes::of((object)['picturemode' => 'single', 'animationmode' => 'automatic']));
-        $this->assertSame(picture_modes::SEQUENCE,
-            picture_modes::of((object)['picturemode' => 'sequence', 'animationmode' => 'animated']));
+        $this->assertSame(
+            picture_modes::SINGLE,
+            picture_modes::of((object)['picturemode' => 'single', 'animationmode' => 'automatic'])
+        );
+        $this->assertSame(
+            picture_modes::SEQUENCE,
+            picture_modes::of((object)['picturemode' => 'sequence', 'animationmode' => 'animated'])
+        );
         $this->assertSame(picture_modes::SVG, picture_modes::of((object)['picturemode' => 'svg', 'animationmode' => 'automatic']));
-        $this->assertSame(picture_modes::ANIMATED,
-            picture_modes::of((object)['picturemode' => 'animated', 'animationmode' => 'automatic']));
-        $this->assertSame(picture_modes::SINGLE, picture_modes::of((object)['picturemode' => 'animated', 'animationmode' => 'static']));
+        $this->assertSame(
+            picture_modes::ANIMATED,
+            picture_modes::of((object)['picturemode' => 'animated', 'animationmode' => 'automatic'])
+        );
+        $this->assertSame(
+            picture_modes::SINGLE,
+            picture_modes::of((object)['picturemode' => 'animated', 'animationmode' => 'static'])
+        );
     }
 
     public function test_page_writing_is_not_blocked_while_the_scene_engine_is_not_live(): void {
@@ -284,5 +302,134 @@ final class svg_animation_test extends \advanced_testcase {
         $this->assertSame('completed', $DB->get_field('visuallearning_aireq', 'status', ['id' => $row->id]));
         $receipts = json_decode($DB->get_field('visuallearning_pages', 'bundledeliveries', ['id' => $page->id]), true);
         $this->assertSame('d-1', $receipts['animation']);
+    }
+    public function test_svg2_is_asked_for_only_when_listed(): void {
+        $this->assertSame('svg-1', lmslabs::animation_contract());
+        [$book, , $page] = $this->book();
+        $this->assertStringNotContainsString('CONTRACT: svg-2', prompt_builder::svg_prompt($book, $page));
+
+        $this->contracts = ['svg-1', 'svg-2'];
+        \cache::make('mod_visuallearning', 'capabilities')->purge();
+        set_config('caps_images', '', 'mod_visuallearning');
+        $this->assertSame('svg-2', lmslabs::animation_contract());
+        $brief = prompt_builder::svg_prompt($book, $page);
+        $this->assertStringContainsString('CONTRACT: svg-2', $brief);
+        $this->assertStringContainsString('GUIDE CHARACTER:', $brief);
+        $this->assertStringContainsString('TRY IT:', $brief);
+        $this->assertSame('svg-2', \mod_visuallearning\local\ai\requests::animation_body($book, $brief, 6)['contract']);
+
+        $this->contracts = ['svg-9'];
+        \cache::make('mod_visuallearning', 'capabilities')->purge();
+        set_config('caps_images', '', 'mod_visuallearning');
+        $this->assertNull(lmslabs::animation_contract());
+    }
+
+    public function test_svg3_is_asked_for_when_listed_with_the_cast_and_library(): void {
+        [$book, , $page] = $this->book();
+        $this->contracts = ['svg-1', 'svg-2', 'svg-3'];
+        \cache::make('mod_visuallearning', 'capabilities')->purge();
+        set_config('caps_images', '', 'mod_visuallearning');
+        $this->assertSame('svg-3', lmslabs::animation_contract());
+        $brief = prompt_builder::svg_prompt($book, $page);
+        $this->assertStringContainsString('CONTRACT: svg-3', $brief);
+        $this->assertStringNotContainsString('CONTRACT: svg-2', $brief);
+        $this->assertStringContainsString('GUIDE CHARACTER:', $brief);
+        $this->assertStringContainsString('CAST: never draw a person', $brief);
+        $this->assertStringContainsString('LIBRARY: available.', $brief);
+        $this->assertSame('svg-3', \mod_visuallearning\local\ai\requests::animation_body($book, $brief, 6)['contract']);
+        $lines = prompt_builder::svg3_lines($book, false);
+        $this->assertContains('LIBRARY: none. Draw objects yourself; people are still data-vl-actor.', $lines);
+        $this->assertStringContainsString('SVG-3 CAST', prompt_builder::svg_system());
+        $this->assertStringContainsString('SVG-3 MOTION, SOUND AND REALISM', prompt_builder::svg_system());
+        $this->assertContains('COMPLEX MOTION: not allowed. Use simple actions; a golf-swing plays as golf-strike '
+            . '(contact at 0.86 s).', $lines);
+    }
+
+    public function test_complex_motion_needs_the_site_setting_and_detailed_animations(): void {
+        $this->resetAfterTest();
+        $book = (object)['animationmode' => 'animated', 'animationcomplexity' => 'detailed', 'animationpacing' => 'normal'];
+        $this->assertFalse(\mod_visuallearning\local\animation_settings::allow_complex_motion($book));
+        set_config('allowcomplexmotion', 1, 'mod_visuallearning');
+        $this->assertTrue(\mod_visuallearning\local\animation_settings::allow_complex_motion($book));
+        $book->animationcomplexity = 'standard';
+        $this->assertFalse(\mod_visuallearning\local\animation_settings::allow_complex_motion($book));
+    }
+
+    public function test_scene_complexity_is_limited_when_cleaned(): void {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" '
+            . 'data-vl-sfx-1="strike@0.72s boom@1s cup@3.1s land@1.9 strike@2s roll@2.1s"><path id="fly" d="M0 0L10 10"/>'
+            . '<g data-vl-actor="golfer" data-vl-motion-1="golf-strike" data-vl-motion-2="moonwalk" '
+            . 'data-vl-pose-2="walk wave cheer"/><g data-vl-actor="nurse"/><g data-vl-actor="chef"/>'
+            . '<circle data-vl-along-1="fly" data-vl-secs="0.72 2.2" data-vl-ease="out" data-vl-drop="1" r="4"/></svg>';
+        $clean = svg_sanitiser::clean($svg, 'vl-p1');
+        $this->assertSame(svg_sanitiser::MAX_PEOPLE, substr_count($clean, 'data-vl-actor'));
+        $this->assertStringContainsString('data-vl-motion-1="golf-strike"', $clean);
+        $this->assertStringNotContainsString('moonwalk', $clean);
+        $this->assertStringContainsString('data-vl-pose-2="walk wave"', $clean);
+        $this->assertStringContainsString('data-vl-sfx-1="strike@0.72s cup@3.1s land@1.9 strike@2s"', $clean);
+        $kept = ['data-vl-along-1="fly"', 'data-vl-secs="0.72 2.2"', 'data-vl-ease="out"', 'data-vl-drop="1"',
+            'id="vl-p1-fly"'];
+        foreach ($kept as $tag) {
+            $this->assertStringContainsString($tag, $clean);
+        }
+    }
+
+    public function test_svg3_cast_tags_survive_cleaning(): void {
+        $svg = file_get_contents(__DIR__ . '/../examples/svg3-wet-floor.svg');
+        $clean = svg_sanitiser::clean($svg, 'vl-p1');
+        $this->assertNotNull($clean);
+        foreach (
+            ['data-vl-actor="worker"', 'data-vl-actor="cleaner"', 'data-vl-pose-2="slip fall"',
+                'data-vl-hold="clipboard"', 'data-vl-mood-3="pain worried happy"', 'data-vl-asset="wet-floor-sign"',
+                'data-vl-camera-2="190 150 560 392"'] as $tag
+        ) {
+            $this->assertStringContainsString($tag, $clean);
+        }
+    }
+
+    public function test_svg2_tags_survive_cleaning_and_try_it_is_rebuilt(): void {
+        $try = json_encode(['controls' => [
+            ['id' => 'temp', 'label' => 'Temperature <b>', 'min' => -5, 'max' => 75, 'step' => 1, 'value' => 99,
+                'unit' => '°C', 'extra' => 'x'],
+            ['id' => 'bad id', 'min' => 0, 'max' => 1],
+            ['id' => 'hours', 'label' => 'Time', 'min' => 0, 'max' => 6, 'step' => 0.25, 'value' => 1, 'unit' => 'h'],
+            ['id' => 'third', 'label' => 'Third', 'min' => 0, 'max' => 1],
+        ], 'rules' => [
+            ['when' => ['temp' => [null, 5]], 'say' => 'Safe.', 'mood' => 'happy', 'tone' => 'ok'],
+            ['when' => ['nope' => [0, 1]], 'say' => 'Unknown control.'],
+            ['when' => ['hours' => [4, null]], 'say' => 'Throw it out.', 'mood' => 'alarmed', 'tone' => 'loud'],
+        ]]);
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" data-vl-camera-2="120 150 520 364" '
+            . 'data-vl-try="' . htmlspecialchars($try) . '"><g data-vl-guide="" data-vl-pos-1="640 230">'
+            . '<g data-vl-arm="" data-vl-pivot="-42 12"/><g data-vl-mood="happy"/></g>'
+            . '<path d="M0,0 L10,10" data-vl-draw="1" data-vl-at="0 .5" onclick="x()"/>'
+            . '<text data-vl-count="2" data-vl-from="1" data-vl-to="64" data-vl-curve="double">1</text></svg>';
+        $out = svg_sanitiser::clean($svg, 'vls9');
+        $this->assertNotNull($out);
+        foreach (
+            ['data-vl-camera-2="120 150 520 364"', 'data-vl-guide=""', 'data-vl-pivot="-42 12"', 'data-vl-draw="1"',
+                'data-vl-count="2"', 'data-vl-curve="double"'] as $kept
+        ) {
+            $this->assertStringContainsString($kept, $out);
+        }
+        $this->assertStringNotContainsString('onclick', $out);
+        $doc = new \DOMDocument();
+        $doc->loadXML($out);
+        $def = json_decode($doc->documentElement->getAttribute('data-vl-try'), true);
+        $this->assertSame(['temp', 'hours'], array_column($def['controls'], 'id'));
+        $this->assertSame('Temperature', $def['controls'][0]['label']);
+        $this->assertEquals(75, $def['controls'][0]['value'], 'The start value is kept inside its range.');
+        $this->assertArrayNotHasKey('extra', $def['controls'][0]);
+        $this->assertCount(2, $def['rules']);
+        $this->assertSame('ok', $def['rules'][1]['tone']);
+        $this->assertNull(svg_sanitiser::clean_try('{"controls":[]}'));
+        $this->assertNull(svg_sanitiser::clean_try('not json'));
+        // The worked svg-2 example cleans with every tag and its try-it step.
+        $example = file_get_contents(__DIR__ . '/../examples/svg2-macronutrients.svg');
+        $clean = svg_sanitiser::clean($example, 'vls10');
+        $this->assertNotNull($clean);
+        $this->assertStringContainsString('data-vl-camera-3=', $clean);
+        $this->assertStringContainsString('data-vl-bind="carbs:x2:0=271,100=409"', $clean);
+        $this->assertStringContainsString('&quot;controls&quot;', $clean);
     }
 }

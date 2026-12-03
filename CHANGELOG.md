@@ -2,7 +2,139 @@
 
 All notable changes to mod_visuallearning are documented here.
 
-## [1.10.0] - 2026-11-26
+## [1.13.0] - 2026-12-02
+
+Version 2026120200. Animations become measured, real-speed, realistic, audible and Moodle Design System throughout.
+No database change; one new site setting.
+
+### Reference-first people (measured, not guessed)
+- **Measured people (`mod_visuallearning/svgmeasured`):** a person doing a sport or technique is drawn from a motion
+  measured from reference images: a pose model reads 19 body points from 5 to 10 photos per stage and the median is
+  kept. The new 2.5D figure turns its hips, chest and head, plants its feet and is drawn in the flat house style. The
+  first measured set is golf: `golf-strike`, `golf-chip`, `golf-putt`, `golf-address` and `golf-swing`
+  (`<g data-vl-actor="golfer" data-vl-motion-N="golf-strike" data-vl-motion-at-N="0.3">`).
+- **Complexity limit:** motions have tiers (1 objects, 2 simple person actions, 3 complex full-body motion). Tier 3
+  (a full golf swing) is swapped for its simple version unless the new site setting **Allow complex motion in
+  animations** is on and the lesson is set to detailed animations (off by default). The sanitiser also keeps every
+  scene to two people, two poses a stage, known motions and known sounds.
+
+### Real speed, real physics
+- **Real-speed motion:** `data-vl-secs="a b"` times anything in real seconds from the start of its stage, so a ball
+  flies at the same speed however long the narration is. Measured motions always play at real speed.
+- **Paths:** `data-vl-along-N` moves an element along a path (a ball's flight or roll) with `data-vl-ease`
+  (`out` for a struck ball that slows down) and `data-vl-drop` (into a cup or drain).
+- **Realism rules in the scene prompt:** contact at the measured contact time, the struck thing leaves faster than
+  the thing that hit it and then only slows, the next action waits for the last to finish, everything a card
+  describes happens inside its stage, and a ball drops in only at a slow roll.
+
+### Sound effects inside animations
+- **`data-vl-sfx-N="strike@0.86s land@1.9s cup@3.1s"`** plays effects at exact moments of a stage, only while it plays
+  (never when scrubbed). New effects, made live with Web Audio (no files, no ElevenLabs): strike, chip, putt, land,
+  roll, cup and cheer, alongside pop, swoosh, chime, clack and sparkle. The lesson's sound switch mutes them.
+
+### Moodle Design System everywhere
+- Scene labels, cards, pills, tags, legends and panels follow MDS tokens: Noto Sans (bundled as "VL Sans" so SCORM
+  and offline packages look the same), MDS colours, radii and a 12px minimum, with WCAG AA contrast required.
+- Every plugin button now uses the MDS Button classes (`mds-btn`), the export link uses MDS Link, and the stylesheet's
+  remaining raw colours and radii were moved to MDS tokens (with MDS fallbacks).
+- Plus Jakarta Sans is replaced by Noto Sans (SIL OFL 1.1).
+
+### Quality gates (LMS Labs server)
+- Scenes are measured before they are shown or charged: contrast against the real pixels behind each text, padding
+  and fit, collisions and clipping, type size on desktop and mobile, MDS conformance, the motion gate (bones,
+  planted feet, ground contact, frame jumps), the realism gate (contact, speed ratio, deceleration, order, fit) and
+  the sound gate (peak, loudness against the voice, length, sync within one frame). See
+  `docs/LMSLABS_ANIMATIONS.md` and the 1.13.0 handover.
+
+### Found by building the PGA golf sample on the real player
+- Something a scene shows later now always becomes visible, even if the scene also set opacity="0" on it (that kept it hidden for good). The realism check now fails a shot whose ball is not visible, instead of measuring a hidden one.
+
+### Found by reviewing every question style in the real player
+- A pick question with text answers is labelled "Pick the answer" (it said "Pick the picture").
+- Pick the picture: the right or wrong panel now sits under the four picture cards instead of squeezing them into a narrow column.
+
+### Found and fixed by testing 10 scenes in the real player
+- Short strokes now accelerate into contact like a pendulum (they used to slow almost to a stop at the ball) and use
+  a real tempo (backstroke about twice the forward stroke) with a backswing sized to the shot.
+- "Replay complete animation" gives real-time scenes full 4-second stages (it used 3.2 s, cutting off late events).
+- The label fitter never shrinks scene text below 12px.
+- Eyebrows use #495057: #6a737b fails AA contrast on tinted plates.
+- The svg-3 wet-floor example uses MDS label styles.
+
+### Tests
+- `tests/svgmeasured.test.cjs`: the motion gate for every measured motion, contact timing and the complexity
+  fallback, and the club at full speed at contact (8 tests).
+
+## [1.12.0] - 2026-12-01
+
+Version 2026120100. Animated scenes get a cast: real-looking people, library equipment and effects (contract svg-3).
+No database change.
+
+### Animated scenes: svg-3
+- **People drawn by the player, not the AI:** Claude no longer draws people, hands or faces (they looked wrong). It
+  places an empty `data-vl-actor` with a role (worker, miner, electrician, nurse, doctor, paramedic, chef, office,
+  teacher, student, scientist, welder, beekeeper, cleaner, farmer, retail, person) and the player draws a rigged,
+  consistently proportioned figure in the right uniform and PPE, with six skin tones and nine hair styles (hijab
+  included).
+- **Poses and moves timed to the narration:** 25 poses (point, carry, lift, bend, kneel, cpr, climb, weld, slip, fall,
+  hurt ...) and moving poses (walk, run, scrub, compress, nod, gesture). People walk between places with their feet on
+  the ground, carry on holding what they hold while they walk, point at what each card names and change face (happy,
+  talk, focus, worried, alarmed, pain). Every frame is still worked out from (stage, progress), so scrubbing, pausing
+  and replays stay exact.
+- **Held props:** clipboard, phone, tablet, spanner, torch, cup, box, hose, pen, welding torch, smoker, frame, mop.
+- **Library objects with moving parts:** when LMS Labs draws the scene, equipment comes from its shared asset library
+  (`data-vl-asset`), already drawn and checked, with named parts the scene moves from 0 to 1 (`data-vl-set-N`):
+  forks rise, a tray tips about its hinge, a lid opens, a clock's hands turn. A part can also pulse (`chest:~1`), in
+  step with CPR compressions.
+- **Effects:** sparks, smoke, steam, drips, fire, and flowing dashes along a path (`data-vl-fx`).
+- **Smaller, cheaper scenes:** the AI writes a few kilobytes of placement instead of drawing every shape.
+- The plugin asks for svg-3 only when LMS Labs lists it in `animations.contracts`; until then it keeps svg-2 or
+  svg-1. Sites on "Bring your own AI" get svg-3 with people and effects, but no library (`LIBRARY: none`): their AI
+  still draws objects itself. Existing scenes are unchanged; Remake gives a page the new style.
+- The AI still writes no code. The cast's shapes are made by the plugin's own module; looks and props accept only known
+  names and `#hex` colours. The sanitiser is unchanged and keeps every `data-vl-*` tag.
+- New example scene: `examples/svg3-wet-floor.svg` (a slip on an unmarked spill, then the sign and the clean-up).
+- New module `mod_visuallearning/svgactors`; `svgmotion` builds the cast and moves it with the rest of the motion layer.
+- Tests: `tests/svgactors.test.cjs` (poses, grounding, looks, effects).
+
+## [1.11.0] - 2026-11-29
+
+Version 2026112900. Animated scenes get explainer-video motion (contract svg-2). No database change.
+
+### Animated scenes: svg-2
+- **Camera moves:** each card can zoom in on the part it is about and pull back out for the next card, gliding in
+  time with the voice.
+- **Lines that draw themselves:** outlines, arrows, graph lines and bars draw on as the narration names them.
+- **A guide character:** one friendly mascot per lesson enters, points at what each card names and reacts with its
+  face (calm, thinking, worried, wow). It never covers what is taught.
+- **Counters and sequences:** numbers count up (or double, for growth) and groups build up while a card is read.
+- **Timed exactly to the narration:** every svg-2 movement is worked out from the card's own clip length, so it pauses,
+  resumes and lands on its final frame with the voice. The three cards, their text and the narration are unchanged.
+- **Try it yourself:** where the concept has a number learners can change (temperature, time, voltage, load...),
+  sliders appear under the scene once the page has been heard. The scene, the guide's face and a short outcome
+  message respond as the learner moves them.
+- **Scrub bar:** once the page has been heard, learners can drag through the whole animation or tap a card to replay
+  its stage.
+- The AI writes no code: Claude only tags shapes with data-vl-* attributes and the player moves them. The sanitiser
+  still removes every script and handler, and rebuilds the try-it definition from its allowed fields.
+- The plugin asks LMS Labs for svg-2 only when LMS Labs lists it in `animations.contracts`; until then new scenes stay
+  svg-1. Sites on "Bring your own AI" get svg-2 straight away. Existing scenes are unchanged; Remake gives a page the
+  new style.
+- New example scene: `examples/svg2-macronutrients.svg` (carbohydrate, protein and fat, with a try-it step).
+- New module `mod_visuallearning/svgmotion`; `svgscene` drives it from the narration hooks the player already calls.
+
+
+### Fixed
+- AI Course Builder: a lesson could be reported as built with no narration at all, when the order for its voice
+  clips failed to go out (for example while the service was busy); nothing was charged, but learners got a silent
+  lesson. The builder now orders any missing narration and pictures again and waits for them, for up to half an
+  hour, before it reports the lesson as built.
+
+## [1.10.0] - 2026-11-28
+
+Version 2026112800. Brings together "Bring your own AI" (merged to main on 26 November as 2026112600) with Moodle 5.3
+learning outcomes, the Moodle Design System look and responsible AI (EU AI Act). The new upgrade step 2026112800 adds
+any database field a 2026112600 site is missing, so both routes upgrade safely.
 
 ### Bring your own AI
 - With an LMS Labs "Bring your own AI" licence (set up in AI Grader Central Config 1.1.0 or later), lessons,
@@ -23,6 +155,52 @@ All notable changes to mod_visuallearning are documented here.
   the voice chosen in Central Config.
 - The price page and the activity form show "Your own AI" and no credits for this work; a failure on the site's own
   AI is shown as failed (never as an unknown charge) and can be asked for again.
+
+### Added: responsible AI (EU AI Act)
+- Every picture, voice clip and animated diagram is marked as AI-generated in a machine-readable way when it is saved:
+  IPTC digital source type `trainedAlgorithmicMedia` with provenance, as XMP in PNG, JPEG and WebP, an ID3 tag in MP3
+  and RDF metadata in SVG (Article 50(2)). Markings already in a file, such as a signed C2PA manifest, are kept.
+- Learners see a "Made with AI" note on the opening page: which parts AI made, the teacher who checked the lesson and
+  when, and to tell their teacher if something looks wrong.
+- Teacher check on the Ready step: the teacher marks the lesson as checked; it is cleared whenever AI writes new pages.
+  Learning outcomes are only rated after the check.
+- "Using AI responsibly" panel for teachers (AI literacy, Article 4).
+- Download all content adds ai-provenance.json.
+- New site settings under Responsible AI (EU AI Act): Pause AI generation, Mark AI media (on), Tell learners about AI
+  (on) and Teacher check before learners (off).
+- Privacy API declares, exports and removes the teacher who checked a lesson.
+- docs/eu-ai-act.md: classification, dates, provider and deployer duties, feature matrix and instructions for use.
+- Database: reviewedby and timereviewed on the activity (upgrade step 2026112600).
+
+### Moodle 5.3 learning outcomes
+- AI Visual Learning now supports Moodle learning outcomes. The Learning outcomes section appears on the activity's
+  settings (it was switched off before), and its links show on Moodle 5.3's course Learning outcomes page.
+  Scale-less outcomes (Moodle 5.3) and scaled outcomes (every version) both work.
+- The lesson is written to the ticked outcomes. They travel in the lesson inputs (so LMS Labs AI and the ChatGPT prompt
+  both see them), and the writer tags every page with the codes of the outcomes it teaches. Unknown codes are dropped.
+- Check your pages shows outcome coverage: each outcome with the pages that teach it, and a warning (never a block) for
+  any outcome not taught yet. Each page shows its outcome tags; teachers can change them on the page editor.
+- Show learning outcomes (on by default): the lesson's opening page lists them for learners.
+- Rate learning outcomes (off by default): scaled outcomes are rated from the check questions once every question on
+  the outcome's pages is right. All right first time gives the top of the scale. A teacher's rating is never changed,
+  and each outcome is rated once.
+- Download all content adds outcomes/mapping.csv (outcome, pages, check questions: evidence for auditors) and
+  outcomes/learning-outcomes-import.csv (Moodle's own import format).
+- Backup and restore keep page tags, pointing at the restored outcomes.
+- Database: showoutcomes and outcomerating on the activity, outcomes on pages (upgrade step 2026112400).
+
+### Moodle Design System look
+- The plugin's colours now come from the Moodle Design System tokens: Moodle blue instead of indigo, MDS neutrals and
+  feedback colours, and MDS radii (8px controls, 12px cards, 16px panels). On Moodle 5.3 it follows the site's brand
+  colour and Boost dark mode; earlier versions get MDS's own values.
+- Premium finish on top: MDS button shapes with a crisp edge and highlight, hairline borders, soft layered shadows,
+  a visible focus halo and 150 ms transitions (none when reduced motion is set).
+- Idea, action and outcome cards keep their colour coding (blue, teal, orange), mixed so they stay readable in dark mode.
+- Animated diagrams, scenes and full-screen viewers keep their own colours.
+
+### Tests
+- New outcomes_test (8 tests). Fixed a backup test that depended on database row order.
+- Full suite on Moodle 5.3.1+ (PHP 8.3, PostgreSQL 16): 127 tests, 1,248 assertions.
 
 ## [1.9.4] - 2026-11-14
 

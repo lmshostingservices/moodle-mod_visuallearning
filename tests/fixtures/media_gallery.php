@@ -23,106 +23,101 @@
  * @copyright  2026 LMS-Labs
  */
 
-namespace mod_visuallearning\local {
-    class media {
-        const AREA_COVER = 'cover';
-        const AREA_IMAGE = 'image';
-
-        public static function image_file($context, $area, $id) {
-            return $id < 6 ? (object)['id' => $id] : null;
-        }
-
-        public static function option_prompts($book, $page) {
-            return $page->id === 2 ? ['fixture option'] : [];
-        }
-
-        public static function card_prompts($book, $page) {
-            return $page->id === 3 ? ['first', 'second', 'third'] : [];
-        }
-
-        public static function card_chain($context, $book, $page) {
-            return [['file' => true], ['file' => true], ['file' => false]];
-        }
-    }
-
-    class picture_modes {
-        const CARDS = 3;
-    }
-}
-
 namespace {
     if (PHP_SAPI !== 'cli') {
         http_response_code(404);
         exit;
     }
     define('MOODLE_INTERNAL', true);
+    foreach (['media', 'picture_modes', 'moodle_url', 'html_writer'] as $double) {
+        require(__DIR__ . '/media_gallery/' . $double . '.php');
+    }
+    // The real classes are never loaded here, so the doubles stand in under their names.
+    class_alias(\mod_visuallearning\fixtures\gallery\media_double::class, 'mod_visuallearning\\local\\media');
+    class_alias(\mod_visuallearning\fixtures\gallery\picture_modes_double::class, 'mod_visuallearning\\local\\picture_modes');
     define('VISUALLEARNING_MEDIA_PENDING', 0);
     define('VISUALLEARNING_MEDIA_QUEUED', 1);
     define('VISUALLEARNING_MEDIA_READY', 2);
     define('VISUALLEARNING_MEDIA_FAILED', 3);
-    require __DIR__ . '/../../lang/en/visuallearning.php';
+    require(__DIR__ . '/../../lang/en/visuallearning.php');
 
+    /**
+     * Escape like Moodle's s().
+     *
+     * @param mixed $value
+     * @return string
+     */
     function s($value) {
         return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
     }
 
+    /**
+     * Real English strings from the plugin's language file.
+     *
+     * @param string $key
+     * @param string $component
+     * @param mixed $value
+     * @return string
+     */
     function get_string($key, $component = '', $value = null) {
         global $string;
         return str_replace('{$a}', (string)$value, $string[$key] ?? $key);
     }
 
+    /**
+     * Plain escaping in place of Moodle's filters.
+     *
+     * @param string $text
+     * @param mixed ...$unused
+     * @return string
+     */
     function format_string($text, ...$unused) {
         return s($text);
     }
 
+    /**
+     * A fixed session key for the fixture.
+     *
+     * @return string
+     */
     function sesskey() {
         return 'fixture-session-key';
     }
 
-    class moodle_url {
-        public $params;
-        public function __construct($url, $params = []) {
-            $this->params = ($url instanceof self ? $url->params : []) + $params;
-        }
-        public function __toString() {
-            return '/fixture?' . http_build_query($this->params);
-        }
-    }
 
-    class html_writer {
-        public static function attrs($attrs) {
-            $html = '';
-            foreach ($attrs as $name => $value) {
-                $html .= ' ' . $name . '="' . s($value) . '"';
-            }
-            return $html;
-        }
-        public static function tag($tag, $content, $attrs = []) {
-            return '<' . $tag . self::attrs($attrs) . '>' . $content . '</' . $tag . '>';
-        }
-        public static function div($content, $class, $attrs = []) {
-            return self::tag('div', $content, ['class' => $class] + $attrs);
-        }
-        public static function span($content, $class, $attrs = []) {
-            return self::tag('span', $content, ['class' => $class] + $attrs);
-        }
-        public static function empty_tag($tag, $attrs) {
-            return '<' . $tag . self::attrs($attrs) . '>';
-        }
-    }
 
-    // Equivalent to Moodle's single_button form structure; never sends a request.
+
+
+    /**
+     * Equivalent to Moodle's single_button form structure; never sends a request.
+     *
+     * @param moodle_url $url
+     * @param string $label
+     * @param string $method
+     * @param bool $primary
+     * @param string $confirm
+     * @return string
+     */
     function visuallearning_button($url, $label, $method = 'post', $primary = false, $confirm = '') {
         $inputs = '';
         foreach ($url->params as $name => $value) {
             $inputs .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $name, 'value' => $value]);
         }
-        return html_writer::div(html_writer::tag('form', $inputs .
+        return html_writer::div(html_writer::tag(
+            'form',
+            $inputs .
             html_writer::tag('button', s($label), ['type' => 'submit',
                 'class' => 'btn ' . ($primary ? 'btn-primary' : 'btn-secondary')]),
-            ['method' => $method, 'action' => '/fixture-no-submission']), 'singlebutton');
+            ['method' => $method, 'action' => '/fixture-no-submission']
+        ), 'singlebutton');
     }
 
+    /**
+     * A schematic fixture picture as a data URL.
+     *
+     * @param mixed $file
+     * @return string
+     */
     function visuallearning_file_url($file) {
         // Deliberately schematic fixture art, not a provider output or a production image.
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' .
@@ -139,7 +134,17 @@ namespace {
     $cm = (object)['id' => 42];
     $book = (object)['coverstatus' => VISUALLEARNING_MEDIA_READY];
     $canai = !in_array('--no-ai', $argv, true);
+    $canhtml = false;          // Own-HTML pages are off in the fixture.
+    $svgmode = false;          // A picture lesson, not an animated one.
     $baseurl = new moodle_url('/manage.php', ['id' => 42]);
+    // Since 1.12.0 manage.php picks each page's thumbnail before the gallery block; the fixture does the same.
+    $thumbfile = function ($page) use ($context) {
+        return \mod_visuallearning\local\media::image_file(
+            $context,
+            \mod_visuallearning\local\media::AREA_IMAGE,
+            (int)$page->id
+        );
+    };
     $titles = ['The Sun Warms Our Water', 'Water Escapes into the Air', 'Trees Release Water into Air',
         'Rising Air Becomes Cooler', 'Tiny Droplets Make Clouds', 'When Clouds Become Heavy',
         'Rain Returns to the Ground', 'A Very Long Translated Page Title That Should Wrap Without Clipping'];
@@ -186,15 +191,8 @@ namespace {
         '<div class="vl-wizard"><section class="vl-slide" data-slide="3">' .
         '<h3>Step 3 — Create the pictures and voiceover</h3>' .
         '<p>Review each page, track what is ready, and choose what to remake.</p>';
-    // Execute the actual production rendering block, so markup assertions cannot drift.
-    $source = file_get_contents(__DIR__ . '/../../manage.php');
-    $start = strpos($source, '// One status chip:');
-    $end = strpos($source, '// Requests still running:', $start);
-    if ($start === false || $end === false) {
-        throw new \RuntimeException('Step 3 markup boundaries not found.');
-    }
-    eval('use mod_visuallearning\\local\\media;' .
-        'use mod_visuallearning\\local\\ai\\requests;' . substr($source, $start, $end - $start));
+    // Run the real gallery file, exactly as manage.php includes it.
+    require(__DIR__ . '/../../manage_gallery.php');
     echo '</section></div></main><script>document.addEventListener("submit",function (e){e.preventDefault();' .
         'document.body.dataset.submitted="true";});</script></body></html>';
 }

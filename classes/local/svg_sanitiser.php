@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_visuallearning\local;
 
 /**
@@ -67,6 +68,7 @@ class svg_sanitiser {
         }
         $svg = trim($svg);
         // A model sometimes wraps its answer in a code fence; take what is inside.
+        // phpcs:ignore moodle.Strings.ForbiddenStrings.Found -- Markdown code fences, not shell backticks.
         if (preg_match('/^```[a-z]*\s*(.*?)\s*```$/is', $svg, $m)) {
             $svg = trim($m[1]);
         }
@@ -92,8 +94,10 @@ class svg_sanitiser {
             return null;
         }
         $viewbox = preg_split('/[\s,]+/', trim((string)$root->getAttribute('viewBox')));
-        if (count($viewbox) !== 4 || !is_numeric($viewbox[2]) || !is_numeric($viewbox[3]) || $viewbox[2] <= 0
-                || $viewbox[3] <= 0) {
+        if (
+            count($viewbox) !== 4 || !is_numeric($viewbox[2]) || !is_numeric($viewbox[3]) || $viewbox[2] <= 0
+                || $viewbox[3] <= 0
+        ) {
             return null;
         }
 
@@ -127,8 +131,11 @@ class svg_sanitiser {
                     $list = array_filter(array_map(fn($id) => $ids[$id] ?? null, preg_split('/\s+/', trim($value))));
                     $el->setAttribute($name, implode(' ', $list));
                 } else if ($name === 'begin' || $name === 'end') {
-                    $el->setAttribute($name, preg_replace_callback('/(?<![\w.-])([A-Za-z_][\w-]*)\.(begin|end|repeat)/',
-                        fn($m) => isset($ids[$m[1]]) ? $ids[$m[1]] . '.' . $m[2] : $m[0], $value));
+                    $el->setAttribute($name, preg_replace_callback(
+                        '/(?<![\w.-])([A-Za-z_][\w-]*)\.(begin|end|repeat)/',
+                        fn($m) => isset($ids[$m[1]]) ? $ids[$m[1]] . '.' . $m[2] : $m[0],
+                        $value
+                    ));
                 } else if (str_contains($value, 'url(')) {
                     $el->setAttribute($name, self::scope_urls($value, $ids));
                 }
@@ -155,9 +162,23 @@ class svg_sanitiser {
             $style->appendChild($doc->createTextNode($css));
         }
         foreach ($xpath->query('//*[@style]') as $el) {
-            $inline = self::rename_keyframes(self::scope_urls(self::clean_css((string)$el->getAttribute('style')), $ids),
-                $keyframes);
+            $inline = self::rename_keyframes(
+                self::scope_urls(self::clean_css((string)$el->getAttribute('style')), $ids),
+                $keyframes
+            );
             $el->setAttribute('style', $inline);
+        }
+
+        self::limit_complexity($xpath);
+
+        // The svg-2 try-it definition is rebuilt from the fields the player reads, or dropped.
+        if ($root->hasAttribute('data-vl-try')) {
+            $try = self::clean_try((string)$root->getAttribute('data-vl-try'));
+            if ($try === null) {
+                $root->removeAttribute('data-vl-try');
+            } else {
+                $root->setAttribute('data-vl-try', $try);
+            }
         }
 
         $root->setAttribute('id', $scope);
@@ -173,6 +194,126 @@ class svg_sanitiser {
         }
         $out = $doc->saveXML($root);
         return $out !== false && strlen($out) <= self::MAX_BYTES ? $out : null;
+    }
+
+    /** @var int At most this many people in one scene (more always looks crowded and confusing). */
+    public const MAX_PEOPLE = 2;
+    /** @var int At most this many poses a person takes in one stage (one simple action per stage, plus a return). */
+    public const MAX_POSES = 2;
+    /** @var int At most this many sound effects in one stage. */
+    public const MAX_SFX = 4;
+    /** @var string[] Measured motions the player knows (mod_visuallearning/svgmeasured). */
+    public const MOTIONS = ['golf-swing', 'golf-strike', 'golf-chip', 'golf-putt', 'golf-address'];
+    /** @var string[] Sound effects the player makes (mod_visuallearning/sounds). */
+    public const SFX = ['strike', 'chip', 'putt', 'land', 'roll', 'cup', 'cheer', 'pop', 'swoosh', 'chime', 'clack', 'sparkle'];
+
+    /**
+     * Keeps a scene simple enough to look right (1.13.0): two people at most, one simple action per stage, only
+     * measured motions, and a few known sounds. Anything beyond the limits is removed, never guessed at.
+     *
+     * @param \DOMXPath $xpath
+     */
+    protected static function limit_complexity(\DOMXPath $xpath): void {
+        $people = 0;
+        foreach (iterator_to_array($xpath->query('//*[@data-vl-actor]')) as $el) {
+            if (++$people > self::MAX_PEOPLE) {
+                $el->parentNode->removeChild($el);
+                continue;
+            }
+            for ($n = 0; $n <= 3; $n++) {
+                $pose = 'data-vl-pose-' . $n;
+                if ($el->hasAttribute($pose)) {
+                    $list = preg_split('/\s+/', trim((string)$el->getAttribute($pose)));
+                    $el->setAttribute($pose, implode(' ', array_slice($list, 0, self::MAX_POSES)));
+                }
+                $motion = 'data-vl-motion-' . $n;
+                if ($el->hasAttribute($motion) && !in_array(trim((string)$el->getAttribute($motion)), self::MOTIONS, true)) {
+                    $el->removeAttribute($motion);
+                }
+            }
+        }
+        foreach (iterator_to_array($xpath->query('//*[@data-vl-sfx-1 or @data-vl-sfx-2 or @data-vl-sfx-3]')) as $el) {
+            for ($n = 1; $n <= 3; $n++) {
+                $attr = 'data-vl-sfx-' . $n;
+                if (!$el->hasAttribute($attr)) {
+                    continue;
+                }
+                $keep = [];
+                foreach (preg_split('/\s+/', trim((string)$el->getAttribute($attr))) as $word) {
+                    if (preg_match('/^([a-z]+)@(\d{1,2}(?:\.\d{1,3})?)(s?)$/', $word, $m) && in_array($m[1], self::SFX, true)) {
+                        $keep[] = $word;
+                    }
+                }
+                $keep = array_slice($keep, 0, self::MAX_SFX);
+                if ($keep) {
+                    $el->setAttribute($attr, implode(' ', $keep));
+                } else {
+                    $el->removeAttribute($attr);
+                }
+            }
+        }
+    }
+
+    /**
+     * The svg-2 try-it definition, rebuilt with only the fields and sizes the player uses.
+     *
+     * Shape: {"controls": [{id, label, min, max, step, value, unit}] (1 or 2),
+     * "rules": [{"when": {id: [lo|null, hi|null]}, "say", "mood", "tone": ok|warn|bad}] (at most 8)}.
+     *
+     * @param string $json
+     * @return string|null JSON, or null when nothing usable is left
+     */
+    public static function clean_try(string $json): ?string {
+        $raw = json_decode(html_entity_decode($json, ENT_QUOTES | ENT_HTML5), true);
+        if (!is_array($raw) || !is_array($raw['controls'] ?? null)) {
+            return null;
+        }
+        $text = fn($v, int $max) => is_string($v) ? \core_text::substr(trim(strip_tags($v)), 0, $max) : '';
+        $controls = [];
+        foreach ($raw['controls'] as $c) {
+            if (count($controls) === 2) {
+                break;
+            }
+            if (
+                !is_array($c) || !preg_match('/^[a-z][a-z0-9]{0,15}$/i', (string)($c['id'] ?? ''))
+                    || !is_numeric($c['min'] ?? null) || !is_numeric($c['max'] ?? null) || $c['max'] <= $c['min']
+            ) {
+                continue;
+            }
+            $min = (float)$c['min'];
+            $max = (float)$c['max'];
+            $step = is_numeric($c['step'] ?? null) && $c['step'] > 0 ? (float)$c['step'] : ($max - $min) / 100;
+            $value = is_numeric($c['value'] ?? null) ? max($min, min($max, (float)$c['value'])) : $min;
+            $controls[] = ['id' => (string)$c['id'], 'label' => $text($c['label'] ?? '', 40), 'min' => $min, 'max' => $max,
+                'step' => $step, 'value' => $value, 'unit' => $text($c['unit'] ?? '', 8)];
+        }
+        if (!$controls) {
+            return null;
+        }
+        $ids = array_column($controls, 'id');
+        $rules = [];
+        foreach (array_slice(is_array($raw['rules'] ?? null) ? $raw['rules'] : [], 0, 8) as $r) {
+            if (!is_array($r) || !is_array($r['when'] ?? null) || !$r['when']) {
+                continue;
+            }
+            $when = [];
+            foreach ($r['when'] as $id => $range) {
+                if (!in_array((string)$id, $ids, true) || !is_array($range) || count($range) !== 2) {
+                    continue 2;
+                }
+                $range = array_values($range);
+                foreach ($range as $end) {
+                    if ($end !== null && !is_numeric($end)) {
+                        continue 3;
+                    }
+                }
+                $when[(string)$id] = [$range[0] === null ? null : (float)$range[0], $range[1] === null ? null : (float)$range[1]];
+            }
+            $tone = in_array($r['tone'] ?? '', ['ok', 'warn', 'bad'], true) ? $r['tone'] : 'ok';
+            $rules[] = ['when' => $when, 'say' => $text($r['say'] ?? '', 160),
+                'mood' => preg_match('/^[a-z]{1,16}$/', (string)($r['mood'] ?? '')) ? (string)$r['mood'] : '', 'tone' => $tone];
+        }
+        return json_encode(['controls' => $controls, 'rules' => $rules], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /**
@@ -288,11 +429,17 @@ class svg_sanitiser {
         if (!$names) {
             return $css;
         }
-        $css = preg_replace_callback('/@((?:-webkit-)?keyframes)\s+([A-Za-z_][\w-]*)/',
-            fn($m) => '@' . $m[1] . ' ' . ($names[$m[2]] ?? $m[2]), $css);
+        $css = preg_replace_callback(
+            '/@((?:-webkit-)?keyframes)\s+([A-Za-z_][\w-]*)/',
+            fn($m) => '@' . $m[1] . ' ' . ($names[$m[2]] ?? $m[2]),
+            $css
+        );
         return preg_replace_callback('/(animation(?:-name)?\s*:)([^;}]*)/i', function ($m) use ($names) {
-            return $m[1] . preg_replace_callback('/(?<![\w-])([A-Za-z_][\w-]*)(?![\w-])/',
-                fn($w) => $names[$w[1]] ?? $w[1], $m[2]);
+            return $m[1] . preg_replace_callback(
+                '/(?<![\w-])([A-Za-z_][\w-]*)(?![\w-])/',
+                fn($w) => $names[$w[1]] ?? $w[1],
+                $m[2]
+            );
         }, $css);
     }
 

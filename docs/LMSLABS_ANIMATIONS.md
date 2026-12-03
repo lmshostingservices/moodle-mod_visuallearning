@@ -149,3 +149,109 @@ Retry once with the same prompt if any check fails. If the second answer also fa
    textbook detail. Labels are in the lesson's language.
 7. Played in the lesson: each card's stage plays while the card is read, at half speed (CPR-style scenes marked
    `data-realtime="true"` play at real speed). "Play animation at normal speed" appears after the last card.
+
+---
+
+# 1.11.0: contract svg-2 (camera, draw-on, guide character, try it)
+
+**Plugin:** 1.11.0 (version 2026112900). **Server work:** list `svg-2`, keep the plugin's system prompt in step, and
+accept `data-vl-*` attributes in the checks. Route, price, idempotency and the response are unchanged.
+
+## What changes
+
+- svg-2 is svg-1 plus a motion layer. Claude still answers with one SVG, but tags shapes with `data-vl-*`
+  attributes (camera per stage, draw-on, show/hide/pop, move, count, sequence, a guide character, and an optional
+  try-it step). The plugin's player moves them, timed to each card's clip. The SVG holds no code.
+- The rules are in the new **SVG-2 MOTION** section of `schema/svg-animation-system.md`. It is one system prompt for
+  both contracts: the section applies only when the brief says `CONTRACT: svg-2`.
+- `examples/svg2-macronutrients.svg` is a worked svg-2 scene (it passes the sanitiser and the plugin's tests).
+
+## Capabilities
+
+```json
+"animations": {"credits": 6, "contracts": ["svg-1", "svg-2"]}
+```
+
+A 1.11.0 site asks for svg-2 as soon as it is listed, and falls back to svg-1 when only svg-1 is listed. Older sites
+keep sending `"contract": "svg-1"`; keep answering those exactly as today.
+
+## Request
+
+The body is unchanged except `"contract": "svg-2"`. The brief (`prompt`) ends with four extra lines:
+`CONTRACT: svg-2`, `MOTION: …`, `GUIDE CHARACTER: …` and `TRY IT: …`.
+
+- System prompt: the 1.11.0 `schema/svg-animation-system.md`, byte for byte (re-sync it from the ZIP). Keep it
+  cached as today.
+- Output: allow up to **16,000 output tokens** for svg-2 (scenes run about 20-30% larger).
+- Use the strongest model, as for svg-1.
+
+## Checks before charging (svg-2)
+
+Section 4 above, with two changes:
+1. The size limit is **48 KB** for svg-2 (40 KB for svg-1).
+2. Keep every `data-vl-*` attribute. If the root has `data-vl-try`, it must parse as JSON with a `controls` array;
+   otherwise retry once (the plugin also rebuilds or drops it, so never fail a scene for it on the second try).
+
+The EU AI Act marking (C2PA manifest and XMP for SVG) must not remove or reorder `data-vl-*` attributes.
+
+## Acceptance checks
+
+1. Capabilities list `["svg-1", "svg-2"]`: a 1.11.0 site sends `"contract": "svg-2"` and the brief has
+   `CONTRACT: svg-2`. A 1.10.0 site still sends `svg-1` and gets an svg-1 answer.
+2. A food-safety or science page comes back with `data-vl-camera-*`, `data-vl-draw` and a `data-vl-guide` group, and
+   (where the concept has a number to change) a `data-vl-try` definition. A definition-only page has no try-it.
+3. In the lesson, each card's stage plays over its clip; the camera glides, lines draw on, the guide points at what
+   the card names. After the last card the scrub bar and "Try it yourself" appear and work.
+4. Same key and body: same SVG, never charged twice. Two failed answers: `animation_failed`, no charge.
+
+## 1.13.0: reference-first motion, real speed, realism, sound and MDS (server handover)
+
+Contract stays **svg-3**; no route, price or schema change. A scene still costs 6 credits.
+
+### 1. Renderer: one more bundle
+`svgmotion` now depends on the new `svgmeasured`. Load the bundles in this order behind `PLAYER_AMD_SHIM`:
+`svgactors`, `svgmeasured`, `svgmotion`, `svgscene`. A missing bundle makes the shim throw and the visual review
+logs `render_unavailable` (the 1.11.0 bug again), so check the log after deploying.
+
+### 2. System prompt and brief
+Use the 1.13.0 `schema/svg-animation-system.md` byte for byte. New: MDS label rules (Noto Sans, MDS colours and radii,
+12px minimum, WCAG AA) and the **SVG-3 MOTION, SOUND AND REALISM** section. The brief gains two lines:
+`COMPLEX MOTION: allowed|not allowed ...` and `REALISM: ...`.
+
+### 3. Quality gates before a scene is stored or charged
+Render with Playwright and measure (do not ask a model to judge these):
+- **Scene gate:** each stage at 0, 15, 50, 85 and 100% plus the final frame, at 1280px and 390px wide. Contrast of
+  every text against the median of the real pixels behind it (texts hidden for that screenshot): 4.5:1, or 3:1
+  for 18.66px bold / 24px text. Pills 12px side and 4px vertical padding; panels 14px. No overflow, no text-on-text,
+  no label over a person (`data-vl-actor` box), nothing clipped, panels at least 10px apart (rows of one list
+  excepted), rendered text at least 12px desktop and 9px mobile.
+- **MDS gate:** every scene text in Noto Sans; text and panel fills only from the MDS palette
+  (`@moodlehq/design-system` tokens); panel radii 4/6/8/12/16/32 or a pill.
+- **Motion gate** (measured people): bones never stretch more than 8%, planted feet never slide, the club head never
+  below the ground, no joint moves more than 0.05 of body height between frames. `tests/svgmeasured.test.cjs`
+  is the reference implementation.
+- **Realism gate** (frame by frame at 1/120 s): the struck object is within 9px of the tool at the contact time and
+  never moves before it; it leaves at 1.2x or more of the tool's speed (putts at most 1.9x); rolling never speeds
+  up; it enters a cup at under 40px/s; the next action starts only after the last one stops; every motion a card
+  describes starts and ends inside that card's stage.
+- **Sound gate:** each `data-vl-sfx` fires within 60ms of its visual event (the struck object starting to move,
+  the drop into the cup).
+Faults go back to the artist as measured facts ("row 'Eagle': contrast 1.9:1, needs 4.5:1") for one redraw. A second
+failure returns `animation_failed` and charges nothing. Keep each scene's QA report with the scene.
+
+### 4. Reference-first library (next server step)
+- **Search** generic references per motion or object (never named people or logos), 5-10 images; provider to be
+  chosen by the owner (Google Programmable Search suggested).
+- **Measure** people with a pose model (MediaPipe Pose: 33 landmarks plus world z); keep the median per stage.
+  Pose models cannot read flat-vector figures reliably, so check drawn people by comparing the skeleton the player
+  drew with the reference skeleton, not by running the model on the render.
+- **Objects:** a vision model writes the spec (parts, proportions, colours, distinguishing features) for the
+  existing Opus asset drawer; the vision inspector compares the render with the references side by side.
+- **Keep data, never pictures:** images are used once and discarded; store only source URLs in an audit log.
+- New measured motions ship in the plugin's `svgmeasured` library (same keyframe format) until a motion contract
+  exists.
+
+### 5. Sounds
+Plugin effects are made live with Web Audio (no files). For realistic sounds later: curated CC0 recordings, and any
+AI-generated sound checked by an audio classifier (CLAP) against its description plus one human approval before it
+joins the shared library.

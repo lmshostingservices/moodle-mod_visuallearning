@@ -399,6 +399,7 @@ class Player {
      *
      * @param {KeyboardEvent} e
      */
+    // eslint-disable-next-line complexity -- One dispatcher per input; splitting it would scatter the slide state machine.
     onKey(e) {
         if (!this.root.isConnected || e.target.closest('input, textarea, select, [contenteditable]')) {
             return;
@@ -952,6 +953,19 @@ class Player {
         }
         this.q('.pb-cover-learnheading').textContent = this.str('coverlearn');
 
+        // The Moodle learning outcomes the lesson teaches, when the teacher shows them.
+        const outcomes = Array.isArray(this.data.outcomes) ? this.data.outcomes : [];
+        const outcomesBox = this.q('.pb-cover-outcomes');
+        if (outcomesBox && outcomes.length) {
+            this.q('.pb-cover-outcomesheading').textContent = this.str('coveroutcomes');
+            this.q('.pb-cover-outcomelist').innerHTML = outcomes.map((o) =>
+                '<li class="pb-cover-outcome"><span class="pb-cover-outcome-code">' + esc(o.code) +
+                '</span><span class="pb-cover-outcome-text">' + esc(o.name) + '</span></li>').join('');
+            outcomesBox.hidden = false;
+        }
+
+        this.renderCoverAi();
+
         // How it works: listen, recap, check (only the parts this lesson has).
         const how = [];
         how.push(['is-listen', HEADPHONES_SVG, this.str('steplisten'),
@@ -1002,6 +1016,24 @@ class Player {
         const need = Math.min(total, Math.max(1, Math.ceil(fraction * total - 1e-9)));
         return need >= total ? this.str('coverpassall', label)
             : this.str('coverpasssome', {need, total, pass: label});
+    }
+
+    /**
+     * The cover's AI notice: which parts of the lesson AI made, and the teacher who checked it (EU AI Act, Article 50).
+     */
+    renderCoverAi() {
+        const ai = this.data.ai;
+        const aiBox = this.q('.pb-cover-ai');
+        if (!aiBox || !ai || !ai.text) {
+            return;
+        }
+        this.q('.pb-cover-aiheading').textContent = ai.heading;
+        this.q('.pb-cover-aitext').textContent = ai.text;
+        this.q('.pb-cover-aireport').textContent = ai.report;
+        const checked = this.q('.pb-cover-aichecked');
+        checked.textContent = ai.checked || '';
+        checked.hidden = !ai.checked;
+        aiBox.hidden = false;
     }
 
     /**
@@ -1382,7 +1414,8 @@ class Player {
                 let cls = 'is-notyet';
                 if (p.passed) {
                     label = tries === 1 ? this.str('firsttry') : this.str('ntries', tries);
-                    cls = tries === 1 ? 'is-first' : (tries === 2 ? 'is-second' : 'is-more');
+                    const later = tries === 2 ? 'is-second' : 'is-more';
+                    cls = tries === 1 ? 'is-first' : later;
                 }
                 let dots = '';
                 for (let d = 0; d < Math.min(tries, 5); d++) {
@@ -1391,7 +1424,7 @@ class Player {
                 }
                 rows += '<li class="pb-result"><span class="pb-result-num">' + num + '</span>' +
                     '<span class="pb-result-name"><strong>' + p.title + '</strong><span>' +
-                    esc(this.str('qtype_' + p.question.type)) + '</span></span>' +
+                    esc(this.typeLabel(p.question)) + '</span></span>' +
                     '<span class="pb-result-dots" aria-hidden="true">' + dots + '</span>' +
                     '<span class="pb-result-label ' + cls + '">' + esc(label) + '</span></li>';
             });
@@ -1498,8 +1531,12 @@ class Player {
         this.diagram = renderer.render(box, page.diagram, {
             label: this.str('diagramlabel', page.alt || page.title),
             pacing: (this.data.animationsettings || {}).animationpacing || 'normal',
+            allowComplex: !!(this.data.animationsettings || {}).allowcomplexmotion,
+            onSfx: (name) => Sounds.play(name),
             strings: {replay: this.str('animationreplay'), stageReplay: this.str('animationstagereplay'),
-                normal: this.str('animationnormal'), close: this.str('zoomclose')},
+                normal: this.str('animationnormal'), close: this.str('zoomclose'),
+                scrub: this.str('animationscrub'), tryit: this.str('animationtryit'),
+                tryitdone: this.str('animationtryitdone')},
             onReplay: () => {
                 if (Sounds.isMuted()) {
                     this.setMute(false, false);
@@ -1548,6 +1585,7 @@ class Player {
      *
      * @param {number} index
      */
+    // eslint-disable-next-line complexity -- One dispatcher per input; splitting it would scatter the slide state machine.
     go(index) {
         if (index < 0) {
             this.showCover();
@@ -1818,6 +1856,7 @@ class Player {
         const showFigure = !!page.image && !pictureAnswers;
         figure.hidden = !showFigure;
         section.classList.toggle('has-figure', showFigure);
+        section.classList.remove('has-picks');
         if (showFigure) {
             const img = figure.querySelector('img');
             img.src = page.image;
@@ -1831,7 +1870,7 @@ class Player {
 
         this.q('.pb-q-pills').innerHTML = '<span class="pb-q-pill pb-q-pill--type"><svg viewBox="0 0 24 24" aria-hidden="true" ' +
             'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-            TYPE_ICONS[q.type] + '</svg>' + esc(this.str('qtype_' + q.type)) + '</span>' +
+            TYPE_ICONS[q.type] + '</svg>' + esc(this.typeLabel(q)) + '</span>' +
             '<span class="pb-q-pill">' + esc(this.str('frompage', step.page + 1)) + ' · ' + page.title + '</span>';
         this.q('.pb-q-label').textContent = this.str('checkx', step.check) + ' · ' +
             this.str('questionof', {n: step.n, total: step.total});
@@ -1922,6 +1961,19 @@ class Player {
     }
 
     /**
+     * The question's type label: a pick question with text answers is "Pick the answer", not "Pick the picture".
+     *
+     * @param {Object} q The question
+     * @return {string}
+     */
+    typeLabel(q) {
+        if (q.type === 'pick' && !(q.options || []).some((o) => o.image)) {
+            return this.str('qtype_picktext');
+        }
+        return this.str('qtype_' + q.type);
+    }
+
+    /**
      * Pick the picture: four cards (pictures, or text cards when the lesson has no option pictures).
      *
      * @param {HTMLElement} body
@@ -1931,6 +1983,7 @@ class Player {
         const tried = this.wrong[page.id] || [];
         const pictures = page.question.options.some((o) => o.image);
         body.classList.toggle('is-text', !pictures);
+        this.q('.pb-question').classList.toggle('has-picks', pictures);
         page.question.options.forEach((option, i) => {
             const card = this.button('', 'pb-pick', () => {
                 if (card.disabled) {
@@ -2237,6 +2290,7 @@ class Player {
      *
      * @param {HTMLElement} [chosen] the true/false button pressed
      */
+    // eslint-disable-next-line complexity -- One dispatcher per input; splitting it would scatter the slide state machine.
     async submit(chosen) {
         const step = this.step();
         if (!step || step.type !== 'question' || this.response === null) {

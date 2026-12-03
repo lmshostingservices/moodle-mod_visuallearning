@@ -30,6 +30,7 @@ use mod_visuallearning\local\ai\lmslabs;
 use mod_visuallearning\local\ai\requests;
 use mod_visuallearning\local\importer;
 use mod_visuallearning\local\media;
+use mod_visuallearning\local\responsible_ai;
 use mod_visuallearning\local\unlock;
 use mod_visuallearning\local\voices;
 
@@ -115,6 +116,19 @@ if (in_array($action, ['quote', 'writequote', 'confirm', 'cancelquote', 'check',
     redirect(new moodle_url($baseurl, ['step' => 3]));
 }
 
+// The teacher checks the AI-made lesson, or withdraws the check (editorial responsibility, EU AI Act).
+if (in_array($action, ['reviewed', 'unreview'], true)) {
+    require_sesskey();
+    if ($action === 'reviewed') {
+        responsible_ai::mark_reviewed($book, (int)$USER->id);
+        $msg = get_string('review_done', 'mod_visuallearning');
+    } else {
+        responsible_ai::reset_review((int)$book->id);
+        $msg = get_string('review_withdrawn', 'mod_visuallearning');
+    }
+    redirect(new moodle_url($baseurl, ['step' => 4]), $msg, null, \core\output\notification::NOTIFY_SUCCESS);
+}
+
 // Free page actions.
 if (in_array($action, ['delete', 'moveup', 'movedown'], true)) {
     require_sesskey();
@@ -167,9 +181,11 @@ if ($action === 'edit' || $action === 'add') {
     if ($action === 'add' && $count >= 20) {
         redirect($baseurl, get_string('maxpagesreached', 'mod_visuallearning'), null, \core\output\notification::NOTIFY_ERROR);
     }
+    $linkedoutcomes = \mod_visuallearning\local\outcomes::for_cm($cm);
     $form = new \mod_visuallearning\form\page_form(
         new moodle_url($baseurl, ['action' => $action, 'pageid' => $pageid]),
-        ['cmid' => $cm->id, 'approach' => $book->teachingapproach ?? null, 'picturemode' => $book->picturemode ?? null]
+        ['cmid' => $cm->id, 'approach' => $book->teachingapproach ?? null, 'picturemode' => $book->picturemode ?? null,
+            'outcomes' => array_map(fn($o) => $o->code . ': ' . $o->name, $linkedoutcomes)]
     );
     if ($form->is_cancelled()) {
         redirect(new moodle_url($baseurl, ['step' => 2]));
@@ -185,6 +201,14 @@ if ($action === 'edit' || $action === 'add') {
             'summarytext' => $data->summarytext,
             'timemodified' => time(),
         ];
+        if ($linkedoutcomes) {
+            // Only the activity's own outcomes can be tagged; anything else on the form is ignored.
+            $chosen = array_values(array_intersect(
+                array_map('intval', (array)($data->outcomeids ?? [])),
+                array_map('intval', array_keys($linkedoutcomes))
+            ));
+            $record->outcomes = \mod_visuallearning\local\outcomes::to_field($chosen);
+        }
         // Card picture prompts and the diagram are only on the form in their picture mode; elsewhere they are kept.
         if (property_exists($data, 'cardprompt1')) {
             $cards = importer::card_prompts([$data->cardprompt1, $data->cardprompt2 ?? '', $data->cardprompt3 ?? '']);
@@ -213,6 +237,10 @@ if ($action === 'edit' || $action === 'add') {
                 'title' => $record->title, 'concept' => $record->concepttext, 'action' => $record->actiontext,
                 'outcome' => $record->outcometext, 'image_prompt' => $record->imageprompt,
                 'alt_text' => $record->alttext, 'summary' => $record->summarytext,
+                'outcomes' => array_map(
+                    fn($id) => $linkedoutcomes[$id]->code,
+                    \mod_visuallearning\local\outcomes::page_ids($record)
+                ),
                 'question' => \mod_visuallearning\local\question::from_form($data),
                 'card_image_prompts' => json_decode((string)($record->cardprompts ?? ''), true) ?: [],
                 'diagram' => \mod_visuallearning\local\diagram::clean($record->diagram ?? null),
@@ -244,11 +272,15 @@ if ($action === 'edit' || $action === 'add') {
                 'actiontext' => $page->actiontext, 'outcometext' => $page->outcometext,
                 'imageprompt' => $page->imageprompt, 'alttext' => $page->alttext,
                 'summarytext' => $page->summarytext,
+                'outcomeids' => \mod_visuallearning\local\outcomes::page_ids($page),
                 'cardprompt1' => \mod_visuallearning\local\picture_modes::card_prompts($page)[0],
                 'cardprompt2' => \mod_visuallearning\local\picture_modes::card_prompts($page)[1],
                 'cardprompt3' => \mod_visuallearning\local\picture_modes::card_prompts($page)[2],
                 'diagram' => (string)($page->diagram ?? '') !== ''
-                    ? json_encode(json_decode($page->diagram), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '',
+                    ? json_encode(
+                        json_decode($page->diagram),
+                        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    ) : '',
                 'noscene' => \mod_visuallearning\local\scene_plan::is_none($page) ? 1 : 0,
                 'sceneplan' => \mod_visuallearning\local\scene_plan::is_none($page) ? ''
                     : \mod_visuallearning\local\scene_plan::for_editor($page),
@@ -352,11 +384,11 @@ $nav = function (int $n, bool $nextok, string $hint = ''): string {
     $back = $n > 1 ? html_writer::tag(
         'button',
         get_string('wizard_back', 'mod_visuallearning'),
-        ['type' => 'button', 'class' => 'btn btn-secondary', 'data-goto' => $n - 1]
+        ['type' => 'button', 'class' => 'mds-btn btn btn-secondary mds-btn--size-md', 'data-goto' => $n - 1]
     ) : html_writer::span('');
     $next = '';
     if ($n < 4) {
-        $attrs = ['type' => 'button', 'class' => 'btn btn-primary', 'data-goto' => $n + 1];
+        $attrs = ['type' => 'button', 'class' => 'mds-btn btn btn-primary mds-btn--size-md', 'data-goto' => $n + 1];
         if (!$nextok) {
             $attrs['disabled'] = 'disabled';
         }
@@ -442,6 +474,43 @@ echo html_writer::end_tag('section');
 echo html_writer::start_tag('section', ['class' => 'vl-slide', 'data-slide' => 2, 'aria-labelledby' => 'vl-slide-2']);
 echo html_writer::tag('h3', get_string('wizard_title_2', 'mod_visuallearning'), ['id' => 'vl-slide-2', 'tabindex' => '-1']);
 echo html_writer::tag('p', get_string('wizard_intro_2', 'mod_visuallearning', $total), ['class' => 'vl-slide-intro']);
+// Learning outcome coverage: which pages teach each outcome linked to the activity (a warning only, never a block).
+$pageoutcomes = \mod_visuallearning\local\outcomes::for_cm($cm);
+if ($pageoutcomes && $total) {
+    $coverage = \mod_visuallearning\local\outcomes::coverage($pageoutcomes, $pages);
+    $missing = count(array_filter($coverage, fn($nums) => !$nums));
+    $chips = '';
+    foreach ($pageoutcomes as $o) {
+        $nums = $coverage[$o->id];
+        $chips .= html_writer::tag(
+            'li',
+            html_writer::span(s($o->code), 'vl-outcome-code') .
+            html_writer::span(s($o->name), 'vl-outcome-name') .
+            html_writer::span($nums ? get_string(
+                count($nums) === 1 ? 'outcome_taughtonone' : 'outcome_taughton',
+                'mod_visuallearning',
+                implode(', ', $nums)
+            )
+                : get_string('outcome_nottaught', 'mod_visuallearning'), 'vl-outcome-status'),
+            ['class' => 'vl-outcome ' . ($nums ? 'is-covered' : 'is-missing'), 'title' => s($o->text)]
+        );
+    }
+    echo html_writer::div(
+        html_writer::div(
+            html_writer::tag('h4', get_string('outcomes_coverage', 'mod_visuallearning')) .
+            html_writer::span(
+                $missing ? get_string('outcomes_missing', 'mod_visuallearning', $missing)
+                : get_string('outcomes_allcovered', 'mod_visuallearning'),
+                'vl-outcomes-summary ' . ($missing ? 'is-missing' : 'is-covered')
+            ),
+            'vl-outcomes-head'
+        ) .
+        html_writer::tag('ul', $chips, ['class' => 'vl-outcomes-list']) .
+        ($missing ? html_writer::tag('p', get_string('outcomes_missinghelp', 'mod_visuallearning'), ['class' => 'vl-outcomes-help'])
+            : ''),
+        'vl-outcomes-coverage'
+    );
+}
 // Page thumbnails: the animated scene when the lesson has scenes and the page's scene is made, else the picture.
 $scenethumbs = \mod_visuallearning\local\picture_modes::of($book) === \mod_visuallearning\local\picture_modes::SVG;
 $thumbfile = function (stdClass $page) use ($context, $scenethumbs): ?stored_file {
@@ -466,6 +535,24 @@ foreach ($pages as $page) {
             'p',
             html_writer::span(\mod_visuallearning\local\approaches::card_label($book, $card), 'pb-tag pb-tag-' . $card) .
                 s($page->{$card . 'text'}),
+        );
+    }
+    if ($pageoutcomes) {
+        $tags = '';
+        foreach (\mod_visuallearning\local\outcomes::page_ids($page) as $oid) {
+            if (isset($pageoutcomes[$oid])) {
+                $tags .= html_writer::span(
+                    s($pageoutcomes[$oid]->code),
+                    'vl-outcome-tag',
+                    ['title' => s($pageoutcomes[$oid]->name)]
+                );
+            }
+        }
+        echo html_writer::div(
+            $tags !== '' ? $tags
+            : html_writer::span(get_string('pageoutcomes_none', 'mod_visuallearning'), 'vl-outcome-tag is-empty'),
+            'vl-page-outcomes',
+            ['aria-label' => get_string('pageoutcomes', 'mod_visuallearning')]
         );
     }
     if ($book->enablequiz) {
@@ -554,8 +641,11 @@ $svgmode = \mod_visuallearning\local\picture_modes::of($book) === \mod_visuallea
 echo $holdnotice(['image' => 'image'] + ($optioncount ? ['option' => 'option'] : []) + ($sequence ? ['card' => 'card'] : [])
     + ($svgmode ? ['animation' => 'animation'] : []) + ['voice' => 'voice']);
 if ($svgmode) {
-    echo html_writer::tag('p', get_string('svgmode_intro', 'mod_visuallearning'),
-        ['class' => 'small text-muted']);
+    echo html_writer::tag(
+        'p',
+        get_string('svgmode_intro', 'mod_visuallearning'),
+        ['class' => 'small text-muted']
+    );
 }
 
 // Open requests, by page: what is being made, and what needs the teacher.
@@ -564,8 +654,10 @@ $problems = [];
 $pendingrows = [];
 foreach ($open as $row) {
     if ($row->status === 'pending') {
-        if (!in_array($row->operation, [requests::IMAGE, requests::COVER, requests::OPTION, requests::VOICE, requests::CARD,
-                requests::ANIMATION], true)) {
+        if (
+            !in_array($row->operation, [requests::IMAGE, requests::COVER, requests::OPTION, requests::VOICE, requests::CARD,
+                requests::ANIMATION], true)
+        ) {
             $pendingrows[] = $row;
             continue;
         }
@@ -577,228 +669,7 @@ foreach ($open as $row) {
         $problems[] = $row;
     }
 }
-// One status chip: Ready / Being made (n) / Needs attention / Not made yet.
-$chip = function (string $label, int $status, int $pending): string {
-    $map = [
-        VISUALLEARNING_MEDIA_READY => ['media_chip_ready', 'is-ready'],
-        VISUALLEARNING_MEDIA_QUEUED => ['media_chip_making', 'is-making'],
-        VISUALLEARNING_MEDIA_FAILED => ['media_chip_failed', 'is-failed'],
-        VISUALLEARNING_MEDIA_PENDING => ['media_chip_todo', 'is-todo'],
-    ];
-    if ($pending && $status !== VISUALLEARNING_MEDIA_FAILED) {
-        $status = VISUALLEARNING_MEDIA_QUEUED;
-    }
-    [$key, $class] = $map[$status] ?? $map[VISUALLEARNING_MEDIA_PENDING];
-    $text = get_string($key, 'mod_visuallearning') . ($pending > 1 ? ' (' . $pending . ')' : '');
-    return html_writer::span(
-        html_writer::span($label, 'vl-chip-label') . html_writer::span($text, 'vl-chip-state'),
-        'vl-chip ' . $class
-    );
-};
-// Request rows (compact): title, status message and the buttons that apply.
-$requestrow = function (stdClass $row) use ($context, $canai, $baseurl): string {
-    $item = requests::export($row, $context);
-    $buttons = '';
-    if ($canai && $item['canrecheck'] && $row->status !== 'pending') {
-        $buttons .= visuallearning_button(
-            new moodle_url($baseurl, ['action' => 'check', 'requestid' => $row->id, 'sesskey' => sesskey()]),
-            get_string('aireq_checkagain', 'mod_visuallearning'),
-            'post'
-        );
-    }
-    if ($canai && $item['candismiss']) {
-        $buttons .= visuallearning_button(
-            new moodle_url($baseurl, ['action' => 'dismiss', 'requestid' => $row->id, 'sesskey' => sesskey()]),
-            get_string('aireq_dismiss', 'mod_visuallearning'),
-            'post',
-            false,
-            in_array($row->status, requests::CHECKABLE, true) ? get_string('aireq_dismissconfirm', 'mod_visuallearning') : ''
-        );
-    }
-    return html_writer::tag(
-        'li',
-        html_writer::div(
-            html_writer::div(s($item['title']), 'vl-req-title') .
-            html_writer::div(s($item['message']) . ' · ' . s($item['time']), 'vl-req-meta'),
-            'vl-req-text'
-        ) . ($buttons !== '' ? html_writer::div($buttons, 'vl-req-actions') : ''),
-        ['class' => 'vl-req is-' . s($row->status)]
-    );
-};
-
-if ($total) {
-    // Status panel: the counts, one bar, and the one thing to do next.
-    $made = $ready['image'] + $ready['audio'] + ($hascover && $coverready ? 1 : 0);
-    $needed = 2 * $total + ($hascover ? 1 : 0);
-    $percent = (int)round(100 * $made / max(1, $needed));
-    $tile = function (string $label, string $value, string $class = ''): string {
-        return html_writer::div(
-            html_writer::div($value, 'vl-stat-value') . html_writer::div($label, 'vl-stat-label'),
-            'vl-stat ' . $class
-        );
-    };
-    $tiles = $tile(get_string('media_pictures', 'mod_visuallearning'), $ready['image'] . '/' . $total,
-        $ready['image'] === $total ? 'is-ready' : '');
-    $tiles .= $tile(get_string('media_voiceover', 'mod_visuallearning'), $ready['audio'] . '/' . $total,
-        $ready['audio'] === $total ? 'is-ready' : '');
-    if ($hascover) {
-        $tiles .= $tile(get_string('cover', 'mod_visuallearning'), get_string($coverready ? 'status_ready'
-            : ((int)$book->coverstatus === VISUALLEARNING_MEDIA_QUEUED ? 'status_queued' : 'status_pending'),
-            'mod_visuallearning'), $coverready ? 'is-ready' : '');
-    }
-    if ($inprogress) {
-        $live = html_writer::span('', 'vl-spinner', ['aria-hidden' => 'true']) .
-            get_string('media_making', 'mod_visuallearning', $inprogress);
-        $liveclass = 'is-making';
-    } else if ($mediadone) {
-        $live = get_string('media_alldone', 'mod_visuallearning');
-        $liveclass = 'is-ready';
-    } else {
-        $live = get_string('media_todo', 'mod_visuallearning', $needed - $made);
-        $liveclass = 'is-todo';
-    }
-    $actions = '';
-    if ($canai && !$mediadone) {
-        $actions .= visuallearning_button(
-            new moodle_url($baseurl, ['action' => 'quote', 'what' => 'missing', 'sesskey' => sesskey()]),
-            get_string('generatemissing', 'mod_visuallearning'),
-            'post',
-            !$inprogress
-        );
-    }
-    echo html_writer::div(
-        html_writer::div($tiles, 'vl-stats') .
-        html_writer::div(
-            html_writer::div('', 'vl-meter-fill', ['style' => 'width:' . $percent . '%']),
-            'vl-meter',
-            ['role' => 'progressbar', 'aria-valuenow' => $percent, 'aria-valuemin' => 0, 'aria-valuemax' => 100]
-        ) .
-        html_writer::div(
-            html_writer::div($live, 'vl-live ' . $liveclass, ['role' => 'status']) .
-            ($actions !== '' ? html_writer::div($actions, 'vl-panel-actions') : ''),
-            'vl-panel-foot'
-        ),
-        'vl-media-panel'
-    );
-}
-
-// Only the requests that need the teacher are shown in full.
-if ($problems) {
-    echo html_writer::tag('h4', get_string('media_attention', 'mod_visuallearning', count($problems)), ['class' => 'vl-h4']);
-    echo html_writer::tag('ul', implode('', array_map($requestrow, $problems)), ['class' => 'vl-req-list is-problems']);
-}
-
-// Every page, with what it has and what is being made.
-if ($total) {
-    echo html_writer::tag('h4', get_string('media_bypage', 'mod_visuallearning'), ['class' => 'vl-h4']);
-    $cards = '';
-    $remake = function (array $buttons): string {
-        return html_writer::tag(
-            'details',
-            html_writer::tag('summary', get_string('media_remake', 'mod_visuallearning')) .
-            html_writer::div(implode('', $buttons), 'vl-remake-buttons'),
-            ['class' => 'vl-remake']
-        );
-    };
-    $quoteurl = fn(string $kinds, int $pageid = 0) => new moodle_url($baseurl, ['action' => 'quote', 'what' => 'all',
-        'kinds' => $kinds, 'pageid' => $pageid, 'sesskey' => sesskey()]);
-    if ($hascover) {
-        $cover = media::image_file($context, media::AREA_COVER, 0);
-        $coverpending = $pendingby[0]['image'] ?? 0;
-        $cards .= html_writer::div(
-            html_writer::div(
-                $cover ? html_writer::empty_tag('img', ['src' => visuallearning_file_url($cover), 'alt' => ''])
-                    : html_writer::span('', $coverpending ? 'vl-shimmer' : 'vl-empty'),
-                'vl-media-thumb'
-            ) .
-            html_writer::div(
-                html_writer::div(get_string('cover', 'mod_visuallearning'), 'vl-media-title') .
-                html_writer::div($chip(get_string('media_picture', 'mod_visuallearning'), (int)$book->coverstatus,
-                    $coverpending), 'vl-chips') .
-                ($canai ? $remake([visuallearning_button($quoteurl('cover'), get_string('regenimage', 'mod_visuallearning'),
-                    'post')]) : ''),
-                'vl-media-body'
-            ),
-            'vl-media-card is-cover'
-        );
-    }
-    foreach ($pages as $page) {
-        $image = $thumbfile($page);
-        $pend = $pendingby[(int)$page->id] ?? [];
-        $buttons = [visuallearning_button($quoteurl('image', (int)$page->id), get_string('regenpageimage', 'mod_visuallearning'),
-            'post')];
-        if (media::option_prompts($book, $page)) {
-            $buttons[] = visuallearning_button($quoteurl('option', (int)$page->id),
-                get_string('regenoptions', 'mod_visuallearning'), 'post');
-        }
-        $cardchip = '';
-        if ($sequence && !empty($page->bundleid) && media::card_prompts($book, $page)) {
-            $made = count(array_filter(array_column(media::card_chain($context, $book, $page), 'file')));
-            $buttons[] = visuallearning_button($quoteurl('card', (int)$page->id),
-                get_string('regencards', 'mod_visuallearning'), 'post');
-            $cardchip = $chip(get_string('media_cards', 'mod_visuallearning', $made),
-                $made === \mod_visuallearning\local\picture_modes::CARDS ? VISUALLEARNING_MEDIA_READY : VISUALLEARNING_MEDIA_PENDING,
-                $pend['card'] ?? 0);
-        }
-        if ($svgmode && ($svgprompt = media::svg_prompt($book, $page)) !== '') {
-            $svgready = media::svg_current($context, (int)$page->id, media::svg_key($book, $page));
-            $buttons[] = visuallearning_button($quoteurl('animation', (int)$page->id),
-                get_string('regenanimation', 'mod_visuallearning'), 'post');
-            $cardchip .= $chip(get_string('media_animation', 'mod_visuallearning'),
-                $svgready ? VISUALLEARNING_MEDIA_READY
-                    : VISUALLEARNING_MEDIA_PENDING,
-                $pend['animation'] ?? 0);
-        }
-        $buttons[] = visuallearning_button($quoteurl('voice', (int)$page->id), get_string('regenaudio', 'mod_visuallearning'),
-            'post');
-        // The teacher's own HTML in place of the picture (no credits: nothing is made by LMS Labs).
-        $ownhtml = media::html_file($context, (int)$page->id);
-        if ($ownhtml) {
-            $cardchip .= $chip(get_string('media_customhtml', 'mod_visuallearning'), VISUALLEARNING_MEDIA_READY, 0);
-        }
-        if (!$canai) {
-            $buttons = [];
-        }
-        if ($canhtml) {
-            $buttons[] = visuallearning_button(
-                new moodle_url('/mod/visuallearning/customhtml.php', ['id' => $cm->id, 'pageid' => $page->id]),
-                get_string($ownhtml ? 'customhtml_change' : 'customhtml_use', 'mod_visuallearning'),
-                'get'
-            );
-        }
-        $cards .= html_writer::div(
-            html_writer::div(
-                $image ? html_writer::empty_tag('img', ['src' => visuallearning_file_url($image), 'alt' => s($page->alttext)])
-                    : html_writer::span('', !empty($pend['image']) ? 'vl-shimmer' : 'vl-empty'),
-                'vl-media-thumb'
-            ) .
-            html_writer::div(
-                html_writer::div((int)$page->pagenum . '. ' . format_string($page->title, true, ['context' => $context]),
-                    'vl-media-title') .
-                html_writer::div(
-                    $chip(get_string('media_picture', 'mod_visuallearning'), (int)$page->imagestatus, $pend['image'] ?? 0) .
-                    $cardchip .
-                    $chip(get_string('media_voice', 'mod_visuallearning'), (int)$page->audiostatus, $pend['audio'] ?? 0),
-                    'vl-chips'
-                ) .
-                ($buttons ? $remake($buttons) : ''),
-                'vl-media-body'
-            ),
-            'vl-media-card' . ($ownhtml ? ' has-customhtml' : '')
-        );
-    }
-    echo html_writer::div($cards, 'vl-media-grid vl-media-grid-production');
-    if ($canai) {
-        echo html_writer::div(
-            visuallearning_button(
-                new moodle_url($baseurl, ['action' => 'quote', 'what' => 'all', 'sesskey' => sesskey()]),
-                get_string('regenerateall', 'mod_visuallearning'),
-                'post'
-            ),
-            'vl-remake-all'
-        );
-    }
-}
+require(__DIR__ . '/manage_gallery.php');
 
 // Requests still running: one line, with the list behind it.
 if ($pendingrows) {
@@ -856,12 +727,52 @@ foreach ($pages as $page) {
 if ($strip !== '') {
     echo html_writer::div($strip, 'vl-filmstrip', ['aria-label' => get_string('wizard_slides', 'mod_visuallearning')]);
 }
+// Teacher check: AI writes the lesson, the teacher answers for it (EU AI Act, editorial responsibility).
+if ($total) {
+    $checked = responsible_ai::is_reviewed($book);
+    $reviewurl = new moodle_url($baseurl, ['action' => $checked ? 'unreview' : 'reviewed', 'sesskey' => sesskey()]);
+    $reviewtext = $checked
+        ? get_string('review_checkedby', 'mod_visuallearning', (object)[
+            'name' => s(responsible_ai::reviewer_name($book) ?: get_string('defaultcourseteacher')),
+            'date' => userdate((int)$book->timereviewed, get_string('strftimedate', 'langconfig')),
+        ])
+        : get_string(responsible_ai::review_required() ? 'review_needed_required' : 'review_needed', 'mod_visuallearning');
+    echo html_writer::div(
+        html_writer::div(
+            html_writer::tag('h4', get_string('review_heading', 'mod_visuallearning'), ['class' => 'vl-sub']) .
+            html_writer::tag('p', $reviewtext)
+        ) .
+        html_writer::link(
+            $reviewurl,
+            get_string($checked ? 'review_withdraw' : 'review_markchecked', 'mod_visuallearning'),
+            ['class' => 'btn ' . ($checked ? 'btn-secondary' : 'btn-primary')]
+        ),
+        'vl-review-card' . ($checked ? ' is-checked' : '')
+    );
+    // AI literacy for the teacher: what AI did, its limits, and their part (EU AI Act, Article 4).
+    echo html_writer::tag(
+        'details',
+        html_writer::tag('summary', get_string('ailiteracy_heading', 'mod_visuallearning')) .
+            html_writer::alist([
+                get_string('ailiteracy_made', 'mod_visuallearning'),
+                get_string('ailiteracy_limits', 'mod_visuallearning'),
+                get_string('ailiteracy_you', 'mod_visuallearning'),
+                get_string('ailiteracy_learners', 'mod_visuallearning'),
+                get_string('ailiteracy_report', 'mod_visuallearning'),
+            ], ['class' => 'vl-checklist']),
+        ['class' => 'vl-ailiteracy']
+    );
+}
 $preview = new moodle_url('/mod/visuallearning/view.php', ['id' => $cm->id]);
-$actions = html_writer::link($preview, get_string('previewbook', 'mod_visuallearning'), ['class' => 'btn btn-primary']);
+$actions = html_writer::link(
+    $preview,
+    get_string('previewbook', 'mod_visuallearning'),
+    ['class' => 'mds-btn btn btn-primary mds-btn--size-md']
+);
 $actions .= html_writer::link(
     new moodle_url('/mod/visuallearning/export.php', ['id' => $cm->id]),
     get_string('export_button', 'mod_visuallearning'),
-    ['class' => 'btn btn-secondary']
+    ['class' => 'mds-btn btn btn-secondary mds-btn--size-md']
 );
 echo html_writer::div($actions, 'pb-manage-actions vl-ready-actions');
 // What to do next.

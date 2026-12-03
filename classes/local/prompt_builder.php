@@ -96,8 +96,11 @@ class prompt_builder {
         $rules = approaches::of($book)->image_rules();
         if (learner_levels::young($book)) {
             // School-age learners: the people shown need not be adults at work.
-            $rules = str_replace('Adults in a professional, workplace-appropriate setting with respectful representation',
-                'Age-appropriate, safe and respectful representation', $rules);
+            $rules = str_replace(
+                'Adults in a professional, workplace-appropriate setting with respectful representation',
+                'Age-appropriate, safe and respectful representation',
+                $rules
+            );
         }
         return $rules;
     }
@@ -163,6 +166,10 @@ class prompt_builder {
         $extras = trim(self::lesson_extras($book));
         $extras = $extras !== '' ? $extras . "\n" : '';
         $material = self::material_block($book);
+        $outcomesrule = self::outcomes_rule($book);
+        $outcomeskey = $outcomesrule !== '' ? "      \"outcomes\": [\"string - outcome code\"],\n" : '';
+        $outcomescheck = $outcomesrule !== '' ? ' every page has an "outcomes" list using only the given codes, and'
+            . ' every outcome appears on at least one page where the content allows;' : '';
         $title = trim((string)$book->name);
         $place = self::culture($book);
         $quiz = !empty($book->enablequiz);
@@ -244,7 +251,7 @@ STEP 1 - BREAK THE CONTENT INTO CONCEPTS
 - Order the pages so they build logically: foundations first, then application, then the big picture.
 - Stay faithful to the content and the teacher's material. Do not invent facts, laws, figures or procedures
   that are not in them.
-  You may add realistic workplace examples to illustrate the content.
+  You may add realistic workplace examples to illustrate the content.{$outcomesrule}
 
 ------------------------------------------------
 STEP 2 - MAKE IT CULTURALLY RIGHT
@@ -302,7 +309,7 @@ You may wrap it in a ```json code block. Use exactly this structure and these ke
       "action": "string",
       "outcome": "string",
       "summary": "string",
-      {$questionexample}
+{$outcomeskey}      {$questionexample}
       "image_prompt": "string",
 {$modekey}      "alt_text": "string"
     }
@@ -310,7 +317,7 @@ You may wrap it in a ```json code block. Use exactly this structure and these ke
 }
 
 Before you answer, silently check: exactly {$max} pages; one concept per page; every page has all
-{$keycount} keys; {$check}{$modecheck} names, places, food and
+{$keycount} keys;{$outcomescheck} {$check}{$modecheck} names, places, food and
 customs fit the learners' country; {$textcheck} every question follows its type's
 exact shape and tests only its own page; no text anywhere contains the characters < or > (write "less than",
 "more than" or "to"; arrows such as → are fine); the JSON is valid (double quotes, no trailing commas).
@@ -386,8 +393,12 @@ step by step, so each picture flows on from the one before:
   recap and the questions.
 - Keep the composition stable. Do not bring in new people in prompts 2 and 3 unless the card needs them.
 TXT;
-            return [$step, "      \"card_image_prompts\": [\"string\", \"string\", \"string\"],\n", ' card_image_prompts 2 and 3 only '
-                . 'describe changes to the picture before;', 'ten'];
+            return [
+                $step,
+                "      \"card_image_prompts\": [\"string\", \"string\", \"string\"],\n",
+                ' card_image_prompts 2 and 3 only describe changes to the picture before;',
+                'ten',
+            ];
         }
         if ($mode === picture_modes::ANIMATED) {
             if (animation_settings::values($book)['animationmode'] !== 'legacy') {
@@ -589,8 +600,20 @@ SHAPE;
             'AVOID: ' . $style['avoid'] . (visual_styles::callouts($book) && !$square ? '; logos, watermarks or misspelled words.'
                 : '; any text, letters, numbers, logos or watermarks.'),
         ];
-        $build = function () use (&$look, &$guide, &$culture, &$cast, &$scene, &$same, $open, $audience, $science,
-                $tail, $objective, $square): string {
+        $build = function () use (
+            &$look,
+            &$guide,
+            &$culture,
+            &$cast,
+            &$scene,
+            &$same,
+            $open,
+            $audience,
+            $science,
+            $tail,
+            $objective,
+            $square
+): string {
             $parts = [$open];
             if ($objective !== '') {
                 $parts[] = 'THIS PAGE TEACHES: ' . $objective;
@@ -805,9 +828,65 @@ SHAPE;
         if (($own = self::teacher_instructions($book, 600)) !== '') {
             $lines[] = 'TEACHER\'S INSTRUCTIONS (follow them unless they conflict with accuracy or safety): ' . $own;
         }
+        $contract = ai\lmslabs::animation_contract();
+        if ($contract === ai\lmslabs::ANIMATION_CONTRACT_MOTION) {
+            $lines = array_merge($lines, self::svg2_lines($book));
+        } else if ($contract === ai\lmslabs::ANIMATION_CONTRACT_CAST) {
+            $lines = array_merge($lines, self::svg3_lines($book, !\mod_visuallearning\byok::local(ai\requests::ANIMATION)));
+        }
         $lines[] = 'Use only facts the cards give; never invent numbers. Answer with the SVG only.';
         $out = implode("\n", $lines);
         return \core_text::strlen($out) > self::MAX_SVG_PROMPT ? \core_text::substr($out, 0, self::MAX_SVG_PROMPT) : $out;
+    }
+
+    /**
+     * The svg-2 lines of a scene brief: the motion layer, the lesson's guide character and the try-it step.
+     *
+     * @param \stdClass $book
+     * @return string[]
+     */
+    public static function svg2_lines(\stdClass $book): array {
+        $style = scene_plan::clean_style($book->scenestyle ?? null);
+        $recurring = is_array($style) ? trim((string)($style['recurring'] ?? '')) : '';
+        return [
+            '',
+            'CONTRACT: svg-2 (use the SVG-2 MOTION tags).',
+            'MOTION: camera moves to the part each card is about; outlines, arrows and guide lines draw on as the card '
+                . 'names them; counts and sequences where the card gives numbers.',
+            'GUIDE CHARACTER: add the lesson\'s guide character, the same on every page of "' . trim((string)$book->name)
+                . '". ' . ($recurring !== '' ? 'Draw it as the recurring character: ' . $recurring . '. '
+                : 'Draw it as an object from the lesson\'s own world with the LMS Labs guide face: a round face disc '
+                . '(r 44) with a rim in the accent colour #4338ca and a soft white-to-lavender face, two dark oval eyes with '
+                . 'white glints, rosy cheeks, a simple mouth, and two short stick arms with round hands in #3730a3. ')
+                . 'It enters in stage 1, points at what each card names and reacts with its moods.',
+            'TRY IT: add one when the concept has one or two numbers a learner could change and see the effect; otherwise '
+                . 'leave it out.',
+        ];
+    }
+
+    /**
+     * The svg-3 lines of a scene brief: the svg-2 motion layer, plus the cast (rigged people drawn by the player) and,
+     * when LMS Labs draws the scene, objects from its shared asset library.
+     *
+     * @param \stdClass $book
+     * @param bool $library whether LMS Labs draws the scene (and so can fill data-vl-asset objects from its library)
+     * @return string[]
+     */
+    public static function svg3_lines(\stdClass $book, bool $library): array {
+        $lines = self::svg2_lines($book);
+        $lines[1] = 'CONTRACT: svg-3 (use the SVG-2 MOTION tags and the SVG-3 CAST).';
+        $lines[] = 'CAST: never draw a person, a hand or a face yourself. Every person is a data-vl-actor with a role, '
+            . 'poses and moods for each stage; give the lesson\'s people the same role and look on every page.';
+        $lines[] = $library
+            ? 'LIBRARY: available. Place equipment, vehicles, animals and tools as data-vl-asset objects (name, short '
+                . 'description, the parts that must move); draw only the setting, diagrams and labels yourself.'
+            : 'LIBRARY: none. Draw objects yourself; people are still data-vl-actor.';
+        $lines[] = animation_settings::allow_complex_motion($book)
+            ? 'COMPLEX MOTION: allowed. A measured golf-swing plays in full; time the ball to its contact at 1.02 s.'
+            : 'COMPLEX MOTION: not allowed. Use simple actions; a golf-swing plays as golf-strike (contact at 0.86 s).';
+        $lines[] = 'REALISM: real-speed motion (data-vl-secs), sounds on their events (data-vl-sfx-N), and the REALISM '
+            . 'RULES of the SVG-3 MOTION section; labels and panels in Moodle Design System tokens.';
+        return $lines;
     }
 
     /**
@@ -827,14 +906,39 @@ SHAPE;
      */
     public static function lesson_extras(\stdClass $book): string {
         $lines = [];
-        foreach (['objectives' => 'Learning objectives', 'priorknowledge' => 'What the learners already know',
-                'unitcode' => 'Unit / outcome code'] as $field => $label) {
+        foreach (
+            ['objectives' => 'Learning objectives', 'priorknowledge' => 'What the learners already know',
+                'unitcode' => 'Unit / outcome code'] as $field => $label
+        ) {
             $text = trim(preg_replace('/\s+/u', ' ', (string)($book->{$field} ?? '')));
             if ($text !== '') {
                 $lines[] = $label . ': ' . $text;
             }
         }
+        $outcomes = outcomes::brief_lines(outcomes::for_book($book));
+        if ($outcomes !== '') {
+            $lines[] = $outcomes;
+        }
         return $lines ? implode("\n", $lines) . "\n\n" : '';
+    }
+
+    /**
+     * The writer's rules for the lesson's learning outcomes ('' when it has none).
+     *
+     * @param \stdClass $book
+     * @return string starting with a new line
+     */
+    public static function outcomes_rule(\stdClass $book): string {
+        $list = outcomes::for_book($book);
+        if (!$list) {
+            return '';
+        }
+        $codes = implode(', ', array_map(fn($o) => '"' . $o->code . '"', $list));
+        return "\n- The lesson must teach the learning outcomes listed in the inputs. Give every page an \"outcomes\" list"
+            . " with the codes of the outcomes that page teaches (at least one; only these codes: {$codes}). Across the"
+            . " lesson, every outcome is taught by at least one page where the content allows. Never invent a code, and"
+            . " never pad a page to cover an outcome the content does not support. Each page's check question tests one"
+            . " of that page's outcomes.";
     }
 
     /**
