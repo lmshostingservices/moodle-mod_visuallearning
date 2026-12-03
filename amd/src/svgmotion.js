@@ -60,7 +60,7 @@ const stageOf = (el, name) => {
  */
 let stageMs = 4000;
 const windowOf = (el, fallback) => {
-    // data-vl-secs="a b": the window in real seconds from the start of the stage (1.13.0), so a ball flies at the
+    // Data-vl-secs="a b": the window in real seconds from the start of the stage (1.13.0), so a ball flies at the
     // same speed however long the narration is.
     const secs = nums(el.getAttribute('data-vl-secs'));
     if (secs.length === 2 && secs[1] >= secs[0]) {
@@ -317,7 +317,7 @@ export const attach = (svg, options = {}) => {
         });
         return {el, legs, easeName: el.getAttribute('data-vl-ease') || 'inout', drop: el.getAttribute('data-vl-drop') === '1'};
     });
-    const easeBy = {linear: (x) => x, out: (x) => 1 - (1 - x) * (1 - x), in: (x) => x * x, inout: ease};
+    const easeBy = {linear: (x) => x, out: (x) => 1 - (1 - x) * (1 - x), "in": (x) => x * x, inout: ease};
     // 1.13.0: sound effects at moments of a stage: data-vl-sfx-N="strike@0.72s land@1.9s cup@3.1s" (seconds, or
     // fractions without the s). Only while the stage plays live, never when scrubbed.
     const sfxList = all('[data-vl-sfx-1],[data-vl-sfx-2],[data-vl-sfx-3]').concat(
@@ -363,8 +363,7 @@ export const attach = (svg, options = {}) => {
         return {
             g, pos, points, moods, arm, blink, blinkCentre,
             scale: Number(g.getAttribute('data-vl-scale')) > 0 ? Number(g.getAttribute('data-vl-scale')) : 1,
-            pivot: arm ? (nums(arm.getAttribute('data-vl-pivot')).length === 2 ? nums(arm.getAttribute('data-vl-pivot')) : [0, 0])
-                : [0, 0],
+            pivot: arm && nums(arm.getAttribute('data-vl-pivot')).length === 2 ? nums(arm.getAttribute('data-vl-pivot')) : [0, 0],
             rest: arm && Number.isFinite(Number(arm.getAttribute('data-vl-rest'))) ? Number(arm.getAttribute('data-vl-rest'))
                 : 120,
             moodEls: Array.from(g.querySelectorAll('[data-vl-mood]')),
@@ -444,7 +443,7 @@ export const attach = (svg, options = {}) => {
      * @param {number} [ms] the stage's length, so real-speed windows (data-vl-secs) play in real seconds
      * @param {boolean} [live] the stage is playing (not scrubbed or held), so its sound effects may fire
      */
-    // eslint-disable-next-line complexity -- One pass over every kind of tag keeps each frame consistent.
+
     const render = (s, u, ms, live) => {
         stageNow = s;
         progressNow = u;
@@ -501,7 +500,10 @@ export const attach = (svg, options = {}) => {
             if (centre) {
                 const w = windowOf(el, [0, 0.3]);
                 const n = stageOf(el, 'data-vl-show');
-                const raw = s > n ? 1 : s < n ? 0 : clamp((u - w[0]) / Math.max(0.001, w[1] - w[0]));
+                let raw = clamp((u - w[0]) / Math.max(0.001, w[1] - w[0]));
+                if (s !== n) {
+                    raw = s > n ? 1 : 0;
+                }
                 const k = reduced ? 1 : 0.6 + 0.4 * springy(raw);
                 const [cx, cy] = centre;
                 el.setAttribute('transform', ('translate(' + cx + ' ' + cy + ') scale(' + k.toFixed(4) + ') translate(' + -cx + ' '
@@ -603,7 +605,12 @@ export const attach = (svg, options = {}) => {
                     continue;
                 }
                 const w = windowOf(a.el, [0, 0.6]);
-                const raw = s > n ? 1 : (w[1] > w[0] ? clamp((u - w[0]) / (w[1] - w[0])) : (u >= w[0] ? 1 : 0));
+                let raw = u >= w[0] ? 1 : 0;
+                if (s > n) {
+                    raw = 1;
+                } else if (w[1] > w[0]) {
+                    raw = clamp((u - w[0]) / (w[1] - w[0]));
+                }
                 const pt = leg.p.getPointAtLength(leg.len * (easeBy[a.easeName] || ease)(reduced ? 1 : raw));
                 dx = pt.x - first.o.x;
                 dy = pt.y - first.o.y;

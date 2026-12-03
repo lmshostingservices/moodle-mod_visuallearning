@@ -230,6 +230,7 @@ const slowOf = (options) => PACE[options.pacing] || PACE.normal;
  * @param {Object} options {label, pacing, strings: {normal}}
  * @returns {Object|null} controller, or null when the SVG cannot be shown
  */
+// eslint-disable-next-line complexity -- Sets up one scene: options, gates and controls share local state.
 export const render = (container, spec, options = {}) => {
     if (!spec || typeof spec.svg !== 'string' || spec.svg.indexOf('<svg') !== 0) {
         return null;
@@ -362,7 +363,7 @@ export const render = (container, spec, options = {}) => {
         container.appendChild(bar);
     }
 
-    // svg-2: once the page has been heard, learners can scrub through the animation and try it themselves.
+    // Svg-2: once the page has been heard, learners can scrub through the animation and try it themselves.
     let scrub = null;
     let tryButton = null;
     let tryPanel = null;

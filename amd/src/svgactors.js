@@ -254,12 +254,12 @@ const faceMarkup = (k) => {
  * Hair styles, drawn over a head of radius 17 centred at 0,0 looking to +x. back: behind the head; front: over it.
  */
 const HAIRSTYLES = {
-    short: {front: 'M-16-2C-18-16-8-24 3-23c10 0 16 6 15 13-6-4-14-5-21-2l-4 10c-3 0-7-2-9-0z'},
+    "short": {front: 'M-16-2C-18-16-8-24 3-23c10 0 16 6 15 13-6-4-14-5-21-2l-4 10c-3 0-7-2-9-0z'},
     crop: {front: 'M-15-4C-16-15-8-21 3-21c9 0 14 4 14 9-6-2-13-2-19 0l-4 9c-3 0-7-1-9-1z'},
     side: {front: 'M-16-2C-18-17-6-25 6-23c8 1 14 8 13 14C10-15 2-12-4-14l-3 12c-3 0-7-1-9 0z'},
     curly: {front: 'M-17 0c-4-6-2-13 3-16-1-6 6-10 11-8 4-4 11-3 14 1 6 0 10 5 8 10 3 3 2 7-1 9-5-6-13-7-20-4l-4 9c-3 0-8-'
         + '1-11 0z'},
-    long: {back: 'M-17-4C-20 8-19 24-12 30H6C2 22 2 10 4 0z',
+    "long": {back: 'M-17-4C-20 8-19 24-12 30H6C2 22 2 10 4 0z',
         front: 'M-16-2C-18-17-6-25 6-23c8 1 14 8 13 15-8-6-16-6-22-3l-4 12c-3 0-6-1-9 0z'},
     bun: {back: 'M-24-14a8 8 0 1 0 12-8z', front: 'M-16-2C-18-16-8-23 3-22c9 0 15 6 15 12-7-4-14-4-21-1l-4 10c-3 0-6-1-9 0z'},
     pony: {back: 'M-14-8c-12 4-14 18-8 30 3-8 6-15 12-20z',
@@ -275,6 +275,7 @@ const HAIRSTYLES = {
  * @param {Object} look
  * @returns {string}
  */
+// eslint-disable-next-line complexity -- One branch per costume part; a figure reads best kept in one place.
 const figureMarkup = (look) => {
     const has = (x) => look.extras.includes(x);
     const sk = SKIN[clamp(Math.round(look.skin) - 1, 0, 5)];
@@ -283,9 +284,15 @@ const figureMarkup = (look) => {
     const top = look.top;
     const bottom = suit ? '#f1f5f9' : look.bottom;
     const handC = has('gloves') ? (look.glove || '#64748b') : k.skin;
-    const foreC = look.sleeve === 'long' || suit || has('coat') || has('chefcoat') || has('leathers') ? (has('coat')
-        ? '#f8fafc' : has('leathers') ? '#92400e' : top) : k.skin;
-    const upperC = has('coat') ? '#f8fafc' : has('leathers') ? '#92400e' : top;
+    // A coat or leathers cover the top; otherwise the top shows.
+    let upperC = top;
+    if (has('coat')) {
+        upperC = '#f8fafc';
+    } else if (has('leathers')) {
+        upperC = '#92400e';
+    }
+    const covered = look.sleeve === 'long' || suit || has('coat') || has('chefcoat') || has('leathers');
+    const foreC = covered ? upperC : k.skin;
     const line = (x1, y1, x2, y2, w, c, extra = '') => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" `
         + `stroke-width="${w}" stroke-linecap="round"${extra}/>`;
     const shoe = `<path d="M-8-3h12c9 1 15 5 15 11v2h-27z" fill="${look.shoe}"/>`
@@ -492,7 +499,9 @@ const poseList = (text) => String(text || '').trim().split(/\s+/).filter((n) => 
  */
 export const buildActors = (svg) => Array.from(svg.querySelectorAll('[data-vl-actor]'))
     // People with a measured motion (data-vl-motion-N) are drawn by mod_visuallearning/svgmeasured.
-    .filter((g) => ![0, 1, 2, 3].some((n) => g.hasAttribute('data-vl-motion-' + n))).map((g) => {
+    .filter((g) => ![0, 1, 2, 3].some((n) => g.hasAttribute('data-vl-motion-' + n)))
+    // eslint-disable-next-line complexity -- Reads every optional actor attribute once, in one place.
+    .map((g) => {
     const role = ROLES[g.getAttribute('data-vl-actor')] || ROLES.person;
     const over = parseLook(g.getAttribute('data-vl-look'));
     const look = {...role, ...over, extras: role.extras.filter((x) => !(over.remove || []).includes(x))
@@ -576,6 +585,7 @@ export const buildActors = (svg) => Array.from(svg.querySelectorAll('[data-vl-ac
         return out;
     };
 
+    // eslint-disable-next-line complexity -- One frame of every actor: pose, position, walk and prop in step.
     const render = (s, u, trying) => {
         let p;
         let x;
@@ -597,7 +607,7 @@ export const buildActors = (svg) => Array.from(svg.querySelectorAll('[data-vl-ac
             const moving = Math.hypot(b[0] - a[0], b[1] - a[1]) > 2 && u > travel[0] && u < travel[1];
             const dist = Math.hypot(x - a[0], y - a[1]) / scale;
             const list = poses[s];
-            const before = s > 1 ? (poses[s - 1].length ? poses[s - 1] : poses[0]) : poses[0];
+            const before = s > 1 && poses[s - 1].length ? poses[s - 1] : poses[0];
             const current = list.length ? list[Math.min(list.length - 1, Math.floor(u * list.length))] : 'stand';
             if (moving && !NOWALK.includes(current)) {
                 const gait = list.includes('run') ? 'run' : 'walk';

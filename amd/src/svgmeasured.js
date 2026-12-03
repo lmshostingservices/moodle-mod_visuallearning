@@ -47,7 +47,7 @@ export const LIBRARY = {
     ball: [-0.043, 0.093],
     motions: {
         'golf-swing': {
-        contact: .6,
+        contact: 0.6,
             tier: 3,
             fallback: 'golf-strike',
             secs: 1.7,
@@ -184,7 +184,7 @@ export const LIBRARY = {
             ],
         },
         'golf-strike': {
-        contact: .72,
+        contact: 0.72,
             tier: 2,
             secs: 1.2,
             interp: 'ease',
@@ -252,7 +252,7 @@ export const LIBRARY = {
             ],
         },
         'golf-chip': {
-        contact: .75,
+        contact: 0.75,
             tier: 2,
             secs: 1.1,
             interp: 'ease',
@@ -317,7 +317,7 @@ export const LIBRARY = {
             ],
         },
         'golf-putt': {
-        contact: .75,
+        contact: 0.75,
             tier: 2,
             secs: 1.2,
             interp: 'ease',
@@ -505,7 +505,15 @@ export const frameAt = (name, t) => {
     // The club accelerates into contact and slows after it: never ease to a stop at the ball.
     const into = K[i + 1].t === m.contact;
     const after = K[i].t === m.contact;
-    const ue = spline ? u : into ? 1 - Math.cos(u * Math.PI / 2) : after ? Math.sin(u * Math.PI / 2) : ease(u);
+    // Splines carry their own speed; the club accelerates into contact and slows after it; the rest eases.
+    let ue = ease(u);
+    if (spline) {
+        ue = u;
+    } else if (into) {
+        ue = 1 - Math.cos(u * Math.PI / 2);
+    } else if (after) {
+        ue = Math.sin(u * Math.PI / 2);
+    }
     JN.forEach((n) => {
         o[n] = B[n].map((v, k) => (spline ? cr(A[n][k], v, C[n][k], D[n][k], u) : v + (C[n][k] - v) * ue));
     });
@@ -546,7 +554,7 @@ export const propTip = (f) => {
     return [g[0] + ux * len, g[1] + uy * len];
 };
 
-const P = (v) => v[0].toFixed(4) + ' ' + v[1].toFixed(4);
+const pt = (v) => v[0].toFixed(4) + ' ' + v[1].toFixed(4);
 const mid = (a, b, k = 0.5) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 const mk = (tag, attrs, parent) => {
     const e = document.createElementNS(NS, tag);
@@ -593,30 +601,30 @@ const figure = (root, look) => {
     const head = shape('#343a40');
     p.prop.append(shaft, grip, head);
     return (f, withProp) => {
-        const J = (n) => f[n];
-        p.legL[0].setAttribute('d', `M${P(J('lh'))} L${P(J('lk'))}`);
-        p.legL[1].setAttribute('d', `M${P(J('lk'))} L${P(J('la'))}`);
-        p.legR[0].setAttribute('d', `M${P(J('rh'))} L${P(J('rk'))}`);
-        p.legR[1].setAttribute('d', `M${P(J('rk'))} L${P(J('ra'))}`);
+        const joint = (n) => f[n];
+        p.legL[0].setAttribute('d', `M${pt(joint('lh'))} L${pt(joint('lk'))}`);
+        p.legL[1].setAttribute('d', `M${pt(joint('lk'))} L${pt(joint('la'))}`);
+        p.legR[0].setAttribute('d', `M${pt(joint('rh'))} L${pt(joint('rk'))}`);
+        p.legR[1].setAttribute('d', `M${pt(joint('rk'))} L${pt(joint('ra'))}`);
         const shoe = (he, to, an) => {
-            const h = J(he);
-            const t = J(to);
+            const h = joint(he);
+            const t = joint(to);
             const dx = t[0] - h[0];
             const dy = t[1] - h[1];
             const L = Math.hypot(dx, dy) || 1;
             const nx = -dy / L * 0.032;
             const ny = dx / L * 0.032;
-            const top = mid(J(an), t, 0.35);
-            return `M${P([h[0] - dx * 0.15, h[1] - dy * 0.15])} Q${P([h[0] + nx * 1.4, h[1] + ny * 1.4 - 0.03])} `
-                + `${P([top[0], top[1] - 0.012])} Q${P([t[0] + dx * 0.25, t[1] + dy * 0.25 - 0.02])} `
-                + `${P([t[0] + dx * 0.18, t[1] + dy * 0.18 + 0.012])} L${P([h[0] - dx * 0.12, h[1] - dy * 0.12 + 0.014])}Z`;
+            const top = mid(joint(an), t, 0.35);
+            return `M${pt([h[0] - dx * 0.15, h[1] - dy * 0.15])} Q${pt([h[0] + nx * 1.4, h[1] + ny * 1.4 - 0.03])} `
+                + `${pt([top[0], top[1] - 0.012])} Q${pt([t[0] + dx * 0.25, t[1] + dy * 0.25 - 0.02])} `
+                + `${pt([t[0] + dx * 0.18, t[1] + dy * 0.18 + 0.012])} L${pt([h[0] - dx * 0.12, h[1] - dy * 0.12 + 0.014])}Z`;
         };
         p.shoeL.setAttribute('d', shoe('lhe', 'lt', 'la'));
         p.shoeR.setAttribute('d', shoe('rhe', 'rt', 'ra'));
-        const ls = J('ls');
-        const rs = J('rs');
-        const lh = J('lh');
-        const rh = J('rh');
+        const ls = joint('ls');
+        const rs = joint('rs');
+        const lh = joint('lh');
+        const rh = joint('rh');
         const sw = Math.hypot(ls[0] - rs[0], ls[1] - rs[1]);
         const widen = Math.max(0.02, 0.07 - sw * 0.12);
         const side = (a, b, d) => (a[0] > b[0] ? d : -d);
@@ -630,23 +638,23 @@ const figure = (root, look) => {
             const q = mid(a, b);
             return [q[0] + s, q[1]];
         };
-        p.torso.setAttribute('d', `M${P(sR)} Q${P([sm[0], sm[1] - 0.04])} ${P(sL)} Q${P(bulge(sL, hL, side(sL, sR, 0.025)))} `
-            + `${P([hL[0], hL[1] + 0.01])} L${P([hR[0], hR[1] + 0.01])} Q${P(bulge(sR, hR, side(sR, sL, 0.025)))} ${P(sR)}Z`);
+        p.torso.setAttribute('d', `M${pt(sR)} Q${pt([sm[0], sm[1] - 0.04])} ${pt(sL)} Q${pt(bulge(sL, hL, side(sL, sR, 0.025)))} `
+            + `${pt([hL[0], hL[1] + 0.01])} L${pt([hR[0], hR[1] + 0.01])} Q${pt(bulge(sR, hR, side(sR, sL, 0.025)))} ${pt(sR)}Z`);
         // The back shows darker as the chest turns away (depth from the measurement).
         const turn = clamp(Math.abs(ls[2] - rs[2]) * 2.2);
         const far = ls[2] > rs[2] ? [sL, hL] : [sR, hR];
-        p.shade.setAttribute('d', `M${P(far[0])} L${P(mid(sm, far[0], 0.35))} L${P(mid(hm, far[1], 0.4))} L${P(far[1])}Z`);
+        p.shade.setAttribute('d', `M${pt(far[0])} L${pt(mid(sm, far[0], 0.35))} L${pt(mid(hm, far[1], 0.4))} L${pt(far[1])}Z`);
         p.shade.style.opacity = String(0.25 + 0.5 * turn);
-        p.seat.setAttribute('d', `M${P([hR[0], hR[1] - 0.02])} L${P([hL[0], hL[1] - 0.02])} L${P(mid(hL, J('lk'), 0.22))} `
-            + `L${P(mid(hR, J('rk'), 0.22))}Z`);
-        p.belt.setAttribute('d', `M${P([hR[0], hR[1] - 0.008])} L${P([hL[0], hL[1] - 0.008])}`);
-        const em = mid(J('lear'), J('rear'));
-        const nose = J('nose');
+        p.seat.setAttribute('d', `M${pt([hR[0], hR[1] - 0.02])} L${pt([hL[0], hL[1] - 0.02])} L${pt(mid(hL, joint('lk'), 0.22))} `
+            + `L${pt(mid(hR, joint('rk'), 0.22))}Z`);
+        p.belt.setAttribute('d', `M${pt([hR[0], hR[1] - 0.008])} L${pt([hL[0], hL[1] - 0.008])}`);
+        const em = mid(joint('lear'), joint('rear'));
+        const nose = joint('nose');
         const hc = [em[0] * 0.6 + nose[0] * 0.4, Math.min(em[1], nose[1]) - 0.015];
         const look2 = clamp((nose[0] - em[0]) / 0.05, -1, 1);
-        p.neck.setAttribute('d', `M${P([sm[0], sm[1] - 0.01])} L${P([hc[0], hc[1] + 0.05])}`);
-        p.collar.setAttribute('d', `M${P([sm[0] - 0.025, sm[1] - 0.012])} L${P([sm[0], sm[1] + 0.012])} `
-            + `L${P([sm[0] + 0.025, sm[1] - 0.012])}`);
+        p.neck.setAttribute('d', `M${pt([sm[0], sm[1] - 0.01])} L${pt([hc[0], hc[1] + 0.05])}`);
+        p.collar.setAttribute('d', `M${pt([sm[0] - 0.025, sm[1] - 0.012])} L${pt([sm[0], sm[1] + 0.012])} `
+            + `L${pt([sm[0] + 0.025, sm[1] - 0.012])}`);
         p.head.setAttribute('transform', `translate(${hc[0].toFixed(4)} ${hc[1].toFixed(4)})`);
         ear.setAttribute('cx', (-look2 * 0.04).toFixed(4));
         ear.style.opacity = Math.abs(look2) > 0.25 ? '1' : '0';
@@ -656,13 +664,13 @@ const figure = (root, look) => {
                 + `${(0.05 + bx * 0.4).toFixed(4)} -.012 Q${bx.toFixed(4)} -.002 ${(-0.05 + bx * 0.4).toFixed(4)} -.012Z`);
         }
         const arm = (A, s, e, w) => {
-            A[0].setAttribute('d', `M${P(J(s))} L${P(J(e))}`);
-            A[1].setAttribute('d', `M${P(J(e))} L${P(J(w))}`);
-            A[2].setAttribute('d', `M${P(J(s))} L${P(mid(J(s), J(e), 0.42))}`);
+            A[0].setAttribute('d', `M${pt(joint(s))} L${pt(joint(e))}`);
+            A[1].setAttribute('d', `M${pt(joint(e))} L${pt(joint(w))}`);
+            A[2].setAttribute('d', `M${pt(joint(s))} L${pt(mid(joint(s), joint(e), 0.42))}`);
         };
         arm(p.armL, 'ls', 'le', 'lw');
         arm(p.armR, 'rs', 're', 'rw');
-        const gc = mid(J('lw'), J('rw'));
+        const gc = mid(joint('lw'), joint('rw'));
         const a = f.ang * Math.PI / 180;
         const ux = Math.cos(a);
         const uy = Math.sin(a);
@@ -672,15 +680,19 @@ const figure = (root, look) => {
         p.handR.setAttribute('cy', gc[1] + uy * 0.03);
         const tip = propTip(f);
         p.prop.style.display = withProp ? '' : 'none';
-        shaft.setAttribute('d', `M${P([gc[0] - ux * 0.05, gc[1] - uy * 0.05])} L${P(tip)}`);
-        grip.setAttribute('d', `M${P([gc[0] - ux * 0.05, gc[1] - uy * 0.05])} L${P([gc[0] + ux * 0.05, gc[1] + uy * 0.05])}`);
+        shaft.setAttribute('d', `M${pt([gc[0] - ux * 0.05, gc[1] - uy * 0.05])} L${pt(tip)}`);
+        grip.setAttribute('d', `M${pt([gc[0] - ux * 0.05, gc[1] - uy * 0.05])} L${pt([gc[0] + ux * 0.05, gc[1] + uy * 0.05])}`);
         const nx = -uy;
         const ny = ux;
         const k = 0.045;
-        head.setAttribute('d', `M${P([tip[0] - ux * 0.01, tip[1] - uy * 0.01])} L${P([tip[0] - nx * k + ux * 0.012,
-            tip[1] - ny * k + uy * 0.012])} Q${P([tip[0] - nx * k * 1.25 + ux * 0.045, tip[1] - ny * k * 1.25 + uy * 0.045])} `
-            + `${P([tip[0] - nx * k * 0.5 + ux * 0.045, tip[1] - ny * k * 0.5 + uy * 0.045])} L${P([tip[0] + nx * 0.015 + ux * 0.02,
-                tip[1] + ny * 0.015 + uy * 0.02])}Z`);
+        // The club head: heel, toe and face, from the shaft's tip and direction.
+        const at = (n, u) => [tip[0] + nx * n + ux * u, tip[1] + ny * n + uy * u];
+        const heel = at(0, -0.01);
+        const toe = at(-k, 0.012);
+        const curve = at(-k * 1.25, 0.045);
+        const face = at(-k * 0.5, 0.045);
+        const sole = at(0.015, 0.02);
+        head.setAttribute('d', `M${pt(heel)} L${pt(toe)} Q${pt(curve)} ${pt(face)} L${pt(sole)}Z`);
         // Depth order from the measured z (furthest first); legs always under the body.
         const z = (n) => f[n][2];
         const groups = [

@@ -378,9 +378,11 @@ final class svg_animation_test extends \advanced_testcase {
         $svg = file_get_contents(__DIR__ . '/../examples/svg3-wet-floor.svg');
         $clean = svg_sanitiser::clean($svg, 'vl-p1');
         $this->assertNotNull($clean);
-        foreach (['data-vl-actor="worker"', 'data-vl-actor="cleaner"', 'data-vl-pose-2="slip fall"',
+        foreach (
+            ['data-vl-actor="worker"', 'data-vl-actor="cleaner"', 'data-vl-pose-2="slip fall"',
                 'data-vl-hold="clipboard"', 'data-vl-mood-3="pain worried happy"', 'data-vl-asset="wet-floor-sign"',
-                'data-vl-camera-2="190 150 560 392"'] as $tag) {
+                'data-vl-camera-2="190 150 560 392"'] as $tag
+        ) {
             $this->assertStringContainsString($tag, $clean);
         }
     }
@@ -404,8 +406,10 @@ final class svg_animation_test extends \advanced_testcase {
             . '<text data-vl-count="2" data-vl-from="1" data-vl-to="64" data-vl-curve="double">1</text></svg>';
         $out = svg_sanitiser::clean($svg, 'vls9');
         $this->assertNotNull($out);
-        foreach (['data-vl-camera-2="120 150 520 364"', 'data-vl-guide=""', 'data-vl-pivot="-42 12"', 'data-vl-draw="1"',
-                'data-vl-count="2"', 'data-vl-curve="double"'] as $kept) {
+        foreach (
+            ['data-vl-camera-2="120 150 520 364"', 'data-vl-guide=""', 'data-vl-pivot="-42 12"', 'data-vl-draw="1"',
+                'data-vl-count="2"', 'data-vl-curve="double"'] as $kept
+        ) {
             $this->assertStringContainsString($kept, $out);
         }
         $this->assertStringNotContainsString('onclick', $out);
