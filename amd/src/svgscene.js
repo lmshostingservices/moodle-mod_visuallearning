@@ -364,9 +364,15 @@ export const render = (container, spec, options = {}) => {
         bar.className = 'vl-svgscene-bar';
         button = document.createElement('button');
         button.type = 'button';
-        button.className = 'vl-svgscene-normal';
+        // An MDS secondary button with a play icon (1.14.0: was a custom dark pill).
+        button.className = 'vl-svgscene-normal mds-btn btn btn-secondary mds-btn--size-md';
         button.hidden = true;
-        button.textContent = options.strings.normal;
+        const playIcon = document.createElement('i');
+        playIcon.className = 'fa-solid fa-play';
+        playIcon.setAttribute('aria-hidden', 'true');
+        const playLabel = document.createElement('span');
+        playLabel.textContent = options.strings.normal;
+        button.append(playIcon, playLabel);
         bar.appendChild(button);
         container.appendChild(bar);
     }
@@ -439,6 +445,16 @@ export const render = (container, spec, options = {}) => {
     }
 
     /**
+     * A page-unique id for a control (several scenes can be on one page).
+     *
+     * @param {string} base
+     * @returns {string}
+     */
+    function uid(base) {
+        return base + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    /**
      * Fill in "{found} of {total}" style strings.
      *
      * @param {string} text
@@ -465,6 +481,32 @@ export const render = (container, spec, options = {}) => {
     }
 
     /**
+     * A Font Awesome icon (decorative: the button or control around it has the words).
+     *
+     * @param {string} name e.g. fa-hand-pointer
+     * @returns {HTMLElement}
+     */
+    function icon(name) {
+        const i = document.createElement('i');
+        i.className = 'fa-solid ' + name;
+        i.setAttribute('aria-hidden', 'true');
+        return i;
+    }
+
+    /**
+     * The Try it button as an MDS button: outline-primary to open Try it, secondary to go back to the animation.
+     *
+     * @param {boolean} on Try it is open
+     */
+    function setTryButton(on) {
+        tryButton.className = 'vl-svgscene-try mds-btn btn mds-btn--size-md ' + (on ? 'btn-secondary' : 'btn-outline-primary');
+        const label = document.createElement('span');
+        label.textContent = on ? (strings.tryitdone || 'Back to the animation') : (strings.tryit || 'Try it');
+        tryButton.replaceChildren(icon(on ? 'fa-rotate-left' : 'fa-hand-pointer'), label);
+        tryButton.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    /**
      * Build the try-it button and its panel (sliders and switches, tap to find, or put in order).
      *
      * @param {HTMLElement} bar
@@ -474,10 +516,9 @@ export const render = (container, spec, options = {}) => {
         values = Motion.startValues(def);
         tryButton = document.createElement('button');
         tryButton.type = 'button';
-        tryButton.className = 'vl-svgscene-try';
         tryButton.hidden = true;
-        tryButton.textContent = strings.tryit || 'Try it';
         tryButton.dataset.kind = def.kind;
+        setTryButton(false);
         bar.appendChild(tryButton);
         tryPanel = document.createElement('div');
         tryPanel.className = 'vl-svgscene-trypanel is-' + def.kind;
@@ -491,8 +532,9 @@ export const render = (container, spec, options = {}) => {
         } else {
             buildOrder(def);
         }
-        verdict = document.createElement('p');
-        verdict.className = 'vl-svgscene-verdict';
+        // The outcome message: a compact MDS alert, its tone set from the rule (ok, warn, bad).
+        verdict = document.createElement('div');
+        verdict.className = 'vl-svgscene-verdict mds-alert alert';
         verdict.setAttribute('aria-live', 'polite');
         tryPanel.appendChild(verdict);
         // The panel floats over the bottom of the scene (svg-2 keeps that strip clear in try it), so the page's
@@ -518,8 +560,7 @@ export const render = (container, spec, options = {}) => {
                 stageBox.classList.toggle('is-stacked', stageBox.clientWidth < 480);
                 tryPanel.hidden = false;
                 svg.classList.add('is-trying');
-                tryButton.textContent = strings.tryitdone || 'Back to the animation';
-                tryButton.setAttribute('aria-pressed', 'true');
+                setTryButton(true);
                 setTargets(true);
                 showVerdict();
                 if (def.kind === 'controls') {
@@ -547,41 +588,65 @@ export const render = (container, spec, options = {}) => {
                 report('done');
             }
         };
-        def.controls.forEach((c) => {
-            const row = document.createElement(c.type === 'switch' ? 'div' : 'label');
+        def.controls.forEach((c, n) => {
+            const id = uid('vl-try-' + c.id + n);
+            const row = document.createElement('div');
             row.className = 'vl-svgscene-tryrow is-' + c.type;
-            const name = document.createElement('span');
+            const name = document.createElement('label');
+            name.className = 'vl-svgscene-tryname';
+            name.htmlFor = id;
             name.textContent = c.label;
             if (c.type === 'switch') {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'vl-svgscene-switch';
-                btn.setAttribute('role', 'switch');
+                // MDS Switch: a real checkbox with role switch; the label names the setting and never changes, and the
+                // state is shown beside it.
+                const wrap = document.createElement('span');
+                wrap.className = 'mds-switch vl-svgscene-switch';
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.id = id;
+                input.className = 'mds-switch-input';
+                input.setAttribute('role', 'switch');
+                const control = document.createElement('span');
+                control.className = 'mds-switch-control';
+                control.setAttribute('aria-hidden', 'true');
+                control.append(document.createElement('span'), document.createElement('span'));
+                control.children[0].className = 'mds-switch-track';
+                control.children[1].className = 'mds-switch-thumb';
                 const word = document.createElement('span');
                 word.className = 'vl-svgscene-switchword';
+                word.id = id + '-state';
+                input.setAttribute('aria-describedby', word.id);
                 const show = () => {
                     const on = values[c.id] === 1;
-                    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+                    input.checked = on;
                     word.textContent = on ? (c.on || strings.switchon || 'On') : (c.off || strings.switchoff || 'Off');
+                    word.dataset.on = on ? '1' : '0';
                 };
-                btn.setAttribute('aria-label', c.label);
-                btn.appendChild(document.createElement('span')).className = 'vl-svgscene-knob';
                 show();
-                btn.addEventListener('click', (e) => {
+                control.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    input.click();
+                });
+                input.addEventListener('change', (e) => {
                     e.stopPropagation();
-                    values[c.id] = values[c.id] === 1 ? 0 : 1;
+                    values[c.id] = input.checked ? 1 : 0;
                     show();
                     changed();
                 });
-                row.append(name, btn, word);
+                wrap.append(input, control);
+                row.append(name, wrap, word);
             } else {
                 const input = document.createElement('input');
                 input.type = 'range';
+                input.id = id;
+                input.className = 'form-range vl-svgscene-range';
                 input.min = String(c.min);
                 input.max = String(c.max);
                 input.step = String(c.step);
                 input.value = String(c.value);
                 const out = document.createElement('output');
+                out.htmlFor = id;
+                out.className = 'mds-badge badge mds-badge--primary mds-badge--subtle vl-svgscene-value';
                 const show = () => {
                     out.textContent = Number(input.value).toLocaleString() + (c.unit ? ' ' + c.unit : '');
                 };
@@ -609,7 +674,7 @@ export const render = (container, spec, options = {}) => {
         const prompt = document.createElement('span');
         prompt.textContent = def.find.prompt;
         const count = document.createElement('span');
-        count.className = 'vl-svgscene-trycount';
+        count.className = 'vl-svgscene-trycount mds-badge badge mds-badge--primary mds-badge--subtle mds-badge--pill rounded-pill';
         head.append(prompt, count);
         tryPanel.appendChild(head);
         const NS = 'http://www.w3.org/2000/svg';
@@ -649,7 +714,8 @@ export const render = (container, spec, options = {}) => {
             r.setAttribute('height', String(b.h + 16));
             r.setAttribute('rx', '12');
             r.setAttribute('fill', 'none');
-            r.setAttribute('stroke', '#0f8a5f');
+            // MDS success green (green-500).
+            r.setAttribute('stroke', '#357a32');
             r.setAttribute('stroke-width', '4');
             r.setAttribute('pointer-events', 'none');
             svg.appendChild(r);
@@ -730,8 +796,9 @@ export const render = (container, spec, options = {}) => {
         actions.className = 'vl-svgscene-orderrow';
         const check = document.createElement('button');
         check.type = 'button';
-        check.className = 'vl-svgscene-check';
-        check.textContent = strings.ordercheck || 'Check';
+        check.className = 'vl-svgscene-check mds-btn btn btn-primary mds-btn--size-sm';
+        check.append(icon('fa-check'), document.createElement('span'));
+        check.lastChild.textContent = strings.ordercheck || 'Check';
         actions.append(list, check);
         const clear = () => {
             list.querySelectorAll('.is-right,.is-wrong').forEach((li) => li.classList.remove('is-right', 'is-wrong'));
@@ -742,11 +809,11 @@ export const render = (container, spec, options = {}) => {
                 const li = document.createElement('li');
                 li.className = 'vl-svgscene-step' + (i === picked ? ' is-picked' : '');
                 const num = document.createElement('span');
-                num.className = 'vl-svgscene-stepnum';
+                num.className = 'vl-svgscene-stepnum mds-badge badge mds-badge--primary mds-badge--pill rounded-pill';
                 num.textContent = String(i + 1);
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'vl-svgscene-steplabel';
+                btn.className = 'vl-svgscene-steplabel mds-btn btn btn-ghost mds-btn--size-sm';
                 btn.textContent = it.label;
                 btn.setAttribute('aria-pressed', i === picked ? 'true' : 'false');
                 btn.addEventListener('click', () => {
@@ -763,8 +830,8 @@ export const render = (container, spec, options = {}) => {
                 const move = (d, label, glyph) => {
                     const b = document.createElement('button');
                     b.type = 'button';
-                    b.className = 'vl-svgscene-stepmove';
-                    b.textContent = glyph;
+                    b.className = 'vl-svgscene-stepmove mds-btn btn btn-ghost mds-btn--size-sm mds-btn--icon-only';
+                    b.appendChild(icon(glyph));
                     b.setAttribute('aria-label', label + ': ' + it.label);
                     b.disabled = i + d < 0 || i + d >= arranged.length;
                     b.addEventListener('click', () => {
@@ -774,8 +841,8 @@ export const render = (container, spec, options = {}) => {
                     });
                     return b;
                 };
-                li.append(num, btn, move(-1, strings.moveearlier || 'Move earlier', '‹'),
-                    move(1, strings.movelater || 'Move later', '›'));
+                li.append(num, btn, move(-1, strings.moveearlier || 'Move earlier', 'fa-chevron-left'),
+                    move(1, strings.movelater || 'Move later', 'fa-chevron-right'));
                 list.appendChild(li);
             });
             clear();
@@ -824,8 +891,7 @@ export const render = (container, spec, options = {}) => {
             tryPanel.hidden = true;
             svg.classList.remove('is-trying');
             setTargets(false);
-            tryButton.textContent = strings.tryit || 'Try it';
-            tryButton.setAttribute('aria-pressed', 'false');
+            setTryButton(false);
         }
     }
     /**

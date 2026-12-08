@@ -181,8 +181,11 @@ class tryit {
             foreach ($def['rules'] as $r) {
                 $rows .= html_writer::tag(
                     'li',
-                    html_writer::span(get_string('tryit_tone_' . $r['tone'], 'mod_visuallearning'), 'vl-tryit-tone is-' .
-                        $r['tone']) . ' ' . html_writer::span(self::when_text($r['when'], $labels, $switches), 'vl-tryit-when') .
+                    html_writer::span(
+                        get_string('tryit_tone_' . $r['tone'], 'mod_visuallearning'),
+                        'vl-tryit-tone mds-badge badge mds-badge--subtle mds-badge--' .
+                            ['ok' => 'success', 'warn' => 'warning', 'bad' => 'danger'][$r['tone']]
+                    ) . ' ' . html_writer::span(self::when_text($r['when'], $labels, $switches), 'vl-tryit-when') .
                         ' → ' . s($r['say'])
                 );
             }
@@ -204,7 +207,10 @@ class tryit {
         // The badge names the type the page really uses (sliders, switches, or both).
         $types = animation_settings::types_of($def);
         $label = count($types) === 1 ? 'tryit_kind_' . $types[0] : 'tryit_kind_' . self::kind($def);
-        $head = html_writer::span(get_string($label, 'mod_visuallearning'), 'vl-tryit-badge') .
+        $head = html_writer::span(
+            get_string($label, 'mod_visuallearning'),
+            'vl-tryit-badge mds-badge badge mds-badge--primary mds-badge--subtle'
+        ) .
             html_writer::span(get_string('tryit_teacher_check', 'mod_visuallearning'), 'vl-tryit-note');
         $body = self::summary($def);
         if (!$lessonon) {

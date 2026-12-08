@@ -31,6 +31,15 @@ lesson setting, two progress fields); upgrade step 2026120800.
   through means two different outcomes seen, all targets found, or the steps put in the right order. It never counts
   towards grades or completion. New `track_page` actions `tryopen` and `trydone`; privacy API covers both fields.
 
+### Moodle Design System
+- Every Try it control is an MDS component with the premium finish: the Try it and "Play animation at normal speed"
+  buttons are MDS buttons (outline-primary / secondary, Font Awesome icons), Check is an MDS primary button, the step
+  arrows are MDS ghost icon buttons, switches use the MDS Switch anatomy on a real checkbox (the label never changes;
+  the state shows beside it), counters, values and step numbers are MDS badges, and outcome messages are MDS alerts.
+- MDS spacing, radius, type and focus tokens throughout, and three declared control heights (32 / 42 / 48px).
+  Measured in the real player at desktop and phone sizes: every control is 32 or 42px, every row is centred within
+  1px, nothing clickable is under 32px, and no panel scrolls.
+
 ### Fixed
 - An svg-2/3 camera zoom could leave a title condensed for good: the label fitter no longer squeezes a free-standing label
   while the camera is zoomed in.
