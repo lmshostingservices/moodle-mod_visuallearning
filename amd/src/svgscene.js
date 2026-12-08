@@ -623,9 +623,12 @@ export const render = (container, spec, options = {}) => {
                     word.dataset.on = on ? '1' : '0';
                 };
                 show();
-                control.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    input.click();
+                // The whole switch toggles it, wherever the theme puts the (invisible) checkbox.
+                wrap.addEventListener('click', (e) => {
+                    if (e.target !== input) {
+                        e.preventDefault();
+                        input.click();
+                    }
                 });
                 input.addEventListener('change', (e) => {
                     e.stopPropagation();

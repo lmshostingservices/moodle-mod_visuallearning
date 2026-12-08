@@ -5094,6 +5094,8 @@
     display: inline-flex;
     align-items: center;
     min-block-size: var(--vl-control-h-sm);
+    min-inline-size: var(--vl-control-h-sm);
+    cursor: pointer;
 }
 
 .mod-visuallearning .vl-svgscene-switch .mds-switch-input {
