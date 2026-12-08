@@ -2,6 +2,24 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.14.1] - 2026-12-08
+
+Version 2026120801. A tidier Try it, and "Put in order" retired. No database changes.
+
+### Try it layout
+- **One row under the picture while Try it is open:** only "Back to the animation". The scrub bar and "Play animation at
+  normal speed" (which do nothing during Try it) are hidden, and the scrub bar has its own row otherwise.
+- **The magnifier steps aside** while Try it is open, so it never sits on the panel's corner.
+- **A smaller panel:** at most 40% of the picture for every type, so the scene stays in view.
+- **Switch rows** keep the switch close to its name.
+- **Tap to find rings** are lighter (3px) and sit 5px off the shape, so they no longer cover nearby text.
+- **Messages** wrap without leaving one word alone on the last line.
+
+### Put in order retired
+- Sorting word chips over a picture is an ordering question, not something only an animation can do. It is no longer
+  offered in Animation type, asked of the AI, or shown to learners; pages that had it play as watch only. "Do the
+  steps", where learners carry out the procedure on the scene itself, replaces it in 1.15.0.
+
 ## [1.14.0] - 2026-12-08
 
 Version 2026120800. Animated pages get four hands-on Try it types, chosen by the teacher. Two new database fields (one

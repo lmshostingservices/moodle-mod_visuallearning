@@ -55,9 +55,11 @@ one hands-on **Try it** step inside the picture, of a type the teacher ticks und
 - **Sliders:** change a number (temperature, voltage, load) and watch the scene and a short verdict react.
 - **On/off switches:** flip a switch (an isolator, a guard, PPE) and see what changes.
 - **Tap to find:** tap the hazards, parts or warning signs the page is about.
-- **Put in order:** arrange three to five steps in the right order.
 
-The AI adds one only where a page has something real to change, find or order. Teachers see every range, target, step
+"Put in order" (1.14.0) was retired in 1.14.1: sorting word chips is an ordering question, not something only an
+animation can do. "Do the steps", where learners carry out a procedure on the scene itself, replaces it in 1.15.0.
+
+The AI adds one only where a page has something real to change or find. Teachers see every range, target, step
 and message in the teacher check and can take Try it off any page; the listening report shows who opened it and who
 worked it through. Try it never counts towards grades or completion.
 

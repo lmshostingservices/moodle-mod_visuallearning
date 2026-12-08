@@ -263,7 +263,7 @@ class svg_sanitiser {
      * One of three kinds (1.14.0):
      * - {"controls": [{id, type: slider|switch, label, min, max, step, value, unit, off, on}] (1 or 2), "rules"};
      * - {"find": {"prompt", "done", "targets": [{id, label, say}] (1-5)}, "rules"}: shapes tagged data-vl-find="id";
-     * - {"order": {"prompt", "done", "wrong", "items": [{id, label}] (3-5, in the right order)}, "rules"}.
+     * - {"order": {"prompt", "done", "wrong", "items": [{id, label, card?}] (3-5, in the right order; card 1-3)}, "rules"}.
      * Rules: [{"when": {id: [lo|null, hi|null]}, "say", "mood", "tone": ok|warn|bad}] (at most 8); a find step's rules
      * may use "found" and an order step's "order".
      *
@@ -333,7 +333,13 @@ class svg_sanitiser {
                     break;
                 }
                 if (is_array($t) && $idok($t['id'] ?? '') && !isset($items[(string)$t['id']])) {
-                    $items[(string)$t['id']] = ['id' => (string)$t['id'], 'label' => $text($t['label'] ?? '', 40)];
+                    $item = ['id' => (string)$t['id'], 'label' => $text($t['label'] ?? '', 40)];
+                    // Optional: the card (1-3) the step is taught on.
+                    $card = $t['card'] ?? null;
+                    if (is_int($card) && $card >= 1 && $card <= 3) {
+                        $item['card'] = $card;
+                    }
+                    $items[(string)$t['id']] = $item;
                 }
             }
             if (count($items) < 3) {

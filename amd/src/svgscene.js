@@ -381,6 +381,7 @@ export const render = (container, spec, options = {}) => {
     let scrub = null;
     let tryButton = null;
     let tryPanel = null;
+    let tryBar = null;
     let verdict = null;
     // The learner's try-it values, whether they opened it and worked it through, and the tap-to-find targets switch.
     let values = {};
@@ -513,6 +514,7 @@ export const render = (container, spec, options = {}) => {
      */
     function buildTry(bar) {
         const def = motion.tryDef;
+        tryBar = bar;
         values = Motion.startValues(def);
         tryButton = document.createElement('button');
         tryButton.type = 'button';
@@ -560,6 +562,7 @@ export const render = (container, spec, options = {}) => {
                 stageBox.classList.toggle('is-stacked', stageBox.clientWidth < 480);
                 tryPanel.hidden = false;
                 svg.classList.add('is-trying');
+                markTrying(true);
                 setTryButton(true);
                 setTargets(true);
                 showVerdict();
@@ -711,15 +714,15 @@ export const render = (container, spec, options = {}) => {
             }
             const r = document.createElementNS(NS, 'rect');
             r.setAttribute('class', 'vl-find-ring');
-            r.setAttribute('x', String(b.x - 8));
-            r.setAttribute('y', String(b.y - 8));
-            r.setAttribute('width', String(b.w + 16));
-            r.setAttribute('height', String(b.h + 16));
-            r.setAttribute('rx', '12');
+            r.setAttribute('x', String(b.x - 5));
+            r.setAttribute('y', String(b.y - 5));
+            r.setAttribute('width', String(b.w + 10));
+            r.setAttribute('height', String(b.h + 10));
+            r.setAttribute('rx', '8');
             r.setAttribute('fill', 'none');
             // MDS success green (green-500).
             r.setAttribute('stroke', '#357a32');
-            r.setAttribute('stroke-width', '4');
+            r.setAttribute('stroke-width', '3');
             r.setAttribute('pointer-events', 'none');
             svg.appendChild(r);
         };
@@ -784,41 +787,54 @@ export const render = (container, spec, options = {}) => {
         const items = def.order.items;
         let arranged = Motion.shuffled(items);
         let picked = -1;
-        const head = document.createElement('p');
+        // One header row: the prompt, and the Check button beside it (1.14.1: was a row of its own).
+        const head = document.createElement('div');
         head.className = 'vl-svgscene-tryprompt';
-        head.textContent = def.order.prompt;
-        // How to move the steps: read by screen readers with the list; the arrows and swaps speak for themselves.
-        const hint = document.createElement('p');
-        hint.className = 'vl-svgscene-tryhint';
-        hint.id = 'vl-orderhint-' + Math.random().toString(36).slice(2);
-        hint.textContent = strings.orderhint || '';
-        const list = document.createElement('ol');
-        list.className = 'vl-svgscene-order';
-        list.setAttribute('aria-describedby', hint.id);
-        const actions = document.createElement('div');
-        actions.className = 'vl-svgscene-orderrow';
+        const prompt = document.createElement('span');
+        prompt.textContent = def.order.prompt;
         const check = document.createElement('button');
         check.type = 'button';
         check.className = 'vl-svgscene-check mds-btn btn btn-primary mds-btn--size-sm';
         check.append(icon('fa-check'), document.createElement('span'));
         check.lastChild.textContent = strings.ordercheck || 'Check';
-        actions.append(list, check);
-        const clear = () => {
-            list.querySelectorAll('.is-right,.is-wrong').forEach((li) => li.classList.remove('is-right', 'is-wrong'));
+        head.append(prompt, check);
+        // How to move the steps: shown in the message line until the learner checks (no extra row), and it describes
+        // the list for screen readers.
+        const hintText = strings.orderhint || '';
+        const list = document.createElement('ol');
+        list.className = 'vl-svgscene-order';
+        list.dataset.count = String(items.length);
+        const hintId = 'vl-orderhint-' + Math.random().toString(36).slice(2);
+        list.setAttribute('aria-describedby', hintId);
+        const showHint = () => {
+            verdict.id = hintId;
+            verdict.textContent = hintText;
+            verdict.dataset.tone = 'info';
         };
         const draw = (focusIndex) => {
             list.innerHTML = '';
             arranged.forEach((it, i) => {
                 const li = document.createElement('li');
                 li.className = 'vl-svgscene-step' + (i === picked ? ' is-picked' : '');
+                // The whole chip is one button: tap one step, then another, to swap them (keyboard: Enter on each).
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'vl-svgscene-steplabel';
+                btn.setAttribute('aria-pressed', i === picked ? 'true' : 'false');
                 const num = document.createElement('span');
                 num.className = 'vl-svgscene-stepnum mds-badge badge mds-badge--primary mds-badge--pill rounded-pill';
                 num.textContent = String(i + 1);
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'vl-svgscene-steplabel mds-btn btn btn-ghost mds-btn--size-sm';
-                btn.textContent = it.label;
-                btn.setAttribute('aria-pressed', i === picked ? 'true' : 'false');
+                const label = document.createElement('span');
+                label.className = 'vl-svgscene-steptext';
+                label.textContent = it.label;
+                btn.append(num, label);
+                // Which card the step comes from, shown once the step is in its right place.
+                if (it.card) {
+                    const card = document.createElement('span');
+                    card.className = 'vl-svgscene-stepcard mds-badge badge mds-badge--success mds-badge--subtle';
+                    card.textContent = fill(strings.ordercard || 'Card {n}', {n: it.card});
+                    btn.appendChild(card);
+                }
                 btn.addEventListener('click', () => {
                     if (picked < 0) {
                         picked = i;
@@ -828,27 +844,12 @@ export const render = (container, spec, options = {}) => {
                         [arranged[picked], arranged[i]] = [arranged[i], arranged[picked]];
                         picked = -1;
                     }
+                    showHint();
                     draw(i);
                 });
-                const move = (d, label, glyph) => {
-                    const b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'vl-svgscene-stepmove mds-btn btn btn-ghost mds-btn--size-sm mds-btn--icon-only';
-                    b.appendChild(icon(glyph));
-                    b.setAttribute('aria-label', label + ': ' + it.label);
-                    b.disabled = i + d < 0 || i + d >= arranged.length;
-                    b.addEventListener('click', () => {
-                        [arranged[i], arranged[i + d]] = [arranged[i + d], arranged[i]];
-                        picked = -1;
-                        draw(i + d);
-                    });
-                    return b;
-                };
-                li.append(num, btn, move(-1, strings.moveearlier || 'Move earlier', 'fa-chevron-left'),
-                    move(1, strings.movelater || 'Move later', 'fa-chevron-right'));
+                li.appendChild(btn);
                 list.appendChild(li);
             });
-            clear();
             if (focusIndex !== undefined && list.children[focusIndex]) {
                 list.children[focusIndex].querySelector('.vl-svgscene-steplabel').focus();
             }
@@ -857,9 +858,12 @@ export const render = (container, spec, options = {}) => {
             const n = Motion.inPlace(arranged, items);
             values.order = n;
             motion.setTry(values);
+            picked = -1;
+            draw();
             Array.from(list.children).forEach((li, i) => {
                 li.classList.add(arranged[i].id === items[i].id ? 'is-right' : 'is-wrong');
             });
+            verdict.removeAttribute('id');
             if (n >= items.length) {
                 verdict.textContent = def.order.done || strings.orderdone || '';
                 verdict.dataset.tone = 'ok';
@@ -872,7 +876,9 @@ export const render = (container, spec, options = {}) => {
             }
         });
         draw();
-        tryPanel.append(head, hint, actions);
+        tryPanel.append(head, list);
+        // The message line is added after this (buildTry); show the hint in it as soon as it exists.
+        window.queueMicrotask(showHint);
     }
 
     /** The try-it rule's message, if one matches (sliders and switches; the others write their own). */
@@ -885,6 +891,26 @@ export const render = (container, spec, options = {}) => {
         verdict.dataset.tone = rule ? rule.tone : '';
     }
 
+    /**
+     * Mark the bar and the page picture while Try it is open: the bar then shows only "Back to the animation" (the scrub
+     * bar and normal speed do nothing there), and the picture's magnifier steps aside so it never meets the panel.
+     *
+     * @param {boolean} on
+     */
+    function markTrying(on) {
+        if (tryBar) {
+            tryBar.classList.toggle('is-trying', on);
+            // Inline, so no theme rule on buttons can bring them back while Try it is open.
+            tryBar.querySelectorAll('.vl-svgscene-scrub, .vl-svgscene-normal').forEach((el) => {
+                el.style.display = on ? 'none' : '';
+            });
+        }
+        const figure = svg.closest('.vl-zoomable');
+        if (figure) {
+            figure.classList.toggle('vl-is-trying', on);
+        }
+    }
+
     /** Back from the try-it step to the animation (what the learner did is kept for their next visit to it). */
     function leaveTry() {
         if (motion && motion.trying) {
@@ -893,6 +919,7 @@ export const render = (container, spec, options = {}) => {
         if (tryPanel) {
             tryPanel.hidden = true;
             svg.classList.remove('is-trying');
+            markTrying(false);
             setTargets(false);
             setTryButton(false);
         }

@@ -62,8 +62,14 @@ class animation_settings {
             . "Use static fallback if the explanation cannot be represented accurately.";
     }
 
-    /** @var string[] Hands-on Try it types a lesson can allow (1.14.0 "Animation type"; watching is always on). */
-    public const TRY_TYPES = ['slider', 'switch', 'find', 'order'];
+    /**
+     * @var string[] Hands-on Try it types a lesson can allow (1.14.0 "Animation type"; watching is always on).
+     *
+     * 1.14.1: "put in order" is retired. Sorting word chips over a picture is an ordering question, not something only an
+     * animation can do; "Do the steps" (acting on the scene itself) replaces it. A lesson that ticked it no longer
+     * offers, asks for or shows it: its order pages play as watch only.
+     */
+    public const TRY_TYPES = ['slider', 'switch', 'find'];
 
     /**
      * The Try it types a lesson allows (all of them unless the teacher unticked some).

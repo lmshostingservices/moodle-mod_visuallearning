@@ -183,8 +183,9 @@ point, not everywhere.
     finding them.
   - PUT IN ORDER: the cards give three to five steps in a fixed order (an isolation procedure, a hand-wash, a
     process). On the root: data-vl-try='{"order":{"prompt":"Put the lock-out steps in order","done":"Right: …",
-    "wrong":"Not yet: …","items":[{"id":"stop","label":"Stop the machine"},…]}}' with the items in the RIGHT order and
-    labels of at most four words. The player shows them mixed up; the learner's value "order" is how many steps are
+    "wrong":"Not yet: …","items":[{"id":"stop","label":"Stop the machine","card":1},…]}}' with the items in the RIGHT
+    order and labels of at most four words. Give each item "card": the card (1, 2 or 3) that teaches that step; the
+    player shows it on the step once it is in place, so learners see how the steps map to the cards. The player shows them mixed up; the learner's value "order" is how many steps are
     right from the first once they check, so data-vl-when="order:2.." can build the scene step by step.
   - In try it the scene shows its stage-3 view (at data-vl-camera-try, or the root viewBox). The player lays its
     panel over the bottom 30% of that view (up to 45% for put in order): keep that strip free of anything that must be

@@ -506,7 +506,10 @@ final class svg_animation_test extends \advanced_testcase {
         $this->assertStringContainsString('tap to find', implode("\n", prompt_builder::svg2_lines($book)));
         $book->animationtypes = 'slider,order';
         $line = prompt_builder::try_line($book);
-        $this->assertStringContainsString('Never use these kinds in this lesson: switch, find.', $line);
+        $this->assertStringContainsString('Never use these kinds in this lesson: switch, find, order.', $line);
+        // 1.14.1: put in order is retired, even for a lesson that ticked it.
+        $this->assertSame(['slider'], \mod_visuallearning\local\animation_settings::try_types($book));
+        $this->assertFalse(\mod_visuallearning\local\animation_settings::shows($book, ['order' => ['items' => []]]));
         $this->assertTrue(\mod_visuallearning\local\animation_settings::shows($book, $def), 'A slider step shows.');
         $this->assertFalse(\mod_visuallearning\local\animation_settings::shows($book, ['find' => ['targets' => []]]));
         $book->animationtypes = '';

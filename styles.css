@@ -4983,22 +4983,18 @@
 /* The Try it panel: an LMS Labs card over the bottom of the scene, inside the page picture. */
 .mod-visuallearning .vl-svgscene-trypanel {
     left: var(--mds-spacing-sm, 12px);
-    right: 56px;
+    right: var(--mds-spacing-sm, 12px);
     bottom: var(--mds-spacing-sm, 12px);
     display: flex;
     flex-direction: column;
     gap: var(--mds-spacing-xs, 8px);
-    max-height: 42%;
+    max-height: 40%;
     overflow-y: auto;
     padding: var(--mds-spacing-sm, 12px) var(--mds-spacing-md, 16px);
     border: 1px solid var(--mds-border-default, #dee2e6);
     border-radius: var(--mds-border-radius-lg, 12px);
     background: var(--mds-bg-surface-default, #fff);
     box-shadow: var(--vl-shadow-lg);
-}
-
-.mod-visuallearning .vl-svgscene-trypanel.is-order {
-    max-height: 56%;
 }
 
 .mod-visuallearning .vl-svgscene-trypanel[hidden] {
@@ -5017,7 +5013,7 @@
 .mod-visuallearning .vl-svgscene-tryrow,
 .mod-visuallearning .vl-svgscene-tryrow.is-switch {
     display: grid;
-    grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr) auto;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--mds-spacing-sm, 12px);
     min-block-size: var(--vl-control-h-sm);
@@ -5029,7 +5025,7 @@
 }
 
 .mod-visuallearning .vl-svgscene-tryrow.is-switch {
-    grid-template-columns: minmax(6rem, 9rem) auto minmax(0, 1fr);
+    grid-template-columns: 7.5rem auto minmax(0, 1fr);
 }
 
 .mod-visuallearning .vl-svgscene-tryname {
@@ -5184,55 +5180,107 @@
     white-space: nowrap;
 }
 
-/* Put in order: step chips (an LMS Labs pattern built from MDS buttons and badges). */
-.mod-visuallearning .vl-svgscene-orderrow,
+/* Put in order: equal step chips in a grid (an LMS Labs pattern built from MDS tokens and badges). */
 .mod-visuallearning .vl-svgscene-order {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--mds-spacing-xs, 8px);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+.mod-visuallearning .vl-svgscene-order[data-count="3"],
+.mod-visuallearning .vl-svgscene-order[data-count="5"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .mod-visuallearning .vl-svgscene-step {
-    display: inline-flex;
+    display: flex;
+    min-inline-size: 0;
+}
+
+.mod-visuallearning .vl-svgscene-steplabel {
+    display: flex;
+    flex: 1 1 auto;
     align-items: center;
-    gap: var(--mds-spacing-xxs, 4px);
-    min-block-size: calc(var(--vl-control-h-sm) + 6px);
-    padding: 2px var(--mds-spacing-xxs, 4px) 2px var(--mds-spacing-xs, 8px);
+    gap: var(--mds-spacing-xs, 8px);
+    min-inline-size: 0;
+    min-block-size: var(--vl-control-h-sm);
+    margin: 0;
+    padding: 0 var(--mds-spacing-xs, 8px);
     border: 1px solid var(--mds-border-default, #dee2e6);
     border-radius: var(--mds-border-radius-md, 8px);
     background: var(--mds-bg-surface-default, #fff);
     box-shadow: var(--vl-shadow-xs);
+    font-family: var(--mds-font-family-base, "Noto Sans"), system-ui, sans-serif;
+    font-size: var(--mds-font-size-paragraph-small, .875rem);
+    line-height: var(--mds-line-height-paragraph-small, 1.0875rem);
+    font-weight: var(--mds-font-weight-semibold, 600);
+    color: var(--mds-text-default, #1d2125);
+    text-align: start;
+    cursor: pointer;
     transition: border-color 150ms var(--vl-ease), background-color 150ms var(--vl-ease), box-shadow 150ms var(--vl-ease);
 }
 
-.mod-visuallearning .vl-svgscene-step .mds-badge.badge {
+.mod-visuallearning .vl-svgscene-steplabel:hover {
+    border-color: var(--mds-border-interactive-secondary-hover, #b9bfc6);
+}
+
+.mod-visuallearning .vl-svgscene-steplabel:focus-visible {
+    outline: 2px solid var(--mds-focus-default, #0f6cbf);
+    outline-offset: 2px;
+    box-shadow: var(--vl-ring);
+}
+
+.mod-visuallearning .vl-svgscene-steptext {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mod-visuallearning .vl-svgscene-step .mds-badge.badge.vl-svgscene-stepnum {
     min-inline-size: 22px;
     padding: 0;
 }
 
-.mod-visuallearning .vl-svgscene-step .vl-svgscene-steplabel {
-    padding: 0 var(--mds-spacing-xs, 8px);
-    font-weight: var(--mds-font-weight-semibold, 600);
+.mod-visuallearning .vl-svgscene-step:not(.is-right) .vl-svgscene-stepcard {
+    display: none;
 }
 
-.mod-visuallearning .vl-svgscene-step.is-picked {
+.mod-visuallearning .vl-svgscene-trypanel .mds-badge.mds-badge--success.mds-badge--subtle {
+    color: var(--mds-text-feedback-success, #153114);
+    background-color: var(--mds-bg-feedback-success-subtle, #d7e4d6);
+}
+
+.mod-visuallearning .vl-svgscene-step.is-picked .vl-svgscene-steplabel {
     border-color: var(--mds-border-interactive-primary-default, #0f6cbf);
     background-color: var(--mds-bg-interactive-primary-default-light, #e7f0f9);
     box-shadow: var(--vl-ring);
 }
 
-.mod-visuallearning .vl-svgscene-step.is-right {
+.mod-visuallearning .vl-svgscene-step.is-right .vl-svgscene-steplabel {
     border-color: var(--mds-border-feedback-success, #357a32);
     background-color: var(--mds-bg-feedback-success-light, #ebf2ea);
 }
 
-.mod-visuallearning .vl-svgscene-step.is-wrong {
+.mod-visuallearning .vl-svgscene-step.is-wrong .vl-svgscene-steplabel {
     border-color: var(--mds-border-feedback-warning, #f0ad4e);
     background-color: var(--mds-bg-feedback-warning-light, #fdf7ed);
+}
+
+/* While Try it is open, the bar under the picture shows only "Back to the animation", and the magnifier steps aside. */
+.mod-visuallearning .vl-svgscene-bar.is-trying .vl-svgscene-scrub,
+.mod-visuallearning .vl-svgscene-bar.is-trying .vl-svgscene-normal,
+.mod-visuallearning .vl-zoomable.vl-is-trying .vl-zoom-badge {
+    display: none;
+}
+
+/* The scrub bar has its own full-width row; the buttons share one row under it. */
+.mod-visuallearning .vl-svgscene-bar .vl-svgscene-scrub {
+    flex-basis: 100%;
 }
 
 /* The outcome message: a compact MDS Alert, toned by the rule. */
@@ -5251,6 +5299,21 @@
 
 .mod-visuallearning .vl-svgscene-verdict.mds-alert:empty {
     display: none;
+}
+
+/* No word left alone on the last line of a message. */
+.mod-visuallearning .vl-svgscene-verdict.mds-alert {
+    /* Valid CSS (Chrome 117+, Firefox 121+, ignored elsewhere); the bundled validator's grammar predates it. */
+    /* stylelint-disable-next-line csstree/validator */
+    text-wrap: pretty;
+}
+
+/* A neutral line (how to play), before the learner has an outcome. */
+.mod-visuallearning .vl-svgscene-verdict.mds-alert[data-tone="info"] {
+    border-color: var(--mds-border-default, #dee2e6);
+    color: var(--mds-text-subtle, #495057);
+    background-color: var(--mds-bg-surface-subtle, #f8f9fa);
+    font-weight: var(--mds-font-weight-regular, 400);
 }
 
 .mod-visuallearning .vl-svgscene-verdict.mds-alert[data-tone="warn"] {

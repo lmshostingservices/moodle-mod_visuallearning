@@ -266,8 +266,8 @@ JS
         $mform->hideIf('animationpacing', 'animate', 'neq', 1);
 
         // 1.14.0: Animation type. Watching the narrated animation is always on; each hands-on Try it type can be
-        // ticked or not. The AI adds one only where a page has something real to change, find or order, never on
-        // every page, so there is no "always" option.
+        // ticked or not. The AI adds one only where a page has something real to change or find, never on every page,
+        // so there is no "always" option.
         $animtypes = [$mform->createElement('static', 'at_watch', '', get_string('animationtype_watch', 'mod_visuallearning'))];
         foreach (\mod_visuallearning\local\animation_settings::TRY_TYPES as $type) {
             $animtypes[] = $mform->createElement(

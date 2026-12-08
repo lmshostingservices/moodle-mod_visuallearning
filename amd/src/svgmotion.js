@@ -180,7 +180,7 @@ const ID = /^[a-z][a-z0-9]{0,15}$/i;
  * - "controls": one or two sliders or on/off switches ({"controls": [...]}, the 1.11.0 form);
  * - "find": tap the shapes tagged data-vl-find ({"find": {"prompt", "done", "targets": [{id, label, say}]}}); the
  *   learner's value "found" counts them;
- * - "order": put steps in order ({"order": {"prompt", "done", "wrong", "items": [{id, label}]}}, items in the right
+ * - "order": put steps in order ({"order": {"prompt", "done", "wrong", "items": [{id, label, card?}]}}, items in the right
  *   order); the learner's value "order" is how many steps are in place from the start once checked.
  *
  * @param {SVGSVGElement} svg
@@ -241,7 +241,13 @@ export const parseTry = (svg) => {
                 return null;
             }
             seen.add(String(t.id));
-            return {id: String(t.id), label: str(t.label, 40) || String(t.id)};
+            const item = {id: String(t.id), label: str(t.label, 40) || String(t.id)};
+            // Optional: the card (1-3) the step is taught on, shown on the step once it is in place.
+            const card = Number(t.card);
+            if (Number.isInteger(card) && card >= 1 && card <= 3) {
+                item.card = card;
+            }
+            return item;
         }).filter(Boolean).slice(0, 5);
         if (items.length >= 3) {
             kind = 'order';

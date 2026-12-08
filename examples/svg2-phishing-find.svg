@@ -24,8 +24,8 @@ text{font-family:"VL Sans","Noto Sans",system-ui,sans-serif}
 <circle cx="84" cy="118" r="6" fill="#fa5252"/><circle cx="104" cy="118" r="6" fill="#fab005"/><circle cx="124" cy="118" r="6" fill="#40c057"/>
 <text x="340" y="123" text-anchor="middle" class="k">INBOX</text>
 <circle cx="96" cy="166" r="18" fill="#0f6cbf"/><text x="96" y="171" text-anchor="middle" style="font-size:14px;font-weight:800;fill:#fff">CB</text>
-<text x="124" y="162" class="n">Copperleaf Bank Security</text>
-<g data-vl-find="sender"><rect x="120" y="168" width="260" height="22" fill="#fff" opacity="0"/><text x="124" y="183" style="font-size:13px;fill:#6a737b">security@c0pperleaf-bank.co</text></g>
+<text x="124" y="159" class="n">Copperleaf Bank Security</text>
+<g data-vl-find="sender"><rect x="121" y="170" width="196" height="18" fill="#fff" opacity="0"/><text x="124" y="183" style="font-size:13px;fill:#6a737b">security@c0pperleaf-bank.co</text></g>
 <g data-vl-find="urgent"><rect x="84" y="198" width="430" height="34" rx="6" fill="#fff4e5" stroke="#f08c00"/><text x="96" y="221" style="font-size:16px;font-weight:800;fill:#a33b0b">Account suspended in 24 hours!</text></g>
 <text x="84" y="256" class="m">Dear customer, we noticed unusual sign-ins. Confirm your</text>
 <text x="84" y="276" class="m">details now or your account will be closed.</text>
