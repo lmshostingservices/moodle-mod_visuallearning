@@ -103,6 +103,8 @@ class tryit {
             $name = $labels[$id] ?? $id;
             if (isset($switches[$id]) && $lo !== null && $lo === $hi) {
                 $parts[] = $name . ': ' . ((int)$lo === 1 ? $switches[$id][1] : $switches[$id][0]);
+            } else if ($lo !== null && $lo === $hi) {
+                $parts[] = get_string('tryit_range_exact', 'mod_visuallearning', ['name' => $name, 'lo' => self::num($lo)]);
             } else if ($lo !== null && $hi !== null) {
                 $parts[] = get_string(
                     'tryit_range_between',

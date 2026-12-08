@@ -942,6 +942,7 @@ $string['tryit_none'] = 'This page has no Try it.';
 $string['tryit_onpage'] = 'Try it on this page:';
 $string['tryit_range_any'] = '{$a} any value';
 $string['tryit_range_between'] = '{$a->name} {$a->lo} to {$a->hi}';
+$string['tryit_range_exact'] = '{$a->name}: {$a->lo}';
 $string['tryit_range_from'] = '{$a->name} {$a->lo} or more';
 $string['tryit_range_upto'] = '{$a->name} up to {$a->hi}';
 $string['tryit_remove'] = 'Take Try it off this page';
