@@ -5271,6 +5271,37 @@
     background-color: var(--mds-bg-feedback-warning-light, #fdf7ed);
 }
 
+/* Do the steps (1.15.0): the strip of steps done so far. */
+.mod-visuallearning .vl-svgscene-steps .vl-svgscene-steplabel {
+    cursor: default;
+}
+
+.mod-visuallearning .vl-svgscene-steps .vl-svgscene-steplabel:hover {
+    border-color: var(--mds-border-default, #dee2e6);
+}
+
+.mod-visuallearning .vl-svgscene-steps .vl-svgscene-step.is-right .vl-svgscene-steplabel:hover {
+    border-color: var(--mds-border-feedback-success, #357a32);
+}
+
+.mod-visuallearning .vl-svgscene-order.vl-svgscene-steps {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.mod-visuallearning .vl-svgscene-steps[hidden] {
+    display: none;
+}
+
+.mod-visuallearning .vl-svgscene-steps .vl-svgscene-steptext {
+    overflow: visible;
+}
+
+/* Do the steps: the panel may take a little more (the scene's try view is framed to leave room for it). */
+.mod-visuallearning .vl-svgscene-trypanel.is-steps {
+    max-height: 46%;
+}
+
 /* While Try it is open, the bar under the picture shows only "Back to the animation", and the magnifier steps aside. */
 .mod-visuallearning .vl-svgscene-bar.is-trying .vl-svgscene-scrub,
 .mod-visuallearning .vl-svgscene-bar.is-trying .vl-svgscene-normal,

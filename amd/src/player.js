@@ -1543,7 +1543,9 @@ class Player {
                 switchoff: this.str('tryswitchoff'), findprogress: this.str('tryfindprogress'),
                 finddone: this.str('tryfinddone'), ordercheck: this.str('tryordercheck'),
                 orderhint: this.str('tryorderhint'), orderright: this.str('tryorderright'),
-                ordercard: this.str('tryordercard'),
+                ordercard: this.str('tryordercard'), stepsprogress: this.str('trystepsprogress'),
+                stepshint: this.str('trystepshint'), stepsearly: this.str('trystepsearly'),
+                stepsalldone: this.str('trystepsalldone'), stepsdone: this.str('trystepsdone'),
                 orderdone: this.str('tryorderdone'), moveearlier: this.str('trymoveearlier'),
                 movelater: this.str('trymovelater')},
             onReplay: () => {

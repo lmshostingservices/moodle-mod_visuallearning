@@ -465,6 +465,26 @@ final class svg_animation_test extends \advanced_testcase {
             'items' => [['id' => 'stop', 'label' => 'Stop'], ['id' => 'stop', 'label' => 'Again'],
                 ['id' => 'iso', 'label' => 'Isolate'], ['id' => 'lock', 'label' => 'Lock']]]])), true);
         $this->assertSame(['stop', 'iso', 'lock'], array_column($order['order']['items'], 'id'));
+
+        // 1.15.0: do the steps.
+        $this->assertNull(svg_sanitiser::clean_try(json_encode(['steps' => ['items' => [['id' => 'a']]]])));
+        $steps = json_decode((string)svg_sanitiser::clean_try(json_encode(['steps' => ['prompt' => 'Make it safe',
+            'items' => [['id' => 'stop', 'label' => 'Stop', 'card' => 1, 'say' => '<b>Stopped.</b>', 'early' => ''],
+                ['id' => 'early', 'label' => 'Clash'], ['id' => 'iso', 'label' => 'Isolate', 'card' => 7,
+                    'early' => 'Stop it first.']]], 'rules' => [
+                ['when' => ['steps' => [2, null]], 'say' => 'Nearly there.'],
+                ['when' => ['iso' => [1, 1]], 'say' => 'Isolated.'],
+                ['when' => ['found' => [1, null]], 'say' => 'Not a steps value.'],
+                ]])), true);
+        $this->assertSame(['stop', 'iso'], array_column($steps['steps']['items'], 'id'));
+        $this->assertSame('Stopped.', $steps['steps']['items'][0]['say']);
+        $this->assertSame(1, $steps['steps']['items'][0]['card']);
+        $this->assertArrayNotHasKey('card', $steps['steps']['items'][1]);
+        $this->assertCount(2, $steps['rules']);
+        $this->assertSame(['steps'], \mod_visuallearning\local\animation_settings::types_of($steps));
+        $summary = \mod_visuallearning\local\tryit::summary($steps);
+        $this->assertStringContainsString('Stop it first.', $summary);
+        $this->assertStringContainsString('Card 1', $summary);
         $this->assertNull(svg_sanitiser::clean_try('{"rules":[]}'));
     }
 
@@ -506,7 +526,7 @@ final class svg_animation_test extends \advanced_testcase {
         $this->assertStringContainsString('tap to find', implode("\n", prompt_builder::svg2_lines($book)));
         $book->animationtypes = 'slider,order';
         $line = prompt_builder::try_line($book);
-        $this->assertStringContainsString('Never use these kinds in this lesson: switch, find, order.', $line);
+        $this->assertStringContainsString('Never use these kinds in this lesson: switch, find, steps, order.', $line);
         // 1.14.1: put in order is retired, even for a lesson that ticked it.
         $this->assertSame(['slider'], \mod_visuallearning\local\animation_settings::try_types($book));
         $this->assertFalse(\mod_visuallearning\local\animation_settings::shows($book, ['order' => ['items' => []]]));

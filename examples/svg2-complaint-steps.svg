@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-labelledby="t d" class="stage-all" data-stage-seconds="6" data-vl-camera-1="0 0 800 560" data-vl-camera-2="0 0 800 560" data-vl-camera-3="0 0 800 560" data-vl-camera-try="60 70 730 511" data-vl-try='{"steps":{"prompt":"Help the customer: tap what to do next","done":"Listen, Apologise, Solve, Thank: that is LAST, and she leaves happy.","items":[{"id":"listen","label":"Listen","card":1,"say":"She tells you the whole story and starts to calm down.","early":""},{"id":"sorry","label":"Apologise","card":2,"say":"Saying sorry takes the heat out of it.","early":"Sorry for what? Listen to the whole problem first."},{"id":"swap","label":"Solve it","card":3,"say":"A new kettle fixes the real problem.","early":"Fixing it before she feels heard comes across as brushing her off."},{"id":"thank","label":"Thank them","card":3,"say":"","early":"Thanking her before anything is fixed sounds like a brush-off."}]},"rules":[]}'>
+<title id="t">Handling a customer complaint</title>
+<desc id="d">An unhappy customer at a shop counter complains about a faulty kettle. The staff member listens, apologises, swaps the kettle and thanks the customer, whose face changes from cross to happy as each step is done. In try it, the learner taps an ear to listen, a speech bubble to say sorry, the new kettle and a thank-you card.</desc>
+<style>
+text{font-family:"VL Sans","Noto Sans",system-ui,sans-serif}
+.ti{font-size:24px;font-weight:700;fill:#1d2125;letter-spacing:-.02em}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#0f6cbf}
+.sn{font-size:15px;font-weight:800;fill:#fff}
+.sl{font-size:14px;font-weight:700;fill:#1d2125}
+.off{fill:#fff;stroke:#dee2e6;stroke-width:2}
+.on{fill:#ebf2ea;stroke:#357a32;stroke-width:2}
+.bub{fill:#fff;stroke:#ced4da;stroke-width:2}
+.bt{font-size:14px;font-weight:700;fill:#1d2125}
+</style>
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf4ff"/><stop offset="1" stop-color="#f3e8ff"/></linearGradient>
+</defs>
+<rect x="-100" width="1000" height="400" fill="url(#wall)"/>
+<rect x="-100" y="400" width="1000" height="300" fill="#e9d5ff"/>
+<path d="M-100 400H900" stroke="#c4b5fd" stroke-width="2"/>
+<g data-vl-narration-only="1"><text class="eb" x="32" y="52">CUSTOMER SERVICE</text>
+<text class="ti" x="32" y="82">Handling a customer complaint</text></g>
+<!-- Shelves and counter -->
+<rect x="60" y="120" width="160" height="10" fill="#a78bfa"/><rect x="60" y="180" width="160" height="10" fill="#a78bfa"/>
+<g fill="#c084fc"><rect x="74" y="96" width="26" height="24" rx="4"/><rect x="110" y="100" width="22" height="20" rx="4"/><rect x="150" y="156" width="28" height="24" rx="4"/><rect x="190" y="160" width="20" height="20" rx="4"/></g>
+<rect x="200" y="300" width="250" height="100" rx="6" fill="#7c3aed"/><rect x="190" y="292" width="270" height="14" rx="4" fill="#5b21b6"/>
+<!-- Kettle on the counter: faulty, then the new one -->
+<g data-vl-hide="3" data-vl-at=".1 .3" data-vl-when="steps:0..2"><path d="M300 292v-36a10 10 0 0 1 10-10h34a10 10 0 0 1 10 10v36z" fill="#94a3b8"/><path d="M354 258q20 6 6 24" fill="none" stroke="#64748b" stroke-width="5"/><path d="M318 236l6-12 6 12" fill="none" stroke="#ef4444" stroke-width="3"/></g>
+<g data-vl-show="3" data-vl-at=".1 .3" data-vl-pop="1" data-vl-when="steps:3.."><path d="M300 292v-36a10 10 0 0 1 10-10h34a10 10 0 0 1 10 10v36z" fill="#22c55e"/><path d="M354 258q20 6 6 24" fill="none" stroke="#15803d" stroke-width="5"/></g>
+<!-- People -->
+<g data-vl-actor="retail" data-vl-pos-0="250 400" data-vl-pos-1="250 400" data-vl-pos-2="250 400" data-vl-pos-3="250 400" data-vl-pose-1="talk" data-vl-pose-2="present" data-vl-pose-3="present" data-vl-mood-1="focus" data-vl-mood-2="worried" data-vl-mood-3="happy"></g>
+<g data-vl-actor="person" data-vl-look="skin:2 hair:long" data-vl-pos-0="560 400" data-vl-pos-1="420 400" data-vl-pos-2="420 400" data-vl-pos-3="420 400" data-vl-face="left" data-vl-pose-1="walk point" data-vl-pose-2="shrug" data-vl-pose-3="talk" data-vl-at="0 .4" data-vl-mood-1="alarmed" data-vl-mood-2="worried" data-vl-mood-3="happy"></g>
+<!-- What the customer says -->
+<g data-vl-hide="2" data-vl-at=".1 .3" data-vl-when="steps:0..0&amp;early:0..0"><rect class="bub" x="380" y="150" width="190" height="44" rx="14"/><text class="bt" x="394" y="177">My kettle broke already!</text></g>
+<g data-vl-show="2" data-vl-hide="3" data-vl-at=".1 .3" data-vl-when="steps:1..2&amp;early:0..0"><rect class="bub" x="380" y="150" width="190" height="44" rx="14"/><text class="bt" x="394" y="177">Well... thanks for listening.</text></g>
+<g data-vl-show="3" data-vl-at=".3 .5" data-vl-when="steps:4..&amp;early:0..0"><rect class="bub" x="380" y="150" width="190" height="44" rx="14"/><text class="bt" x="394" y="177">Brilliant, thank you!</text></g>
+<!-- The LAST steps (narration only: in try it they would give the order away) -->
+<g data-vl-narration-only="1">
+<g transform="translate(600 130)">
+<rect class="off" width="170" height="50" rx="12"/><circle cx="28" cy="25" r="15" fill="#94a3b8"/><text class="sn" x="28" y="30" text-anchor="middle">L</text><text class="sl" x="54" y="30">Listen</text>
+<g data-vl-show="1" data-vl-at=".5 .7"><rect class="on" width="170" height="50" rx="12"/><circle cx="28" cy="25" r="15" fill="#357a32"/><text class="sn" x="28" y="30" text-anchor="middle">L</text><text class="sl" x="54" y="30">Listen</text></g>
+</g>
+<g transform="translate(600 192)">
+<rect class="off" width="170" height="50" rx="12"/><circle cx="28" cy="25" r="15" fill="#94a3b8"/><text class="sn" x="28" y="30" text-anchor="middle">A</text><text class="sl" x="54" y="30">Apologise</text>
+<g data-vl-show="2" data-vl-at=".1 .3"><rect class="on" width="170" height="50" rx="12"/><circle cx="28" cy="25" r="15" fill="#357a32"/><text class="sn" x="28" y="30" text-anchor="middle">A</text><text class="sl" x="54" y="30">Apologise</text></g>
+</g>
+<g transform="translate(600 254)">
+<rect class="off" width="170" height="50" rx="12"/><circle cx="28" cy="25" r="15" fill="#94a3b8"/><text class="sn" x="28" y="30" text-anchor="middle">S</text><text class="sl" x="54" y="30">Solve it</text>
+<g data-vl-show="3" data-vl-at=".1 .3"><rect class="on" width="170" height="50" rx="12"/><circle cx="28" cy="25" r="15" fill="#357a32"/><text class="sn" x="28" y="30" text-anchor="middle">S</text><text class="sl" x="54" y="30">Solve it</text></g>
+</g>
+<g transform="translate(600 316)">
+<rect class="off" width="170" height="50" rx="12"/><circle cx="28" cy="25" r="15" fill="#94a3b8"/><text class="sn" x="28" y="30" text-anchor="middle">T</text><text class="sl" x="54" y="30">Thank them</text>
+<g data-vl-show="3" data-vl-at=".6 .8"><rect class="on" width="170" height="50" rx="12"/><circle cx="28" cy="25" r="15" fill="#357a32"/><text class="sn" x="28" y="30" text-anchor="middle">T</text><text class="sl" x="54" y="30">Thank them</text></g>
+</g>
+</g>
+<!-- Try it: what the assistant can do, as things in the shop -->
+<g data-vl-try-only="1">
+<rect x="596" y="112" width="178" height="262" rx="10" fill="#ede9fe" stroke="#c4b5fd" stroke-width="2"/>
+<rect x="596" y="232" width="178" height="8" fill="#a78bfa"/><rect x="596" y="366" width="178" height="8" fill="#a78bfa"/>
+<text x="685" y="136" text-anchor="middle" style="font-size:12px;font-weight:700;letter-spacing:.06em;fill:#5b21b6">STOCK ROOM</text>
+<g data-vl-step="swap" data-vl-when="steps:0..2"><rect x="630" y="150" width="110" height="82" rx="8" fill="#fff" stroke="#22c55e" stroke-width="3"/><path d="M664 214v-30a8 8 0 0 1 8-8h26a8 8 0 0 1 8 8v30z" fill="#22c55e"/><path d="M706 188q16 5 5 20" fill="none" stroke="#15803d" stroke-width="4"/><text x="685" y="170" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#15803d">NEW KETTLE</text></g>
+<g data-vl-step="thank"><rect x="634" y="276" width="102" height="72" rx="8" fill="#fff" stroke="#c6007f" stroke-width="3"/><path d="M685 322c-14-10-20-16-20-23a9 9 0 0 1 20-3 9 9 0 0 1 20 3c0 7-6 13-20 23z" fill="#c6007f"/><text x="685" y="342" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#9d174d">THANK YOU</text></g>
+<g data-vl-step="listen"><circle cx="250" cy="112" r="30" fill="#fff" stroke="#0f6cbf" stroke-width="3"/><path d="M244 130c-6 0-9-5-9-10 0-6 3-8 3-14a12 12 0 0 1 24 0c0 6-6 8-6 13" fill="none" stroke="#0f6cbf" stroke-width="4" stroke-linecap="round"/><text x="250" y="160" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#0f6cbf">Listen</text></g>
+<g data-vl-step="sorry"><circle cx="330" cy="112" r="30" fill="#fff" stroke="#0f6cbf" stroke-width="3"/><path d="M316 100h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-16l-8 7v-7h-4a4 4 0 0 1-4-4v-14a4 4 0 0 1 4-4z" fill="#0f6cbf"/><text x="330" y="160" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#0f6cbf">Say sorry</text></g>
+<!-- Steps 1 and 3: what the customer says next -->
+<g data-vl-when="steps:3..3&amp;early:0..0"><rect class="bub" x="380" y="150" width="210" height="44" rx="14"/><text class="bt" x="394" y="177">Oh, a new one! Great.</text></g>
+<!-- Too soon: her reaction -->
+<g data-vl-when="early:2..2"><rect x="380" y="150" width="210" height="44" rx="14" fill="#fff4e5" stroke="#f08c00" stroke-width="2"/><text class="bt" x="394" y="177">Sorry for what? Let me finish!</text></g>
+<g data-vl-when="early:3..3"><rect x="380" y="150" width="210" height="44" rx="14" fill="#fff4e5" stroke="#f08c00" stroke-width="2"/><text class="bt" x="394" y="177">You haven't even heard me!</text></g>
+<g data-vl-when="early:4..4"><rect x="380" y="150" width="210" height="44" rx="14" fill="#fff4e5" stroke="#f08c00" stroke-width="2"/><text class="bt" x="394" y="177">Thanks? For what, exactly?</text></g>
+</g>
+</svg>

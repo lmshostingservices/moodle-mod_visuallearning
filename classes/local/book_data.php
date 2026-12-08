@@ -161,7 +161,8 @@ class book_data {
                 'animationreplay', 'animationstagereplay', 'animationnormal', 'animationscrub', 'animationtryit',
                 'animationtryitdone', 'tryagain', 'tryagaintext', 'tryswitchon', 'tryswitchoff', 'tryfindprogress',
                 'tryfinddone', 'tryordercard', 'tryordercheck', 'tryorderhint', 'tryorderright', 'tryorderdone',
-                'trymoveearlier', 'trymovelater',
+                'trymoveearlier', 'trymovelater', 'trystepsalldone', 'trystepsdone', 'trystepsearly', 'trystepshint',
+                'trystepsprogress',
                 'zoomtitle', 'zoomin', 'zoomout', 'zoomclose', 'zoomopen'] as $key
         ) {
             $strings[$key] = get_string('player_' . strtolower($key), 'mod_visuallearning');

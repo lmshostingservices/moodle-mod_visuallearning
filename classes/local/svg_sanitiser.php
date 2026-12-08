@@ -260,12 +260,14 @@ class svg_sanitiser {
     /**
      * The try-it definition, rebuilt with only the fields and sizes the player uses.
      *
-     * One of three kinds (1.14.0):
+     * One of four kinds (1.14.0; "steps" 1.15.0; "order" retired in 1.14.1 but still cleaned):
      * - {"controls": [{id, type: slider|switch, label, min, max, step, value, unit, off, on}] (1 or 2), "rules"};
      * - {"find": {"prompt", "done", "targets": [{id, label, say}] (1-5)}, "rules"}: shapes tagged data-vl-find="id";
      * - {"order": {"prompt", "done", "wrong", "items": [{id, label, card?}] (3-5, in the right order; card 1-3)}, "rules"}.
+     * - {"steps": {"prompt", "done", "items": [{id, label, card?, say, early}] (2-5, in the right order)}, "rules"}: shapes
+     *   tagged data-vl-step="id"; the learner's values are "steps" (done), "early" (a step tapped too soon) and each id.
      * Rules: [{"when": {id: [lo|null, hi|null]}, "say", "mood", "tone": ok|warn|bad}] (at most 8); a find step's rules
-     * may use "found" and an order step's "order".
+     * may use "found" and each target id, an order step's "order", and a steps step's "steps", "early" and each id.
      *
      * @param string $json
      * @return string|null JSON, or null when nothing usable is left
@@ -325,7 +327,7 @@ class svg_sanitiser {
             }
             $out['find'] = ['prompt' => $text($raw['find']['prompt'] ?? '', 80), 'done' => $text($raw['find']['done'] ?? '', 160),
                 'targets' => array_values($targets)];
-            $ids = ['found'];
+            $ids = array_merge(['found'], array_keys($targets));
         } else if (is_array($raw['order'] ?? null) && is_array($raw['order']['items'] ?? null)) {
             $items = [];
             foreach ($raw['order']['items'] as $t) {
@@ -349,6 +351,30 @@ class svg_sanitiser {
                 'done' => $text($raw['order']['done'] ?? '', 160), 'wrong' => $text($raw['order']['wrong'] ?? '', 160),
                 'items' => array_values($items)];
             $ids = ['order'];
+        } else if (is_array($raw['steps'] ?? null) && is_array($raw['steps']['items'] ?? null)) {
+            $items = [];
+            foreach ($raw['steps']['items'] as $t) {
+                if (count($items) === self::MAX_TRY_ITEMS) {
+                    break;
+                }
+                $id = (string)($t['id'] ?? '');
+                if (!is_array($t) || !$idok($id) || isset($items[$id]) || in_array($id, ['steps', 'early'], true)) {
+                    continue;
+                }
+                $item = ['id' => $id, 'label' => $text($t['label'] ?? '', 40), 'say' => $text($t['say'] ?? '', 160),
+                    'early' => $text($t['early'] ?? '', 160)];
+                $card = $t['card'] ?? null;
+                if (is_int($card) && $card >= 1 && $card <= 3) {
+                    $item['card'] = $card;
+                }
+                $items[$id] = $item;
+            }
+            if (count($items) < 2) {
+                return null;
+            }
+            $out['steps'] = ['prompt' => $text($raw['steps']['prompt'] ?? '', 80),
+                'done' => $text($raw['steps']['done'] ?? '', 160), 'items' => array_values($items)];
+            $ids = array_merge(['steps', 'early'], array_keys($items));
         } else {
             return null;
         }

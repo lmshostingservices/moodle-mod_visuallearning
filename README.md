@@ -47,7 +47,7 @@ Animated diagrams are drawn by Claude, as SVG.
   the real thing does.
 - Every SVG is cleaned by the plugin's safety filter before it is saved or shown.
 
-## Animation type: watch it, then try it (1.14.0)
+## Animation type: watch it, then try it (1.14.0, Do the steps 1.15.0)
 
 Every animated page plays as a narrated animation, one stage per card. Once the page has been heard, learners can get
 one hands-on **Try it** step inside the picture, of a type the teacher ticks under **Animation type**:
@@ -55,11 +55,14 @@ one hands-on **Try it** step inside the picture, of a type the teacher ticks und
 - **Sliders:** change a number (temperature, voltage, load) and watch the scene and a short verdict react.
 - **On/off switches:** flip a switch (an isolator, a guard, PPE) and see what changes.
 - **Tap to find:** tap the hazards, parts or warning signs the page is about.
+- **Do the steps (1.15.0):** carry out a procedure on the scene itself, tapping the thing that does each step. A step
+  tapped too soon plays its real consequence and says why; done steps show the card that taught them.
 
-"Put in order" (1.14.0) was retired in 1.14.1: sorting word chips is an ordering question, not something only an
-animation can do. "Do the steps", where learners carry out a procedure on the scene itself, replaces it in 1.15.0.
+Every type makes the scene react: Tap to find shows what is really there as each thing is found (1.15.0). "Put in
+order" (1.14.0) was retired in 1.14.1: sorting word chips is an ordering question, not something only an animation can
+do; Do the steps replaces it.
 
-The AI adds one only where a page has something real to change or find. Teachers see every range, target, step
+The AI adds one only where a page has something real to change, find or do. Teachers see every range, target, step
 and message in the teacher check and can take Try it off any page; the listening report shows who opened it and who
 worked it through. Try it never counts towards grades or completion.
 

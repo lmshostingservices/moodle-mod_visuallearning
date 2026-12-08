@@ -176,15 +176,20 @@ const ID = /^[a-z][a-z0-9]{0,15}$/i;
 /**
  * The try-it definition on the root, checked (labels are only ever shown as text).
  *
- * One of three kinds (1.14.0):
+ * One of four kinds (1.14.0, "steps" 1.15.0):
  * - "controls": one or two sliders or on/off switches ({"controls": [...]}, the 1.11.0 form);
  * - "find": tap the shapes tagged data-vl-find ({"find": {"prompt", "done", "targets": [{id, label, say}]}}); the
- *   learner's value "found" counts them;
+ *   learner's value "found" counts them, and each target's own id is 1 once found (1.15.0), so the scene can react to
+ *   each find (data-vl-when="link:1..");
+ * - "steps": do a procedure on the scene ({"steps": {"prompt", "done", "items": [{id, label, card?, say, early}]}},
+ *   items in the right order, tapped on the shapes tagged data-vl-step="id"); the value "steps" counts the steps done,
+ *   each step's id is 1 once done, and "early" is the number (1-based) of a step tapped too soon, held briefly so the
+ *   scene can play the consequence (data-vl-when="early:3..3"). Retired 1.14.1: "order" (still parsed, never shown);
  * - "order": put steps in order ({"order": {"prompt", "done", "wrong", "items": [{id, label, card?}]}}, items in the right
  *   order); the learner's value "order" is how many steps are in place from the start once checked.
  *
  * @param {SVGSVGElement} svg
- * @returns {Object|null} {kind, controls, rules, find, order}
+ * @returns {Object|null} {kind, controls, rules, find, order, steps}
  */
 export const parseTry = (svg) => {
     let raw;
@@ -201,6 +206,11 @@ export const parseTry = (svg) => {
     let controls = [];
     let find = null;
     let order = null;
+    let steps = null;
+    const cardOf = (v) => {
+        const card = Number(v);
+        return Number.isInteger(card) && card >= 1 && card <= 3 ? card : 0;
+    };
     if (Array.isArray(raw.controls)) {
         controls = raw.controls.slice(0, 8).map((c) => {
             if (!c || !ID.test(String(c.id))) {
@@ -242,10 +252,8 @@ export const parseTry = (svg) => {
             }
             seen.add(String(t.id));
             const item = {id: String(t.id), label: str(t.label, 40) || String(t.id)};
-            // Optional: the card (1-3) the step is taught on, shown on the step once it is in place.
-            const card = Number(t.card);
-            if (Number.isInteger(card) && card >= 1 && card <= 3) {
-                item.card = card;
+            if (cardOf(t.card)) {
+                item.card = cardOf(t.card);
             }
             return item;
         }).filter(Boolean).slice(0, 5);
@@ -253,6 +261,24 @@ export const parseTry = (svg) => {
             kind = 'order';
             order = {prompt: str(raw.order.prompt, 80), done: str(raw.order.done, 160), wrong: str(raw.order.wrong, 160),
                 items};
+        }
+    } else if (raw.steps && Array.isArray(raw.steps.items)) {
+        const seen = new Set();
+        const items = raw.steps.items.map((t) => {
+            if (!t || !ID.test(String(t.id)) || seen.has(String(t.id)) || ['steps', 'early'].includes(String(t.id))) {
+                return null;
+            }
+            seen.add(String(t.id));
+            const item = {id: String(t.id), label: str(t.label, 40) || String(t.id), say: str(t.say, 160),
+                early: str(t.early, 160)};
+            if (cardOf(t.card)) {
+                item.card = cardOf(t.card);
+            }
+            return item;
+        }).filter(Boolean).slice(0, 5);
+        if (items.length >= 2) {
+            kind = 'steps';
+            steps = {prompt: str(raw.steps.prompt, 80), done: str(raw.steps.done, 160), items};
         }
     }
     if (!kind) {
@@ -276,7 +302,7 @@ export const parseTry = (svg) => {
         }
         return {conds, say: str(r.say, 160), mood: str(r.mood, 16), tone: ['ok', 'warn', 'bad'].includes(r.tone) ? r.tone : 'ok'};
     }).filter(Boolean);
-    return {kind, controls, rules, find, order};
+    return {kind, controls, rules, find, order, steps};
 };
 
 /**
@@ -289,6 +315,15 @@ export const startValues = (def) => {
     const values = {};
     if (def.kind === 'find') {
         values.found = 0;
+        def.find.targets.forEach((t) => {
+            values[t.id] = 0;
+        });
+    } else if (def.kind === 'steps') {
+        values.steps = 0;
+        values.early = 0;
+        def.steps.items.forEach((t) => {
+            values[t.id] = 0;
+        });
     } else if (def.kind === 'order') {
         values.order = 0;
     } else {

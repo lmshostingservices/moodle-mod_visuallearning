@@ -381,5 +381,35 @@ function xmldb_visuallearning_upgrade($oldversion) {
         }
         upgrade_mod_savepoint(true, 2026120800, 'visuallearning');
     }
+
+    if ($oldversion < 2026120900) {
+        // 1.15.0: "Do the steps" replaces the retired "Put in order". A lesson that allowed put in order allows do the
+        // steps instead, and new lessons allow every type.
+        $table = new xmldb_table('visuallearning');
+        $field = new xmldb_field(
+            'animationtypes',
+            XMLDB_TYPE_CHAR,
+            '64',
+            null,
+            XMLDB_NOTNULL,
+            null,
+            'slider,switch,find,steps',
+            'animationpacing'
+        );
+        $dbman->change_field_default($table, $field);
+        $rs = $DB->get_recordset_select(
+            'visuallearning',
+            $DB->sql_like('animationtypes', ':o'),
+            ['o' => '%order%'],
+            '',
+            'id, animationtypes'
+        );
+        foreach ($rs as $book) {
+            $types = array_map(fn($t) => $t === 'order' ? 'steps' : $t, explode(',', $book->animationtypes));
+            $DB->set_field('visuallearning', 'animationtypes', implode(',', array_unique($types)), ['id' => $book->id]);
+        }
+        $rs->close();
+        upgrade_mod_savepoint(true, 2026120900, 'visuallearning');
+    }
     return true;
 }

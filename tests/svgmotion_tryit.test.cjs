@@ -1,6 +1,6 @@
 /**
  * Run: node --test tests/svgmotion_tryit.test.cjs
- * Try it (1.14.0) without a browser: sliders, switches, tap to find and put in order. No packages or network.
+ * Try it without a browser: sliders, switches, tap to find, do the steps (1.15.0) and the retired put in order. No packages.
  */
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
@@ -42,7 +42,8 @@ test('tap to find keeps 1 to 5 unique targets and counts "found"', () => {
         rules: [{when: {found: [5, null]}, say: 'Well spotted.', mood: 'happy'}]}));
     assert.equal(def.kind, 'find');
     assert.deepEqual(def.find.targets.map((t) => t.id), ['cord', 'spill', 'box', 'ladder', 'cable']);
-    assert.deepEqual(M.startValues(def), {found: 0});
+    // 1.15.0: each target is its own value too, so the scene can react to each find.
+    assert.deepEqual(M.startValues(def), {found: 0, cord: 0, spill: 0, box: 0, ladder: 0, cable: 0});
     assert.equal(def.rules.length, 1);
 });
 
@@ -61,6 +62,22 @@ test('put in order needs 3 to 5 steps, never starts right, and counts steps in p
     }
     const partly = [items[0], items[1], items[3], items[2], items[4]];
     assert.equal(M.inPlace(partly, items), 2);
+});
+
+test('do the steps keeps 2 to 5 steps in order, with cards and both messages, and never reuses its own value names', () => {
+    assert.equal(M.parseTry(root({steps: {items: [{id: 'a'}]}})), null, 'One step is not a procedure.');
+    const def = M.parseTry(root({steps: {prompt: 'Make it safe', done: 'Safe.', items: [
+        {id: 'stop', label: 'Stop it', card: 1, say: 'Stopped.', early: ''},
+        {id: 'steps', label: 'Clash'},
+        {id: 'iso', label: 'Isolate', card: 2, say: 'Isolated.', early: 'Stop it first.'},
+        {id: 'lock', label: 'Lock', card: 9, say: 'Locked.', early: 'Isolate first.'},
+    ]}}));
+    assert.equal(def.kind, 'steps');
+    assert.deepEqual(def.steps.items.map((t) => t.id), ['stop', 'iso', 'lock']);
+    assert.equal(def.steps.items[1].card, 2);
+    assert.equal(def.steps.items[2].card, undefined, 'A card is 1, 2 or 3.');
+    assert.equal(def.steps.items[1].early, 'Stop it first.');
+    assert.deepEqual(M.startValues(def), {steps: 0, early: 0, stop: 0, iso: 0, lock: 0});
 });
 
 test('a definition with no kind, or broken JSON, gives no Try it', () => {

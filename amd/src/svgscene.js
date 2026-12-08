@@ -439,8 +439,15 @@ export const render = (container, spec, options = {}) => {
                 return false;
             }
         }
+        if (def.kind === 'order') {
+            // Retired in 1.14.1 (an ordering question, not something the scene does): plays as watch only.
+            return false;
+        }
         if (def.kind === 'find') {
             return def.find.targets.some((t) => svg.querySelector('[data-vl-find="' + t.id + '"]'));
+        }
+        if (def.kind === 'steps') {
+            return def.steps.items.every((t) => svg.querySelector('[data-vl-step="' + t.id + '"]'));
         }
         return true;
     }
@@ -531,6 +538,8 @@ export const render = (container, spec, options = {}) => {
             buildControls(def);
         } else if (def.kind === 'find') {
             buildFind(def);
+        } else if (def.kind === 'steps') {
+            buildSteps(def);
         } else {
             buildOrder(def);
         }
@@ -670,83 +679,68 @@ export const render = (container, spec, options = {}) => {
     }
 
     /**
-     * Tap to find: the scene's tagged shapes become buttons while Try it is open.
+     * Ring a found shape or a done step, in the scene's own units (whatever transforms it sits under).
      *
-     * @param {Object} def
+     * @param {Element} el
      */
-    function buildFind(def) {
-        const head = document.createElement('p');
-        head.className = 'vl-svgscene-tryprompt';
-        const prompt = document.createElement('span');
-        prompt.textContent = def.find.prompt;
-        const count = document.createElement('span');
-        count.className = 'vl-svgscene-trycount mds-badge badge mds-badge--primary mds-badge--subtle mds-badge--pill rounded-pill';
-        head.append(prompt, count);
-        tryPanel.appendChild(head);
-        const NS = 'http://www.w3.org/2000/svg';
-        const found = new Set();
-        const targets = def.find.targets.map((t) => ({t, el: svg.querySelector('[data-vl-find="' + t.id + '"]')}))
-            .filter((x) => x.el);
-        const total = targets.length;
-        const showCount = () => {
-            count.textContent = fill(strings.findprogress || '{found} of {total} found', {found: found.size, total});
-        };
-        showCount();
-        /**
-         * Ring a found shape, in the scene's own units (whatever transforms it sits under).
-         *
-         * @param {Element} el
-         */
-        const ring = (el) => {
-            let b;
-            try {
-                const bb = el.getBBox();
-                const m = svg.getScreenCTM().inverse().multiply(el.getScreenCTM());
-                const pts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]
-                    .map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
-                const xs = pts.map((p) => p[0]);
-                const ys = pts.map((p) => p[1]);
-                const x0 = Math.min(...xs);
-                const y0 = Math.min(...ys);
-                b = {x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0};
-            } catch (e) {
-                return;
-            }
-            const r = document.createElementNS(NS, 'rect');
-            r.setAttribute('class', 'vl-find-ring');
-            r.setAttribute('x', String(b.x - 5));
-            r.setAttribute('y', String(b.y - 5));
-            r.setAttribute('width', String(b.w + 10));
-            r.setAttribute('height', String(b.h + 10));
-            r.setAttribute('rx', '8');
-            r.setAttribute('fill', 'none');
-            // MDS success green (green-500).
-            r.setAttribute('stroke', '#357a32');
-            r.setAttribute('stroke-width', '3');
-            r.setAttribute('pointer-events', 'none');
-            svg.appendChild(r);
-        };
-        const pick = (x) => {
-            if (!motion.trying || found.has(x.t.id)) {
-                return;
-            }
-            found.add(x.t.id);
-            x.el.classList.add('is-found');
-            x.el.setAttribute('aria-pressed', 'true');
-            ring(x.el);
-            values.found = found.size;
-            motion.setTry(values);
-            showCount();
-            if (found.size >= total) {
-                const rule = motion.verdict();
-                verdict.textContent = def.find.done || (rule && rule.say) || strings.finddone || '';
-                verdict.dataset.tone = 'ok';
-                report('done');
+    function ringOf(el) {
+        let b;
+        try {
+            const bb = el.getBBox();
+            const m = svg.getScreenCTM().inverse().multiply(el.getScreenCTM());
+            const pts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]
+                .map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+            const xs = pts.map((p) => p[0]);
+            const ys = pts.map((p) => p[1]);
+            const x0 = Math.min(...xs);
+            const y0 = Math.min(...ys);
+            b = {x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0};
+        } catch (e) {
+            return;
+        }
+        const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        r.setAttribute('class', 'vl-find-ring');
+        r.setAttribute('x', String(b.x - 5));
+        r.setAttribute('y', String(b.y - 5));
+        r.setAttribute('width', String(b.w + 10));
+        r.setAttribute('height', String(b.h + 10));
+        r.setAttribute('rx', '8');
+        r.setAttribute('fill', 'none');
+        // MDS success green (green-500).
+        r.setAttribute('stroke', '#357a32');
+        r.setAttribute('stroke-width', '3');
+        r.setAttribute('pointer-events', 'none');
+        svg.appendChild(r);
+    }
+
+    /**
+     * Make scene shapes tappable while Try it is open (or plain again when it closes).
+     *
+     * @param {Object[]} targets [{el, label}]
+     * @param {boolean} on
+     */
+    function tappable(targets, on) {
+        targets.forEach((x) => {
+            x.el.classList.toggle('vl-find-target', on);
+            if (on) {
+                x.el.setAttribute('tabindex', '0');
+                x.el.setAttribute('role', 'button');
+                x.el.setAttribute('aria-label', x.label);
             } else {
-                verdict.textContent = x.t.say;
-                verdict.dataset.tone = 'ok';
+                x.el.removeAttribute('tabindex');
+                x.el.removeAttribute('role');
+                x.el.removeAttribute('aria-label');
             }
-        };
+        });
+    }
+
+    /**
+     * Call pick(x) when a target shape is clicked or activated from the keyboard, while Try it is open.
+     *
+     * @param {Object[]} targets [{el}]
+     * @param {Function} pick
+     */
+    function onTap(targets, pick) {
         targets.forEach((x) => {
             x.el.addEventListener('click', (e) => {
                 if (motion.trying) {
@@ -762,24 +756,154 @@ export const render = (container, spec, options = {}) => {
                 }
             });
         });
-        setTargets = (on) => {
-            targets.forEach((x) => {
-                x.el.classList.toggle('vl-find-target', on);
-                if (on) {
-                    x.el.setAttribute('tabindex', '0');
-                    x.el.setAttribute('role', 'button');
-                    x.el.setAttribute('aria-label', x.t.label);
-                } else {
-                    x.el.removeAttribute('tabindex');
-                    x.el.removeAttribute('role');
-                    x.el.removeAttribute('aria-label');
-                }
-            });
-        };
     }
 
     /**
-     * Put in order: tap two steps to swap them (or move one with its arrows), then check.
+     * Tap to find: the scene's tagged shapes become buttons while Try it is open.
+     *
+     * @param {Object} def
+     */
+    function buildFind(def) {
+        const head = document.createElement('p');
+        head.className = 'vl-svgscene-tryprompt';
+        const prompt = document.createElement('span');
+        prompt.textContent = def.find.prompt;
+        const count = document.createElement('span');
+        count.className = 'vl-svgscene-trycount mds-badge badge mds-badge--primary mds-badge--subtle mds-badge--pill rounded-pill';
+        head.append(prompt, count);
+        tryPanel.appendChild(head);
+        const found = new Set();
+        const targets = def.find.targets.map((t) => ({t, label: t.label, el: svg.querySelector('[data-vl-find="' + t.id + '"]')}))
+            .filter((x) => x.el);
+        const total = targets.length;
+        const showCount = () => {
+            count.textContent = fill(strings.findprogress || '{found} of {total} found', {found: found.size, total});
+        };
+        showCount();
+        const pick = (x) => {
+            if (!motion.trying || found.has(x.t.id)) {
+                return;
+            }
+            found.add(x.t.id);
+            x.el.classList.add('is-found');
+            x.el.setAttribute('aria-pressed', 'true');
+            ringOf(x.el);
+            // 1.15.0: each find is its own value too, so the scene can react to it (data-vl-when="link:1..").
+            values[x.t.id] = 1;
+            values.found = found.size;
+            motion.setTry(values);
+            showCount();
+            if (found.size >= total) {
+                const rule = motion.verdict();
+                verdict.textContent = def.find.done || (rule && rule.say) || strings.finddone || '';
+                verdict.dataset.tone = 'ok';
+                report('done');
+            } else {
+                verdict.textContent = x.t.say;
+                verdict.dataset.tone = 'ok';
+            }
+        };
+        onTap(targets, pick);
+        setTargets = (on) => tappable(targets, on);
+    }
+
+    /**
+     * Do the steps (1.15.0): carry out a procedure on the scene itself. The next step plays its part of the scene; a step
+     * tapped too soon plays its consequence for a moment ("early"), says why, and nothing is lost. Done steps fill a strip
+     * with the card that taught each one.
+     *
+     * @param {Object} def
+     */
+    function buildSteps(def) {
+        const items = def.steps.items;
+        const head = document.createElement('div');
+        head.className = 'vl-svgscene-tryprompt';
+        const prompt = document.createElement('span');
+        prompt.textContent = def.steps.prompt;
+        const count = document.createElement('span');
+        count.className = 'vl-svgscene-trycount mds-badge badge mds-badge--primary mds-badge--subtle mds-badge--pill rounded-pill';
+        head.append(prompt, count);
+        // The strip: the steps done so far, each with the card that taught it (nothing shows the order in advance).
+        const strip = document.createElement('ol');
+        strip.className = 'vl-svgscene-order vl-svgscene-steps';
+        strip.dataset.count = String(items.length);
+        strip.setAttribute('aria-label', strings.stepsdone || 'Steps done');
+        tryPanel.append(head, strip);
+        const targets = items.map((t, i) => ({t, i, label: t.label, el: svg.querySelector('[data-vl-step="' + t.id + '"]')}));
+        let done = 0;
+        let earlyTimer = 0;
+        const draw = () => {
+            count.textContent = fill(strings.stepsprogress || '{done} of {total} done', {done, total: items.length});
+            strip.innerHTML = '';
+            strip.hidden = done === 0;
+            items.slice(0, done).forEach((it, i) => {
+                const li = document.createElement('li');
+                li.className = 'vl-svgscene-step is-right';
+                const box = document.createElement('span');
+                box.className = 'vl-svgscene-steplabel';
+                const num = document.createElement('span');
+                num.className = 'vl-svgscene-stepnum mds-badge badge mds-badge--primary mds-badge--pill rounded-pill';
+                num.textContent = String(i + 1);
+                const label = document.createElement('span');
+                label.className = 'vl-svgscene-steptext';
+                label.textContent = it.label;
+                box.append(num, label);
+                if (it.card) {
+                    const card = document.createElement('span');
+                    card.className = 'vl-svgscene-stepcard mds-badge badge mds-badge--success mds-badge--subtle';
+                    card.textContent = fill(strings.ordercard || 'Card {n}', {n: it.card});
+                    box.appendChild(card);
+                }
+                li.appendChild(box);
+                strip.appendChild(li);
+            });
+        };
+        const say = (text, tone) => {
+            verdict.textContent = text;
+            verdict.dataset.tone = tone;
+        };
+        const pick = (x) => {
+            if (x.i < done) {
+                return;
+            }
+            window.clearTimeout(earlyTimer);
+            if (x.i === done) {
+                done++;
+                values.steps = done;
+                values.early = 0;
+                values[x.t.id] = 1;
+                motion.setTry(values);
+                // The scene's own reaction is the feedback (no ring: a done step's shape may change or go).
+                x.el.classList.add('is-found');
+                draw();
+                if (done >= items.length) {
+                    say(def.steps.done || x.t.say || strings.stepsalldone || '', 'ok');
+                    report('done');
+                } else {
+                    say(x.t.say, 'ok');
+                }
+                return;
+            }
+            // Too soon: the scene plays what would happen, then settles back.
+            values.early = x.i + 1;
+            motion.setTry(values);
+            say(x.t.early || strings.stepsearly || '', 'warn');
+            earlyTimer = window.setTimeout(() => {
+                values.early = 0;
+                if (motion.trying) {
+                    motion.setTry(values);
+                }
+            }, 2600);
+        };
+        onTap(targets, pick);
+        setTargets = (on) => tappable(targets, on);
+        draw();
+        window.queueMicrotask(() => say(strings.stepshint || '', 'info'));
+    }
+
+    /**
+     * Put in order (retired in 1.14.1, kept so a stored definition still parses): tap two steps to swap them, then
+     * check.
      *
      * @param {Object} def
      */

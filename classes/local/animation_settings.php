@@ -66,10 +66,9 @@ class animation_settings {
      * @var string[] Hands-on Try it types a lesson can allow (1.14.0 "Animation type"; watching is always on).
      *
      * 1.14.1: "put in order" is retired. Sorting word chips over a picture is an ordering question, not something only an
-     * animation can do; "Do the steps" (acting on the scene itself) replaces it. A lesson that ticked it no longer
-     * offers, asks for or shows it: its order pages play as watch only.
+     * animation can do. 1.15.0: "Do the steps" (carrying out the procedure on the scene itself) replaces it.
      */
-    public const TRY_TYPES = ['slider', 'switch', 'find'];
+    public const TRY_TYPES = ['slider', 'switch', 'find', 'steps'];
 
     /**
      * The Try it types a lesson allows (all of them unless the teacher unticked some).
@@ -103,6 +102,9 @@ class animation_settings {
     public static function types_of(array $def): array {
         if (isset($def['find'])) {
             return ['find'];
+        }
+        if (isset($def['steps'])) {
+            return ['steps'];
         }
         if (isset($def['order'])) {
             return ['order'];

@@ -874,7 +874,9 @@ SHAPE;
             'slider' => 'sliders when the concept has one or two numbers a learner could change and see the effect',
             'switch' => 'on/off switches when the concept has an on/off state (isolator, guard, valve, PPE)',
             'find' => 'tap to find when the page is about spotting things (hazards, parts, signs) that the scene shows',
-            'order' => 'put in order when the cards give three to five steps in a fixed order',
+            'steps' => 'do the steps when the cards teach a procedure in a fixed order (two to five steps) that the scene can '
+                . 'act out: the learner taps the thing in the scene that does each step',
+            'order' => 'put in order (retired)',
         ];
         $allowed = array_intersect_key($kinds, array_flip(animation_settings::try_types($book)));
         if (!$allowed) {

@@ -2,6 +2,32 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.15.0] - 2026-12-08
+
+Version 2026120900. Every Try it type now makes the scene react: **Do the steps** is new, and **Tap to find** reacts to
+each find. Upgrade step 2026120900 (no new fields).
+
+### Do the steps (new Try it type)
+- Learners carry out a procedure on the scene itself, tapping the thing that does each step: the stop button, the
+  isolator, the lock; an ear to listen, a speech bubble to say sorry, the new kettle.
+- The next step plays its part of the scene. A step tapped too soon plays its real consequence for a moment (the
+  customer pushes back, the switch arcs, the tester reads live) with an amber message saying why; nothing is lost.
+- Done steps fill a strip with the card that taught each one ("Card 1", "Card 2"...), so the link to the narrated cards
+  is plain. Nothing on screen gives the order away in advance.
+- Scene contract: `{"steps": {"prompt", "done", "items": [{id, label, card, say, early}]}}` (2-5 steps, in order),
+  targets tagged `data-vl-step="id"`; values `steps`, `early` and each step id drive `data-vl-when`.
+- Animation type offers it in place of the retired Put in order. Lessons that allowed Put in order now allow Do the
+  steps; new lessons allow every type.
+- Teacher check lists each step with its card, its "right" message and its "too soon" message.
+
+### Tap to find reacts
+- Each target's own id becomes 1 when found, so the scene can show what is really there (the link's real address, the
+  malware warning on the attachment). The brief asks for it, and for clear space around each target.
+
+### Examples
+- `svg2-complaint-steps.svg` and `svg2-lockout-steps.svg` (were the put-in-order scenes); `svg2-phishing-find.svg` reacts
+  to each find.
+
 ## [1.14.1] - 2026-12-08
 
 Version 2026120801. A tidier Try it, and "Put in order" retired. No database changes.

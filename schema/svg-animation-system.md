@@ -174,22 +174,32 @@ point, not everywhere.
     or the plain facts of the topic. Rules are checked in order (first match wins); "when" holds [low, high] per
     control (null = open end); "say" is one short sentence the player shows; tone ok, warn or bad. Cover every value
     with some rule.
+  - Every kind must make the SCENE react: the learner changes or taps something and the picture shows what happens.
+    A question that sorts or labels words is not a Try it (questions belong in the lesson's questions).
   - TAP TO FIND: the page is about spotting things the scene shows (hazards, parts, signs, symptoms). Tag each shape
-    or group to find with data-vl-find="id" (1 to 5, each big enough to tap: at least 44 x 44 in the scene's units),
-    and on the root: data-vl-try='{"find":{"prompt":"Tap the 3 hazards","done":"You found them all: …",
+    or group to find with data-vl-find="id" (1 to 5, each big enough to tap: at least 44 x 44 in the scene's units,
+    with at least 8 units of clear space around it so its ring never covers nearby text), and on the root:
+    data-vl-try='{"find":{"prompt":"Tap the 3 hazards","done":"You found them all: …",
     "targets":[{"id":"cord","label":"Trailing cord","say":"A trailing cord is a trip hazard."},…]}}'. "say" is one
-    short sentence shown when that one is found. The learner's value "found" counts them, so data-vl-when="found:3.."
-    can show a reward and rules may use "found". Never put the answers in a label the learner can read before
-    finding them.
-  - PUT IN ORDER: the cards give three to five steps in a fixed order (an isolation procedure, a hand-wash, a
-    process). On the root: data-vl-try='{"order":{"prompt":"Put the lock-out steps in order","done":"Right: …",
-    "wrong":"Not yet: …","items":[{"id":"stop","label":"Stop the machine","card":1},…]}}' with the items in the RIGHT
-    order and labels of at most four words. Give each item "card": the card (1, 2 or 3) that teaches that step; the
-    player shows it on the step once it is in place, so learners see how the steps map to the cards. The player shows them mixed up; the learner's value "order" is how many steps are
-    right from the first once they check, so data-vl-when="order:2.." can build the scene step by step.
+    short sentence shown when that one is found. Make each find REACT: the target's own id becomes 1 once found, so
+    data-vl-when="cord:1.." shows what that hazard would do or what is really there (the worker trips, the link's real
+    address pops out, the zip shows a malware warning). The value "found" counts them (data-vl-when="found:3.." for a
+    reward; rules may use "found"). Never put the answers in a label the learner can read before finding them.
+  - DO THE STEPS: the cards teach a procedure in a fixed order (two to five steps) that the scene can act out (lock-out,
+    hand washing, handling a complaint). The learner carries it out by tapping the thing in the scene that does each
+    step: the stop button, the isolator, the lock; an ear icon over a person to listen, a speech icon to apologise.
+    Tag each with data-vl-step="id" (big enough to tap, at least 44 x 44, with clear space around it), and on the root:
+    data-vl-try='{"steps":{"prompt":"Make the conveyor safe to work on","done":"Stopped, isolated, locked and tested:
+    work can start.","items":[{"id":"stop","label":"Stop the machine","card":1,"say":"Stopped. Now cut the power at
+    its source.","early":"…"},…]}}' with the items in the RIGHT order, labels of at most four words, "card" the card
+    (1, 2 or 3) that teaches the step, "say" one sentence for doing it at the right time and "early" one sentence for
+    doing it too soon (what would really happen). Values: "steps" counts the steps done (data-vl-when="steps:2.."
+    builds the scene step by step), each step's id is 1 once done, and "early" is the number of a step tapped too soon
+    (1 = the first item), held for about two seconds: show its consequence with data-vl-when="early:3..3" (the customer
+    pushes the kettle back; the conveyor lurches). Never label the targets with their step number or order.
   - In try it the scene shows its stage-3 view (at data-vl-camera-try, or the root viewBox). The player lays its
-    panel over the bottom 30% of that view (up to 45% for put in order): keep that strip free of anything that must be
-    read or found. Then:
+    panel over the bottom 30% of that view (up to 40% for do the steps): keep that strip free of anything that must be
+    read, found or tapped. Then:
     data-vl-bind="temp:y:-5=474,75=90" moves an attribute along straight stops as the value changes (attributes x y
     cx cy r rx ry width height x1 x2 y1 y2 opacity, or tx ty rotate for a transform; several separated by ";");
     data-vl-when="temp:5..60&hours:2.." shows a shape only while every range holds;

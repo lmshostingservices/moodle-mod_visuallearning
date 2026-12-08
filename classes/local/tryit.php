@@ -43,7 +43,7 @@ class tryit {
     }
 
     /**
-     * The kind of a definition: controls, find or order.
+     * The kind of a definition: controls, find, steps or order (retired).
      *
      * @param array $def
      * @return string
@@ -51,6 +51,9 @@ class tryit {
     public static function kind(array $def): string {
         if (isset($def['find'])) {
             return 'find';
+        }
+        if (isset($def['steps'])) {
+            return 'steps';
         }
         return isset($def['order']) ? 'order' : 'controls';
     }
@@ -159,6 +162,30 @@ class tryit {
             }
             if ($def['find']['done'] !== '') {
                 $items[] = get_string('tryit_whendone', 'mod_visuallearning', s($def['find']['done']));
+            }
+        } else if ($kind === 'steps') {
+            $labels['steps'] = get_string('tryit_stepsdone', 'mod_visuallearning');
+            $items[] = html_writer::tag('em', s($def['steps']['prompt']));
+            $steps = [];
+            foreach ($def['steps']['items'] as $t) {
+                $line = html_writer::tag('strong', s($t['label']));
+                if (!empty($t['card'])) {
+                    $line .= ' ' . html_writer::span(
+                        get_string('tryit_card', 'mod_visuallearning', $t['card']),
+                        'vl-tryit-tone mds-badge badge mds-badge--subtle mds-badge--secondary'
+                    );
+                }
+                if ($t['say'] !== '') {
+                    $line .= html_writer::div(get_string('tryit_stepright', 'mod_visuallearning', s($t['say'])));
+                }
+                if ($t['early'] !== '') {
+                    $line .= html_writer::div(get_string('tryit_stepearly', 'mod_visuallearning', s($t['early'])));
+                }
+                $steps[] = html_writer::tag('li', $line);
+            }
+            $items[] = get_string('tryit_rightorder', 'mod_visuallearning') . html_writer::tag('ol', implode('', $steps));
+            if ($def['steps']['done'] !== '') {
+                $items[] = get_string('tryit_whendone', 'mod_visuallearning', s($def['steps']['done']));
             }
         } else {
             $labels['order'] = get_string('tryit_inplace', 'mod_visuallearning');
