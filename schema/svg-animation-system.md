@@ -163,15 +163,32 @@ point, not everywhere.
     Mood follows the content: calm for a rule, worried as a risk builds, alarmed at the point of danger.
   - Optional eyes group data-vl-blink (blinks). Optional speech bubble <g data-vl-say="N"> with at most four words
     (13-14px bold) shown during stage N: a reaction ("Uh oh!"), never the card's text.
-- TRY IT (only when the concept has one or two numbers a learner could change and see the effect: temperature,
-  time, voltage, load, speed, dose; leave it out otherwise). After the page has been heard, the learner gets sliders.
-  - On the root: data-vl-try='{"controls":[{"id":"temp","label":"Temperature","min":-5,"max":75,"step":1,
-    "value":22,"unit":"°C"}],"rules":[{"when":{"temp":[null,5]},"say":"Safe: …","mood":"happy","tone":"ok"},…]}'.
-    At most two controls; ids are short letters; values and ranges only from the cards or the plain facts of the
-    topic. Rules are checked in order (first match wins); "when" holds [low, high] per control (null = open end);
-    "say" is one short sentence the player shows; tone ok, warn or bad. Cover every value with some rule.
-  - In try it the scene shows its stage-3 view (at data-vl-camera-try, or the root viewBox). The player lays the
-    sliders over the bottom 30% of that view: keep that strip free of anything that must be read. Then:
+- TRY IT (only when the brief's TRY IT line allows it, and only where it fits; at most one per scene). After the page
+  has been heard, the learner gets one hands-on step. Pick the ONE kind that teaches this page best, or leave it out:
+  - SLIDERS AND SWITCHES: the concept has one or two numbers (temperature, time, voltage, load, speed, dose) or an
+    on/off state (isolator, guard, PPE, valve) a learner could change and see the effect. On the root:
+    data-vl-try='{"controls":[{"id":"temp","label":"Temperature","min":-5,"max":75,"step":1,"value":22,"unit":"°C"}],
+    "rules":[{"when":{"temp":[null,5]},"say":"Safe: …","mood":"happy","tone":"ok"},…]}'. A switch is
+    {"id":"iso","type":"switch","label":"Isolator","value":0,"off":"Live","on":"Isolated"} and its value is 0 or 1
+    (rule ranges [0,0] and [1,1]). At most two controls; ids are short letters; values and ranges only from the cards
+    or the plain facts of the topic. Rules are checked in order (first match wins); "when" holds [low, high] per
+    control (null = open end); "say" is one short sentence the player shows; tone ok, warn or bad. Cover every value
+    with some rule.
+  - TAP TO FIND: the page is about spotting things the scene shows (hazards, parts, signs, symptoms). Tag each shape
+    or group to find with data-vl-find="id" (1 to 5, each big enough to tap: at least 44 x 44 in the scene's units),
+    and on the root: data-vl-try='{"find":{"prompt":"Tap the 3 hazards","done":"You found them all: …",
+    "targets":[{"id":"cord","label":"Trailing cord","say":"A trailing cord is a trip hazard."},…]}}'. "say" is one
+    short sentence shown when that one is found. The learner's value "found" counts them, so data-vl-when="found:3.."
+    can show a reward and rules may use "found". Never put the answers in a label the learner can read before
+    finding them.
+  - PUT IN ORDER: the cards give three to five steps in a fixed order (an isolation procedure, a hand-wash, a
+    process). On the root: data-vl-try='{"order":{"prompt":"Put the lock-out steps in order","done":"Right: …",
+    "wrong":"Not yet: …","items":[{"id":"stop","label":"Stop the machine"},…]}}' with the items in the RIGHT order and
+    labels of at most four words. The player shows them mixed up; the learner's value "order" is how many steps are
+    right from the first once they check, so data-vl-when="order:2.." can build the scene step by step.
+  - In try it the scene shows its stage-3 view (at data-vl-camera-try, or the root viewBox). The player lays its
+    panel over the bottom 30% of that view (up to 45% for put in order): keep that strip free of anything that must be
+    read or found. Then:
     data-vl-bind="temp:y:-5=474,75=90" moves an attribute along straight stops as the value changes (attributes x y
     cx cy r rx ry width height x1 x2 y1 y2 opacity, or tx ty rotate for a transform; several separated by ";");
     data-vl-when="temp:5..60&hours:2.." shows a shape only while every range holds;
@@ -180,9 +197,10 @@ point, not everywhere.
     data-vl-count-bind / data-vl-seq-bind="hours:0..2" drive a count or sequence from a value (with optional
     data-vl-count-when / data-vl-seq-when gates); data-vl-try-only shows a shape only in try it, data-vl-narration-only
     hides it there; on the guide, data-vl-pos-try="x y" and data-vl-point-try="x y", and its face follows the rule.
-  - Check that every rule is true for every value it covers.
+- Check that every rule is true for every value it covers.
 - Order of drawing: background, subject, labels, guide character last (on top). Give the guide room in every stage.
-- Check each stage at progress 0, .5 and 1, and try it at the ends of each slider, for overlaps and clipping.
+- Check each stage at progress 0, .5 and 1, and try it at the ends of each slider (with every target found, and
+  with the steps in order), for overlaps and clipping.
 
 SVG-3 CAST (only when the brief says CONTRACT: svg-3; everything in SVG-2 MOTION still applies)
 Real people, hands and faces are drawn by the player, never by you: a figure you draw yourself looks wrong. You only

@@ -62,6 +62,63 @@ class animation_settings {
             . "Use static fallback if the explanation cannot be represented accurately.";
     }
 
+    /** @var string[] Hands-on Try it types a lesson can allow (1.14.0 "Animation type"; watching is always on). */
+    public const TRY_TYPES = ['slider', 'switch', 'find', 'order'];
+
+    /**
+     * The Try it types a lesson allows (all of them unless the teacher unticked some).
+     *
+     * @param \stdClass $book
+     * @return string[]
+     */
+    public static function try_types(\stdClass $book): array {
+        if (!isset($book->animationtypes)) {
+            return self::TRY_TYPES;
+        }
+        return array_values(array_intersect(self::TRY_TYPES, explode(',', (string)$book->animationtypes)));
+    }
+
+    /**
+     * Whether learners get any Try it on animated pages (at least one type ticked).
+     *
+     * @param \stdClass $book
+     * @return bool
+     */
+    public static function try_it(\stdClass $book): bool {
+        return (bool)self::try_types($book);
+    }
+
+    /**
+     * The Try it types a definition uses (a sliders-and-switches step can use both).
+     *
+     * @param array $def a cleaned definition (svg_sanitiser::clean_try())
+     * @return string[]
+     */
+    public static function types_of(array $def): array {
+        if (isset($def['find'])) {
+            return ['find'];
+        }
+        if (isset($def['order'])) {
+            return ['order'];
+        }
+        return array_values(array_unique(array_map(
+            fn($c) => ($c['type'] ?? 'slider') === 'switch' ? 'switch' : 'slider',
+            $def['controls'] ?? []
+        )));
+    }
+
+    /**
+     * Whether a lesson shows a page's Try it: every type it uses is ticked.
+     *
+     * @param \stdClass $book
+     * @param array $def
+     * @return bool
+     */
+    public static function shows(\stdClass $book, array $def): bool {
+        $types = self::types_of($def);
+        return $types && !array_diff($types, self::try_types($book));
+    }
+
     /**
      * Whether complex full-body motion (tier 3, such as a full golf swing) may play in this lesson.
      *

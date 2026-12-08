@@ -265,6 +265,25 @@ JS
         $mform->addHelpButton('animationpacing', 'animationpacing', 'mod_visuallearning');
         $mform->hideIf('animationpacing', 'animate', 'neq', 1);
 
+        // 1.14.0: Animation type. Watching the narrated animation is always on; each hands-on Try it type can be
+        // ticked or not. The AI adds one only where a page has something real to change, find or order, never on
+        // every page, so there is no "always" option.
+        $animtypes = [$mform->createElement('static', 'at_watch', '', get_string('animationtype_watch', 'mod_visuallearning'))];
+        foreach (\mod_visuallearning\local\animation_settings::TRY_TYPES as $type) {
+            $animtypes[] = $mform->createElement(
+                'advcheckbox',
+                'at_' . $type,
+                '',
+                get_string('animationtype_' . $type, 'mod_visuallearning')
+            );
+        }
+        $mform->addGroup($animtypes, 'animationtypesgroup', get_string('animationtype', 'mod_visuallearning'), '<br>', false);
+        $mform->addHelpButton('animationtypesgroup', 'animationtype', 'mod_visuallearning');
+        foreach (\mod_visuallearning\local\animation_settings::TRY_TYPES as $type) {
+            $mform->setDefault('at_' . $type, 1);
+        }
+        $mform->hideIf('animationtypesgroup', 'animate', 'neq', 1);
+
         $rates = ['0.90' => get_string('speed_slow', 'mod_visuallearning'),
             '1.00' => get_string('speed_normal', 'mod_visuallearning'),
             '1.10' => get_string('speed_fast', 'mod_visuallearning')];
@@ -456,6 +475,12 @@ JS
                 && \mod_visuallearning\local\visual_styles::is_default_text((string)$defaultvalues['imagestyle'])
         ) {
             $defaultvalues['imagestyle'] = '';
+        }
+        if (isset($defaultvalues['animationtypes'])) {
+            $chosen = explode(',', (string)$defaultvalues['animationtypes']);
+            foreach (\mod_visuallearning\local\animation_settings::TRY_TYPES as $type) {
+                $defaultvalues['at_' . $type] = in_array($type, $chosen, true) ? 1 : 0;
+            }
         }
         if (isset($defaultvalues['questiontypes'])) {
             $chosen = explode(',', (string)$defaultvalues['questiontypes']);

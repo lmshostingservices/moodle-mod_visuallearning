@@ -104,6 +104,32 @@ final class track_page_test extends \externallib_advanced_testcase {
     }
 
     /**
+     * Try it (1.14.0): opened, then worked through; never lowered, and never counted as listening.
+     */
+    public function test_tryit_is_recorded(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $book = $this->getDataGenerator()->create_module('visuallearning', ['course' => $course->id]);
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_visuallearning');
+        $page = $generator->create_page($book->id);
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $this->setUser($student);
+        $params = ['pageid' => $page->id, 'userid' => $student->id];
+
+        $result = $this->track($book->cmid, $page->id, 'tryopen');
+        $this->assertFalse($result['listened']);
+        $this->assertEquals(1, $DB->get_field('visuallearning_progress', 'tryit', $params));
+        $this->track($book->cmid, $page->id, 'trydone');
+        $this->assertEquals(2, $DB->get_field('visuallearning_progress', 'tryit', $params));
+        $this->track($book->cmid, $page->id, 'tryopen');
+        $level = $DB->get_field('visuallearning_progress', 'tryit', $params);
+        $this->assertEquals(2, $level, 'Opening it again keeps "worked through".');
+        $this->assertGreaterThan(0, $DB->get_field('visuallearning_progress', 'timetryit', $params));
+        $this->assertEquals(0, $DB->get_field('visuallearning_progress', 'listened', $params));
+    }
+
+    /**
      * A page from another lesson cannot be tracked.
      */
     public function test_page_must_belong_to_book(): void {

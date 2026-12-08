@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-labelledby="t d" class="stage-all" data-stage-seconds="6" data-vl-camera-1="0 30 760 532" data-vl-camera-2="120 80 600 420" data-vl-camera-3="0 0 800 560" data-vl-try='{"controls":[{"id":"v","label":"Voltage","min":0,"max":12,"step":1,"value":6,"unit":"V"}],"rules":[{"when":{"v":[null,2]},"say":"Very little voltage, so very little current: the lamp stays almost dark.","mood":"thinking","tone":"warn"},{"when":{"v":[3,11]},"say":"Current = voltage ÷ resistance. Across 10 ohms, every extra volt adds a tenth of an amp.","mood":"happy","tone":"ok"},{"when":{"v":[12,null]},"say":"12 volts across 10 ohms: 1.2 amps flows, and the lamp is at full brightness.","mood":"wow","tone":"ok"}]}'>
+<title id="t">Volts, amps and Ohm's law</title>
+<desc id="d">A simple circuit has a power supply, a 10 ohm resistor and a lamp. As the voltage rises, the ammeter shows the current rising in step and the lamp glows brighter.</desc>
+<style>
+text{font-family:"VL Sans","Noto Sans",system-ui,sans-serif}
+.k{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#6a737b}
+.n{font-size:14px;font-weight:600;fill:#1d2125}
+.card{fill:#fff;stroke:#dee2e6}
+.ti{font-size:24px;font-weight:700;fill:#1d2125;letter-spacing:-.02em}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#0f6cbf}
+.big{font-size:28px;font-weight:800}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcff"/><stop offset="1" stop-color="#eef1fa"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fde047"/><stop offset=".6" stop-color="#facc15" stop-opacity=".6"/><stop offset="1" stop-color="#facc15" stop-opacity="0"/></radialGradient>
+<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1d2125" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1d2125" flood-opacity=".09"/></filter>
+</defs>
+<rect width="800" height="560" fill="url(#bg)"/>
+<text class="eb" x="32" y="52">ELECTROTECHNOLOGY</text>
+<text class="ti" x="32" y="82">Volts, amps and Ohm's law</text>
+<!-- Circuit wire -->
+<path d="M150 170H560V330H150Z" fill="none" stroke="#334155" stroke-width="5" stroke-linejoin="round" data-vl-draw="1" data-vl-at="0 .5"/>
+<!-- Power supply -->
+<rect x="100" y="210" width="100" height="80" rx="12" fill="#1f2937"/>
+<text x="150" y="240" text-anchor="middle" style="font-size:11px;font-weight:800;fill:#94a3b8">SUPPLY</text>
+<text x="150" y="274" text-anchor="middle" class="big" style="fill:#facc15" data-vl-count="2" data-vl-from="0" data-vl-to="12" data-vl-suffix=" V" data-vl-text="v">12 V</text>
+<!-- Resistor -->
+<rect x="300" y="152" width="110" height="36" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+<g fill="#b45309"><rect x="322" y="152" width="8" height="36"/><rect x="342" y="152" width="8" height="36"/><rect x="378" y="152" width="8" height="36"/></g>
+<text x="355" y="218" text-anchor="middle" style="font-size:14px;font-weight:800;fill:#92400e">10 Ω</text>
+<!-- Lamp -->
+<circle cx="560" cy="250" r="70" fill="url(#glow)" opacity="1" data-vl-show="2" data-vl-at=".3 .9" data-vl-bind="v:opacity:0=0,12=1"/>
+<circle cx="560" cy="250" r="30" fill="#fffbeb" stroke="#a16207" stroke-width="3"/>
+<path d="M548 256l6-14 6 14 6-14" fill="none" stroke="#a16207" stroke-width="2.5"/>
+<rect x="546" y="280" width="28" height="14" rx="3" fill="#94a3b8"/>
+<!-- Ammeter -->
+<g transform="translate(300 290)">
+<rect width="130" height="80" rx="14" fill="#fff" stroke="#dee2e6" filter="url(#cs)"/>
+<text class="k" x="16" y="24">CURRENT</text>
+<text x="16" y="60" class="big" style="fill:#0f6cbf" data-vl-count="3" data-vl-from="0" data-vl-to="1.2" data-vl-decimals="1" data-vl-suffix=" A" data-vl-text="v*0.1">1.2 A</text>
+</g>
+<!-- Formula card -->
+<g data-vl-show="3" data-vl-at=".4 .6" data-vl-narration-only="1"><rect class="card" x="470" y="410" width="270" height="52" rx="10" filter="url(#cs)"/><text class="k" x="484" y="430">OHM'S LAW</text><text class="n" x="484" y="450">Current = voltage ÷ resistance</text></g>
+<g data-vl-try-only="1"><rect x="570" y="40" width="200" height="40" rx="20" fill="#e7f0f9"/><text x="670" y="66" text-anchor="middle" style="font-size:14px;font-weight:800;fill:#062b4c">I = V ÷ 10 Ω</text></g>
+<g data-vl-show="1" data-vl-hide="2" data-vl-at=".55 .75" data-vl-narration-only="1"><rect class="card" x="470" y="410" width="270" height="52" rx="10" filter="url(#cs)"/><text class="k" x="484" y="430">A CIRCUIT</text><text class="n" x="484" y="450">Supply, resistor and lamp</text></g>
+<g data-vl-show="2" data-vl-hide="3" data-vl-at=".5 .7" data-vl-narration-only="1"><rect class="card" x="470" y="410" width="270" height="52" rx="10" filter="url(#cs)"/><text class="k" x="484" y="430">MORE VOLTS</text><text class="n" x="484" y="450">Push more current round</text></g>
+</svg>

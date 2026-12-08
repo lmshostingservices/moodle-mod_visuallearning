@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-labelledby="t d" class="stage-all" data-stage-seconds="6" data-vl-camera-1="0 0 800 560" data-vl-camera-2="60 90 620 434" data-vl-camera-3="0 0 800 560" data-vl-try='{"find":{"prompt":"Tap the 4 warning signs","done":"All 4 found. Don&apos;t click or reply: report it to IT and delete it.","targets":[{"id":"sender","label":"Sender address","say":"The address is c0pperleaf, with a zero: it is not really the bank."},{"id":"urgent","label":"Urgent threat","say":"A countdown or threat is there to rush you into clicking."},{"id":"link","label":"Link that hides its address","say":"The button&apos;s real address is a strange site, not the bank&apos;s."},{"id":"file","label":"Unexpected attachment","say":"A zip file you did not expect can hide malware."}]},"rules":[{"when":{"found":[4,null]},"say":"All 4 found.","mood":"happy","tone":"ok"}]}'>
+<title id="t">Spot the phishing email</title>
+<desc id="d">An email that looks like it comes from a bank arrives in an inbox. It has a sender address spelt with a zero, an urgent threat to close the account, a button whose real address is a strange website, and an unexpected zip file attached.</desc>
+<style>
+text{font-family:"VL Sans","Noto Sans",system-ui,sans-serif}
+.k{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#6a737b}
+.n{font-size:14px;font-weight:600;fill:#1d2125}
+.m{font-size:14px;fill:#343a40}
+.card{fill:#fff;stroke:#dee2e6}
+.ti{font-size:24px;font-weight:700;fill:#1d2125;letter-spacing:-.02em}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#0f6cbf}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcff"/><stop offset="1" stop-color="#eef1fa"/></linearGradient>
+<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1d2125" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1d2125" flood-opacity=".09"/></filter>
+</defs>
+<rect width="800" height="560" fill="url(#bg)"/>
+<text class="eb" x="32" y="52">DIGITAL SKILLS</text>
+<text class="ti" x="32" y="82">Spot the phishing email</text>
+<!-- Email window -->
+<g data-vl-show="1" data-vl-at="0 .3" data-vl-pop="1">
+<rect x="60" y="100" width="560" height="290" rx="14" fill="#fff" stroke="#dee2e6" filter="url(#cs)"/>
+<rect x="60" y="100" width="560" height="36" rx="14" fill="#f1f3f5"/><rect x="60" y="122" width="560" height="14" fill="#f1f3f5"/>
+<circle cx="84" cy="118" r="6" fill="#fa5252"/><circle cx="104" cy="118" r="6" fill="#fab005"/><circle cx="124" cy="118" r="6" fill="#40c057"/>
+<text x="340" y="123" text-anchor="middle" class="k">INBOX</text>
+<circle cx="96" cy="166" r="18" fill="#0f6cbf"/><text x="96" y="171" text-anchor="middle" style="font-size:14px;font-weight:800;fill:#fff">CB</text>
+<text x="124" y="162" class="n">Copperleaf Bank Security</text>
+<g data-vl-find="sender"><rect x="120" y="168" width="260" height="22" fill="#fff" opacity="0"/><text x="124" y="183" style="font-size:13px;fill:#6a737b">security@c0pperleaf-bank.co</text></g>
+<g data-vl-find="urgent"><rect x="84" y="198" width="430" height="34" rx="6" fill="#fff4e5" stroke="#f08c00"/><text x="96" y="221" style="font-size:16px;font-weight:800;fill:#a33b0b">Account suspended in 24 hours!</text></g>
+<text x="84" y="256" class="m">Dear customer, we noticed unusual sign-ins. Confirm your</text>
+<text x="84" y="276" class="m">details now or your account will be closed.</text>
+<g data-vl-find="link"><rect x="84" y="290" width="190" height="40" rx="8" fill="#0f6cbf"/><text x="179" y="315" text-anchor="middle" style="font-size:14px;font-weight:800;fill:#fff">Verify my account</text></g>
+<g data-vl-find="file"><rect x="84" y="342" width="200" height="36" rx="8" fill="#f8f9fa" stroke="#ced4da"/><rect x="94" y="350" width="16" height="20" rx="2" fill="#868e96"/><text x="118" y="365" style="font-size:13px;font-weight:700;fill:#343a40">Statement_Dec.zip</text></g>
+</g>
+<!-- Hovered link shows its real address -->
+<g data-vl-show="2" data-vl-at=".5 .7" data-vl-narration-only="1"><rect x="284" y="300" width="238" height="26" rx="6" fill="#1f2937"/><text x="294" y="318" style="font-size:12px;fill:#f8f9fa">http://secure-verify.cc/login</text></g>
+<!-- Learner at a laptop -->
+<g data-vl-actor="office" data-vl-pos-0="880 470" data-vl-pos-1="700 470" data-vl-pos-2="700 470" data-vl-pos-3="700 470" data-vl-face="left" data-vl-pose-1="walk think" data-vl-pose-2="think" data-vl-pose-3="point" data-vl-at="0 .4" data-vl-mood-1="focus" data-vl-mood-2="worried" data-vl-mood-3="focus"></g>
+<!-- Cards (narration only) -->
+<g data-vl-narration-only="1" data-vl-show="1" data-vl-hide="2" data-vl-at=".5 .7"><rect class="card" x="60" y="420" width="300" height="52" rx="10" filter="url(#cs)"/><text class="k" x="74" y="440">IT LOOKS REAL</text><text class="n" x="74" y="460">A bank logo and your name</text></g>
+<g data-vl-narration-only="1" data-vl-show="2" data-vl-hide="3" data-vl-at=".4 .6"><rect class="card" x="60" y="420" width="300" height="52" rx="10" filter="url(#cs)"/><text class="k" x="74" y="440">LOOK CLOSER</text><text class="n" x="74" y="460">Check the sender and the link</text></g>
+<g data-vl-narration-only="1" data-vl-show="3" data-vl-at=".4 .6"><rect class="card" x="60" y="420" width="300" height="52" rx="10" filter="url(#cs)"/><text class="k" x="74" y="440">THEN</text><text class="n" x="74" y="460">Report it and delete it</text></g>
+<g data-vl-try-only="1" data-vl-when="found:4.."><rect x="520" y="36" width="248" height="44" rx="22" fill="#ebf2ea" stroke="#357a32" stroke-width="2"/><text x="644" y="64" text-anchor="middle" style="font-size:15px;font-weight:800;fill:#153114">Reported to IT</text></g>
+</svg>

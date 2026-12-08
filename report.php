@@ -47,6 +47,26 @@ $totalpages = count($pages);
 // Pages with a check question (any type).
 $asked = $book->enablequiz ? array_filter($pages, fn($p) => \mod_visuallearning\local\question::of_page($p) !== null) : [];
 $totalstatements = count($asked);
+// 1.14.0: pages whose animation has a Try it step (none when the lesson has Try it switched off).
+$trypages = [];
+if (
+    \mod_visuallearning\local\picture_modes::of($book) === \mod_visuallearning\local\picture_modes::SVG
+        && \mod_visuallearning\local\animation_settings::try_it($book)
+) {
+    foreach ($pages as $page) {
+        $def = \mod_visuallearning\local\tryit::of_page($context, (int)$page->id);
+        if ($def !== null && \mod_visuallearning\local\animation_settings::shows($book, $def)) {
+            $trypages[$page->id] = true;
+        }
+    }
+}
+$hastry = (bool)$trypages;
+// A learner's Try it on one page, in words.
+$trylabel = function (?stdClass $p): string {
+    $level = $p ? (int)($p->tryit ?? 0) : 0;
+    return $level === 2 ? get_string('tryit_report_done', 'mod_visuallearning')
+        : ($level === 1 ? get_string('tryit_report_opened', 'mod_visuallearning') : '—');
+};
 
 // One learner, page by page.
 if ($userid) {
@@ -63,6 +83,9 @@ if ($userid) {
         get_string('tfattempts', 'mod_visuallearning'),
         get_string('tfcorrect', 'mod_visuallearning'),
     ];
+    if ($hastry) {
+        $table->head[] = get_string('tryit_report', 'mod_visuallearning');
+    }
     foreach ($pages as $page) {
         $p = $progress[$page->id] ?? null;
         $table->data[] = [
@@ -77,6 +100,9 @@ if ($userid) {
             $p ? (int)$p->tfattempts : 0,
             !isset($asked[$page->id]) ? '—' : ($p && $p->tfpassed ? '✔' : '✘'),
         ];
+        if ($hastry) {
+            $table->data[count($table->data) - 1][] = isset($trypages[$page->id]) ? $trylabel($p) : '';
+        }
     }
     echo $OUTPUT->header();
     echo $OUTPUT->heading(get_string('reportfor', 'mod_visuallearning', fullname($user)));
@@ -94,6 +120,8 @@ $sql = "SELECT u.id, u.email, {$userfields},
                COALESCE(SUM(pr.tfpassed), 0) AS tfpassed,
                COALESCE(SUM(pr.tfattempts), 0) AS tfattempts,
                COALESCE(SUM(pr.timespent), 0) AS timespent,
+               COALESCE(SUM(CASE WHEN pr.tryit > 0 THEN 1 ELSE 0 END), 0) AS tryopened,
+               COALESCE(SUM(CASE WHEN pr.tryit = 2 THEN 1 ELSE 0 END), 0) AS trydone,
                MAX(pr.lastping) AS lastaccess
           FROM {user} u
           JOIN ($esql) e ON e.id = u.id
@@ -108,6 +136,12 @@ $headers = [
     get_string('pageslistened', 'mod_visuallearning'), get_string('percentcomplete', 'mod_visuallearning'),
     get_string('timespent', 'mod_visuallearning'), get_string('lastaccess'), get_string('status'),
 ];
+if ($hastry) {
+    array_splice($headers, count($headers) - 2, 0, [get_string('tryit_report', 'mod_visuallearning')]);
+}
+// A learner's Try it across the lesson ("2 opened, 1 worked through (of 3)").
+$trycell = fn(stdClass $r): string => get_string('tryit_report_counts', 'mod_visuallearning', ['opened' => (int)$r->tryopened,
+    'done' => (int)$r->trydone, 'total' => count($trypages)]);
 $hasquiz = $book->enablequiz && $totalstatements > 0;
 if ($hasquiz) {
     array_splice($headers, 4, 0, [get_string('tfcorrect', 'mod_visuallearning'), get_string('tfattempts', 'mod_visuallearning')]);
@@ -167,6 +201,9 @@ if ($download === 'csv') {
         if ($hasquiz) {
             array_splice($row, 4, 0, [(int)$r->tfpassed . '/' . $totalstatements, (int)$r->tfattempts]);
         }
+        if ($hastry) {
+            array_splice($row, count($row) - 2, 0, [$trycell($r)]);
+        }
         $csv->add_data($row);
     }
     $csv->download_file();
@@ -201,6 +238,9 @@ foreach ($rows as $r) {
     ];
     if ($hasquiz) {
         array_splice($row, 4, 0, [(int)$r->tfpassed . ' / ' . $totalstatements, (int)$r->tfattempts]);
+    }
+    if ($hastry) {
+        array_splice($row, count($row) - 2, 0, [$trycell($r)]);
     }
     $table->data[] = $row;
 }

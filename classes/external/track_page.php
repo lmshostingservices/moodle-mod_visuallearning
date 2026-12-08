@@ -51,7 +51,7 @@ class track_page extends external_api {
             [
                 'cmid' => new external_value(PARAM_INT, 'Course module id'),
                 'pageid' => new external_value(PARAM_INT, 'Page id'),
-                'action' => new external_value(PARAM_ALPHA, 'view, resume, ping or listened'),
+                'action' => new external_value(PARAM_ALPHA, 'view, resume, ping, listened, tryopen or trydone'),
             ],
         );
     }
@@ -82,7 +82,7 @@ class track_page extends external_api {
             '*',
             MUST_EXIST
         );
-        if (!in_array($params['action'], ['view', 'resume', 'ping', 'listened'], true)) {
+        if (!in_array($params['action'], ['view', 'resume', 'ping', 'listened', 'tryopen', 'trydone'], true)) {
             throw new \invalid_parameter_exception('Unknown action');
         }
 
@@ -101,6 +101,27 @@ class track_page extends external_api {
                 'lastping' => $now,
             ];
             $progress->id = $DB->insert_record('visuallearning_progress', $progress);
+        }
+
+        if ($params['action'] === 'tryopen' || $params['action'] === 'trydone') {
+            // Try it (1.14.0): opened, or worked through (two outcomes seen, all found, or the steps put in order).
+            // It never counts towards listening, grades or completion.
+            $level = $params['action'] === 'trydone' ? 2 : 1;
+            $progress->tryit = max((int)($progress->tryit ?? 0), $level);
+            $progress->timetryit = $now;
+            $DB->update_record('visuallearning_progress', $progress);
+            $total = $DB->count_records('visuallearning_pages', ['visuallearningid' => $cm->instance]);
+            $listened = $DB->count_records(
+                'visuallearning_progress',
+                ['visuallearningid' => $cm->instance, 'userid' => $USER->id, 'listened' => 1]
+            );
+            return [
+                'listened' => (bool)$progress->listened,
+                'listenedcount' => $listened,
+                'totalpages' => $total,
+                'allcomplete' => $total > 0 && $listened >= $total,
+                'timespent' => (int)$progress->timespent,
+            ];
         }
 
         if ($params['action'] === 'view') {

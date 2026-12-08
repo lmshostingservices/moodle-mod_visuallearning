@@ -159,7 +159,9 @@ class book_data {
                 'soundoff', 'yourresults', 'firsttry', 'ntries', 'rightfirst', 'answerstotal', 'timespent', 'notyet',
                 'startcheck', 'finishedall', 'teachersees', 'pickhint', 'timelabel', 'cardpicture', 'diagramlabel',
                 'animationreplay', 'animationstagereplay', 'animationnormal', 'animationscrub', 'animationtryit',
-                'animationtryitdone', 'tryagain', 'tryagaintext',
+                'animationtryitdone', 'tryagain', 'tryagaintext', 'tryswitchon', 'tryswitchoff', 'tryfindprogress',
+                'tryfinddone', 'tryordercheck', 'tryorderhint', 'tryorderright', 'tryorderdone', 'trymoveearlier',
+                'trymovelater',
                 'zoomtitle', 'zoomin', 'zoomout', 'zoomclose', 'zoomopen'] as $key
         ) {
             $strings[$key] = get_string('player_' . strtolower($key), 'mod_visuallearning');
@@ -169,6 +171,7 @@ class book_data {
             'cmid' => (int)$cm->id,
             'animationsettings' => animation_settings::values($book) + [
                 'allowcomplexmotion' => animation_settings::allow_complex_motion($book),
+                'trytypes' => animation_settings::try_types($book),
             ],
             'title' => format_string($book->name, true, ['context' => $context]),
             'intro' => trim(strip_tags((string)$book->intro)) !== ''

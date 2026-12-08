@@ -55,6 +55,7 @@ export const fitText = (svg, canGrow = true) => {
         return true;
     };
     const plateArea = plateBox.width * plateBox.height;
+    const zoomed = !!svg.dataset.vlBaseView && svg.getAttribute('viewBox') !== svg.dataset.vlBaseView;
     // Shapes that can hold text: filled rects smaller than the plate (cards, pills, panels, legends).
     const shapes = Array.from(svg.querySelectorAll('rect')).map((el) => ({el, b: box(el)}))
         .filter(({el, b}) => b.width > 4 && b.height > 4 && b.width * b.height < plateArea * 0.6
@@ -92,6 +93,11 @@ export const fitText = (svg, canGrow = true) => {
                 holder = s;
             }
         });
+        // While the camera is zoomed in, a free-standing label (a title) running past the plate edge is only off-screen
+        // for now: never squeeze it, or it stays condensed after the camera pulls back (1.14.0 fix).
+        if (!holder && zoomed) {
+            return;
+        }
         const p = pad(t);
         const anchor = getComputedStyle(t).textAnchor || t.getAttribute('text-anchor') || 'start';
         const limitL = (holder ? holder.b.left : plateBox.left) + (holder ? p : 2);
@@ -262,6 +268,8 @@ export const render = (container, spec, options = {}) => {
     window.setTimeout(refit, 800);
 
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The scene's own view, before any camera move (so the label fitter knows when the camera is zoomed in).
+    svg.dataset.vlBaseView = svg.getAttribute('viewBox') || '';
     // An svg-2 scene: its tagged shapes are moved here, timed exactly to each card's clip.
     const motion = Motion.attach(svg, {reduced, allowComplex: !!options.allowComplex, onSfx: options.onSfx});
     if (motion) {
@@ -368,6 +376,12 @@ export const render = (container, spec, options = {}) => {
     let tryButton = null;
     let tryPanel = null;
     let verdict = null;
+    // The learner's try-it values, whether they opened it and worked it through, and the tap-to-find targets switch.
+    let values = {};
+    const tryState = {open: false, done: false};
+    let setTargets = () => null;
+    // Sliders and switches: the outcomes the learner has seen (two different ones means it was worked through).
+    const seenVerdicts = new Set();
     const strings = options.strings || {};
     /** Keep the scrub bar where the animation is. */
     const syncScrub = () => {
@@ -398,23 +412,169 @@ export const render = (container, spec, options = {}) => {
             paused = true;
         });
         bar.insertBefore(scrub, bar.firstChild);
-        if (motion.tryDef) {
-            tryButton = document.createElement('button');
-            tryButton.type = 'button';
-            tryButton.className = 'vl-svgscene-try';
-            tryButton.hidden = true;
-            tryButton.textContent = strings.tryit || 'Try it';
-            bar.appendChild(tryButton);
-            tryPanel = document.createElement('div');
-            tryPanel.className = 'vl-svgscene-trypanel';
-            tryPanel.hidden = true;
-            const values = {};
-            motion.tryDef.controls.forEach((c) => {
-                values[c.id] = c.value;
-                const row = document.createElement('label');
-                row.className = 'vl-svgscene-tryrow';
-                const name = document.createElement('span');
-                name.textContent = c.label;
+        if (motion.tryDef && tryUsable(motion.tryDef)) {
+            buildTry(bar);
+        }
+    }
+
+    /**
+     * Whether a try-it definition can be shown: its types are ticked for the lesson, and a tap-to-find step has at least one
+     * of its shapes in the scene.
+     *
+     * @param {Object} def
+     * @returns {boolean}
+     */
+    function tryUsable(def) {
+        // The lesson's Animation type: every Try it type this step uses must be ticked (all, when not given).
+        if (Array.isArray(options.tryTypes)) {
+            const types = def.kind === 'controls' ? def.controls.map((c) => c.type) : [def.kind];
+            if (!types.every((t) => options.tryTypes.includes(t))) {
+                return false;
+            }
+        }
+        if (def.kind === 'find') {
+            return def.find.targets.some((t) => svg.querySelector('[data-vl-find="' + t.id + '"]'));
+        }
+        return true;
+    }
+
+    /**
+     * Fill in "{found} of {total}" style strings.
+     *
+     * @param {string} text
+     * @param {Object} a
+     * @returns {string}
+     */
+    function fill(text, a) {
+        return String(text || '').replace(/\{(\w+)\}/g, (m, k) => (k in a ? String(a[k]) : m));
+    }
+
+    /**
+     * Tell the player the learner opened Try it ("open") or worked it through ("done"), once each.
+     *
+     * @param {string} what
+     */
+    function report(what) {
+        if (tryState[what]) {
+            return;
+        }
+        tryState[what] = true;
+        if (typeof options.onTry === 'function') {
+            options.onTry(what, motion.tryDef.kind);
+        }
+    }
+
+    /**
+     * Build the try-it button and its panel (sliders and switches, tap to find, or put in order).
+     *
+     * @param {HTMLElement} bar
+     */
+    function buildTry(bar) {
+        const def = motion.tryDef;
+        values = Motion.startValues(def);
+        tryButton = document.createElement('button');
+        tryButton.type = 'button';
+        tryButton.className = 'vl-svgscene-try';
+        tryButton.hidden = true;
+        tryButton.textContent = strings.tryit || 'Try it';
+        tryButton.dataset.kind = def.kind;
+        bar.appendChild(tryButton);
+        tryPanel = document.createElement('div');
+        tryPanel.className = 'vl-svgscene-trypanel is-' + def.kind;
+        tryPanel.hidden = true;
+        // Clicks inside Try it belong to it: they never open the picture full screen.
+        tryPanel.addEventListener('click', (e) => e.stopPropagation());
+        if (def.kind === 'controls') {
+            buildControls(def);
+        } else if (def.kind === 'find') {
+            buildFind(def);
+        } else {
+            buildOrder(def);
+        }
+        verdict = document.createElement('p');
+        verdict.className = 'vl-svgscene-verdict';
+        verdict.setAttribute('aria-live', 'polite');
+        tryPanel.appendChild(verdict);
+        // The panel floats over the bottom of the scene (svg-2 keeps that strip clear in try it), so the page's
+        // fixed-height slide never has to grow.
+        const stageBox = document.createElement('div');
+        stageBox.className = 'vl-svgscene-stage';
+        svg.parentNode.insertBefore(stageBox, svg);
+        stageBox.appendChild(svg);
+        stageBox.appendChild(tryPanel);
+        stageBox.addEventListener('click', (e) => {
+            if (motion.trying) {
+                e.stopPropagation();
+            }
+        });
+        tryButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (motion.trying) {
+                leaveTry();
+            } else {
+                paused = true;
+                motion.setTry(values);
+                // A small scene (a phone) has no room for a panel over it: the panel goes under it, inside the figure.
+                stageBox.classList.toggle('is-stacked', stageBox.clientWidth < 480);
+                tryPanel.hidden = false;
+                svg.classList.add('is-trying');
+                tryButton.textContent = strings.tryitdone || 'Back to the animation';
+                tryButton.setAttribute('aria-pressed', 'true');
+                setTargets(true);
+                showVerdict();
+                if (def.kind === 'controls') {
+                    const rule = motion.verdict();
+                    seenVerdicts.add(rule ? rule.say : '');
+                }
+                report('open');
+                refit();
+            }
+        });
+    }
+
+    /**
+     * Sliders and on/off switches; working it through means seeing two different outcomes.
+     *
+     * @param {Object} def
+     */
+    function buildControls(def) {
+        const changed = () => {
+            motion.setTry(values);
+            showVerdict();
+            const rule = motion.verdict();
+            seenVerdicts.add(rule ? rule.say : '');
+            if (seenVerdicts.size >= 2 || !def.rules.length) {
+                report('done');
+            }
+        };
+        def.controls.forEach((c) => {
+            const row = document.createElement(c.type === 'switch' ? 'div' : 'label');
+            row.className = 'vl-svgscene-tryrow is-' + c.type;
+            const name = document.createElement('span');
+            name.textContent = c.label;
+            if (c.type === 'switch') {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'vl-svgscene-switch';
+                btn.setAttribute('role', 'switch');
+                const word = document.createElement('span');
+                word.className = 'vl-svgscene-switchword';
+                const show = () => {
+                    const on = values[c.id] === 1;
+                    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+                    word.textContent = on ? (c.on || strings.switchon || 'On') : (c.off || strings.switchoff || 'Off');
+                };
+                btn.setAttribute('aria-label', c.label);
+                btn.appendChild(document.createElement('span')).className = 'vl-svgscene-knob';
+                show();
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    values[c.id] = values[c.id] === 1 ? 0 : 1;
+                    show();
+                    changed();
+                });
+                row.append(name, btn, word);
+            } else {
                 const input = document.createElement('input');
                 input.type = 'range';
                 input.min = String(c.min);
@@ -430,43 +590,224 @@ export const render = (container, spec, options = {}) => {
                     e.stopPropagation();
                     values[c.id] = Number(input.value);
                     show();
-                    motion.setTry(values);
-                    showVerdict();
+                    changed();
                 });
                 row.append(name, input, out);
-                tryPanel.appendChild(row);
-            });
-            verdict = document.createElement('p');
-            verdict.className = 'vl-svgscene-verdict';
-            verdict.setAttribute('aria-live', 'polite');
-            tryPanel.appendChild(verdict);
-            // The sliders float over the bottom of the scene (svg-2 keeps that strip clear in try it), so the page's
-            // fixed-height slide never has to grow.
-            const stageBox = document.createElement('div');
-            stageBox.className = 'vl-svgscene-stage';
-            svg.parentNode.insertBefore(stageBox, svg);
-            stageBox.appendChild(svg);
-            stageBox.appendChild(tryPanel);
-            tryButton.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (motion.trying) {
-                    leaveTry();
-                } else {
-                    paused = true;
-                    motion.setTry(values);
-                    tryPanel.hidden = false;
-                    tryButton.textContent = strings.tryitdone || 'Back to the animation';
-                    tryButton.setAttribute('aria-pressed', 'true');
-                    showVerdict();
-                    refit();
-                }
-            });
-        }
+            }
+            tryPanel.appendChild(row);
+        });
     }
 
-    /** The try-it rule's message, if one matches. */
+    /**
+     * Tap to find: the scene's tagged shapes become buttons while Try it is open.
+     *
+     * @param {Object} def
+     */
+    function buildFind(def) {
+        const head = document.createElement('p');
+        head.className = 'vl-svgscene-tryprompt';
+        const prompt = document.createElement('span');
+        prompt.textContent = def.find.prompt;
+        const count = document.createElement('span');
+        count.className = 'vl-svgscene-trycount';
+        head.append(prompt, count);
+        tryPanel.appendChild(head);
+        const NS = 'http://www.w3.org/2000/svg';
+        const found = new Set();
+        const targets = def.find.targets.map((t) => ({t, el: svg.querySelector('[data-vl-find="' + t.id + '"]')}))
+            .filter((x) => x.el);
+        const total = targets.length;
+        const showCount = () => {
+            count.textContent = fill(strings.findprogress || '{found} of {total} found', {found: found.size, total});
+        };
+        showCount();
+        /**
+         * Ring a found shape, in the scene's own units (whatever transforms it sits under).
+         *
+         * @param {Element} el
+         */
+        const ring = (el) => {
+            let b;
+            try {
+                const bb = el.getBBox();
+                const m = svg.getScreenCTM().inverse().multiply(el.getScreenCTM());
+                const pts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]
+                    .map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+                const xs = pts.map((p) => p[0]);
+                const ys = pts.map((p) => p[1]);
+                const x0 = Math.min(...xs);
+                const y0 = Math.min(...ys);
+                b = {x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0};
+            } catch (e) {
+                return;
+            }
+            const r = document.createElementNS(NS, 'rect');
+            r.setAttribute('class', 'vl-find-ring');
+            r.setAttribute('x', String(b.x - 8));
+            r.setAttribute('y', String(b.y - 8));
+            r.setAttribute('width', String(b.w + 16));
+            r.setAttribute('height', String(b.h + 16));
+            r.setAttribute('rx', '12');
+            r.setAttribute('fill', 'none');
+            r.setAttribute('stroke', '#0f8a5f');
+            r.setAttribute('stroke-width', '4');
+            r.setAttribute('pointer-events', 'none');
+            svg.appendChild(r);
+        };
+        const pick = (x) => {
+            if (!motion.trying || found.has(x.t.id)) {
+                return;
+            }
+            found.add(x.t.id);
+            x.el.classList.add('is-found');
+            x.el.setAttribute('aria-pressed', 'true');
+            ring(x.el);
+            values.found = found.size;
+            motion.setTry(values);
+            showCount();
+            if (found.size >= total) {
+                const rule = motion.verdict();
+                verdict.textContent = def.find.done || (rule && rule.say) || strings.finddone || '';
+                verdict.dataset.tone = 'ok';
+                report('done');
+            } else {
+                verdict.textContent = x.t.say;
+                verdict.dataset.tone = 'ok';
+            }
+        };
+        targets.forEach((x) => {
+            x.el.addEventListener('click', (e) => {
+                if (motion.trying) {
+                    e.stopPropagation();
+                    pick(x);
+                }
+            });
+            x.el.addEventListener('keydown', (e) => {
+                if (motion.trying && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    pick(x);
+                }
+            });
+        });
+        setTargets = (on) => {
+            targets.forEach((x) => {
+                x.el.classList.toggle('vl-find-target', on);
+                if (on) {
+                    x.el.setAttribute('tabindex', '0');
+                    x.el.setAttribute('role', 'button');
+                    x.el.setAttribute('aria-label', x.t.label);
+                } else {
+                    x.el.removeAttribute('tabindex');
+                    x.el.removeAttribute('role');
+                    x.el.removeAttribute('aria-label');
+                }
+            });
+        };
+    }
+
+    /**
+     * Put in order: tap two steps to swap them (or move one with its arrows), then check.
+     *
+     * @param {Object} def
+     */
+    function buildOrder(def) {
+        const items = def.order.items;
+        let arranged = Motion.shuffled(items);
+        let picked = -1;
+        const head = document.createElement('p');
+        head.className = 'vl-svgscene-tryprompt';
+        head.textContent = def.order.prompt;
+        // How to move the steps: read by screen readers with the list; the arrows and swaps speak for themselves.
+        const hint = document.createElement('p');
+        hint.className = 'vl-svgscene-tryhint';
+        hint.id = 'vl-orderhint-' + Math.random().toString(36).slice(2);
+        hint.textContent = strings.orderhint || '';
+        const list = document.createElement('ol');
+        list.className = 'vl-svgscene-order';
+        list.setAttribute('aria-describedby', hint.id);
+        const actions = document.createElement('div');
+        actions.className = 'vl-svgscene-orderrow';
+        const check = document.createElement('button');
+        check.type = 'button';
+        check.className = 'vl-svgscene-check';
+        check.textContent = strings.ordercheck || 'Check';
+        actions.append(list, check);
+        const clear = () => {
+            list.querySelectorAll('.is-right,.is-wrong').forEach((li) => li.classList.remove('is-right', 'is-wrong'));
+        };
+        const draw = (focusIndex) => {
+            list.innerHTML = '';
+            arranged.forEach((it, i) => {
+                const li = document.createElement('li');
+                li.className = 'vl-svgscene-step' + (i === picked ? ' is-picked' : '');
+                const num = document.createElement('span');
+                num.className = 'vl-svgscene-stepnum';
+                num.textContent = String(i + 1);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'vl-svgscene-steplabel';
+                btn.textContent = it.label;
+                btn.setAttribute('aria-pressed', i === picked ? 'true' : 'false');
+                btn.addEventListener('click', () => {
+                    if (picked < 0) {
+                        picked = i;
+                    } else if (picked === i) {
+                        picked = -1;
+                    } else {
+                        [arranged[picked], arranged[i]] = [arranged[i], arranged[picked]];
+                        picked = -1;
+                    }
+                    draw(i);
+                });
+                const move = (d, label, glyph) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'vl-svgscene-stepmove';
+                    b.textContent = glyph;
+                    b.setAttribute('aria-label', label + ': ' + it.label);
+                    b.disabled = i + d < 0 || i + d >= arranged.length;
+                    b.addEventListener('click', () => {
+                        [arranged[i], arranged[i + d]] = [arranged[i + d], arranged[i]];
+                        picked = -1;
+                        draw(i + d);
+                    });
+                    return b;
+                };
+                li.append(num, btn, move(-1, strings.moveearlier || 'Move earlier', '‹'),
+                    move(1, strings.movelater || 'Move later', '›'));
+                list.appendChild(li);
+            });
+            clear();
+            if (focusIndex !== undefined && list.children[focusIndex]) {
+                list.children[focusIndex].querySelector('.vl-svgscene-steplabel').focus();
+            }
+        };
+        check.addEventListener('click', () => {
+            const n = Motion.inPlace(arranged, items);
+            values.order = n;
+            motion.setTry(values);
+            Array.from(list.children).forEach((li, i) => {
+                li.classList.add(arranged[i].id === items[i].id ? 'is-right' : 'is-wrong');
+            });
+            if (n >= items.length) {
+                verdict.textContent = def.order.done || strings.orderdone || '';
+                verdict.dataset.tone = 'ok';
+                report('done');
+            } else {
+                const rule = motion.verdict();
+                verdict.textContent = (rule && rule.say) || def.order.wrong
+                    || fill(strings.orderright || '{right} of {total} in the right place', {right: n, total: items.length});
+                verdict.dataset.tone = 'warn';
+            }
+        });
+        draw();
+        tryPanel.append(head, hint, actions);
+    }
+
+    /** The try-it rule's message, if one matches (sliders and switches; the others write their own). */
     function showVerdict() {
-        if (!verdict) {
+        if (!verdict || !motion.tryDef || motion.tryDef.kind !== 'controls') {
             return;
         }
         const rule = motion.verdict();
@@ -474,18 +815,19 @@ export const render = (container, spec, options = {}) => {
         verdict.dataset.tone = rule ? rule.tone : '';
     }
 
-    /** Back from the try-it step to the animation. */
+    /** Back from the try-it step to the animation (what the learner did is kept for their next visit to it). */
     function leaveTry() {
         if (motion && motion.trying) {
             motion.setTry(null);
         }
         if (tryPanel) {
             tryPanel.hidden = true;
+            svg.classList.remove('is-trying');
+            setTargets(false);
             tryButton.textContent = strings.tryit || 'Try it';
             tryButton.setAttribute('aria-pressed', 'false');
         }
     }
-
     /**
      * Start a stage of the svg-2 motion.
      *

@@ -47,6 +47,20 @@ Animated diagrams are drawn by Claude, as SVG.
   the real thing does.
 - Every SVG is cleaned by the plugin's safety filter before it is saved or shown.
 
+## Animation type: watch it, then try it (1.14.0)
+
+Every animated page plays as a narrated animation, one stage per card. Once the page has been heard, learners can get
+one hands-on **Try it** step inside the picture, of a type the teacher ticks under **Animation type**:
+
+- **Sliders:** change a number (temperature, voltage, load) and watch the scene and a short verdict react.
+- **On/off switches:** flip a switch (an isolator, a guard, PPE) and see what changes.
+- **Tap to find:** tap the hazards, parts or warning signs the page is about.
+- **Put in order:** arrange three to five steps in the right order.
+
+The AI adds one only where a page has something real to change, find or order. Teachers see every range, target, step
+and message in the teacher check and can take Try it off any page; the listening report shows who opened it and who
+worked it through. Try it never counts towards grades or completion.
+
 ## Your own HTML in place of a picture (1.9.0)
 
 Any page picture can be replaced with the teacher's own HTML: an animated chart, numbers that count up, a drill-down,

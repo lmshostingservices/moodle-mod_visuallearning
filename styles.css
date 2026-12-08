@@ -4919,6 +4919,322 @@
     }
 }
 
+/* ---------- 1.14.0: Try it kinds (switches, tap to find, put in order) ---------- */
+/* Compact, so the panel fits over the bottom of the scene inside the page's picture area (the slide never grows). */
+.mod-visuallearning .vl-svgscene-trypanel {
+    left: 10px;
+    right: 56px;
+    bottom: 10px;
+    max-height: 34%;
+    overflow-y: auto;
+    padding: 8px 12px;
+    border-radius: 14px;
+}
+
+.mod-visuallearning .vl-svgscene-trypanel.is-order {
+    max-height: 50%;
+}
+
+.mod-visuallearning .vl-svgscene-tryrow {
+    grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr) 4.5rem;
+    gap: 10px;
+    min-height: 32px;
+    font-size: .88rem;
+}
+
+.mod-visuallearning .vl-svgscene-verdict {
+    margin: 4px 0 0;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: .85rem;
+    line-height: 1.35;
+}
+
+/* A small scene (a phone): the panel sits under the scene, still inside the picture area. */
+.mod-visuallearning .vl-svgscene-stage.is-stacked .vl-svgscene-trypanel {
+    position: static;
+    max-height: none;
+    margin-top: 8px;
+    box-shadow: none;
+}
+
+.mod-visuallearning .vl-svgscene-tryrow.is-switch {
+    grid-template-columns: minmax(5rem, 8rem) auto minmax(0, 1fr);
+}
+
+.mod-visuallearning .vl-svgscene-switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    min-height: 28px;
+    border: 0;
+    border-radius: 999px;
+    padding: 0;
+    background: var(--mds-border-strong, #8f959e);
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+.mod-visuallearning .vl-svgscene-switch[aria-checked="true"] {
+    background: var(--mds-bg-feedback-success-default, #357a32);
+}
+
+.mod-visuallearning .vl-svgscene-knob {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .3);
+    transition: transform .2s ease;
+}
+
+.mod-visuallearning .vl-svgscene-switch[aria-checked="true"] .vl-svgscene-knob {
+    transform: translateX(20px);
+}
+
+.mod-visuallearning .vl-svgscene-switch:focus-visible,
+.mod-visuallearning .vl-svgscene-steplabel:focus-visible,
+.mod-visuallearning .vl-svgscene-stepmove:focus-visible,
+.mod-visuallearning .vl-svgscene-check:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, .55);
+    outline-offset: 2px;
+}
+
+.mod-visuallearning .vl-svgscene-switchword {
+    font-weight: 700;
+    color: var(--mds-text-default, #1d2125);
+}
+
+.mod-visuallearning .vl-svgscene-tryprompt {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2px 10px;
+    margin: 0 0 4px;
+    font-weight: 800;
+    font-size: .92rem;
+    color: var(--mds-text-default, #1d2125);
+}
+
+.mod-visuallearning .vl-svgscene-trycount {
+    padding: 1px 9px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--mds-text-feedback-primary, #062b4c);
+    background: var(--mds-bg-feedback-primary-light, #e7f0f9);
+}
+
+/* How to move the steps: for screen readers only (described by the list). */
+.mod-visuallearning .vl-svgscene-tryhint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.mod-visuallearning svg.is-trying .vl-find-target {
+    cursor: pointer;
+    outline: none;
+}
+
+.mod-visuallearning svg.is-trying .vl-find-target:hover,
+.mod-visuallearning svg.is-trying .vl-find-target:focus-visible {
+    filter: drop-shadow(0 0 6px rgba(15, 108, 191, .85));
+}
+
+.mod-visuallearning svg:not(.is-trying) .vl-find-ring {
+    display: none;
+}
+
+.mod-visuallearning .vl-find-ring {
+    animation: vl-svgscene-in .35s ease both;
+}
+
+.mod-visuallearning .vl-svgscene-orderrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.mod-visuallearning .vl-svgscene-order {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mod-visuallearning .vl-svgscene-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    padding: 1px 2px 1px 2px;
+    border: 2px solid var(--mds-border-default, #dee2e6);
+    border-radius: 10px;
+    background: var(--mds-bg-surface-default, #fff);
+}
+
+.mod-visuallearning .vl-svgscene-step.is-picked {
+    border-color: var(--mds-bg-interactive-primary-default, #0f6cbf);
+    box-shadow: 0 0 0 3px rgba(15, 108, 191, .2);
+}
+
+.mod-visuallearning .vl-svgscene-step.is-right {
+    border-color: var(--mds-bg-feedback-success-default, #357a32);
+    background: var(--mds-bg-feedback-success-light, #ebf2ea);
+}
+
+.mod-visuallearning .vl-svgscene-step.is-wrong {
+    border-color: var(--mds-bg-feedback-warning-default, #f0ad4e);
+}
+
+.mod-visuallearning .vl-svgscene-stepnum {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: .75rem;
+    font-weight: 800;
+    color: #fff;
+    background: var(--mds-bg-interactive-primary-default, #0f6cbf);
+}
+
+.mod-visuallearning .vl-svgscene-steplabel,
+.mod-visuallearning .vl-svgscene-stepmove {
+    min-height: 32px;
+    border: 0;
+    border-radius: 8px;
+    padding: 0 6px;
+    font-weight: 700;
+    font-size: .85rem;
+    color: var(--mds-text-default, #1d2125);
+    background: transparent;
+    cursor: pointer;
+}
+
+.mod-visuallearning .vl-svgscene-stepmove {
+    min-width: 24px;
+    padding: 0;
+    font-size: 1.1rem;
+    color: var(--mds-bg-interactive-primary-default, #0f6cbf);
+}
+
+.mod-visuallearning .vl-svgscene-stepmove:disabled {
+    opacity: .3;
+    cursor: default;
+}
+
+.mod-visuallearning .vl-svgscene-check {
+    min-height: 32px;
+    border: 0;
+    border-radius: 999px;
+    padding: 0 14px;
+    font-weight: 700;
+    font-size: .85rem;
+    color: #fff;
+    background: var(--mds-bg-interactive-primary-default, #0f6cbf);
+    cursor: pointer;
+}
+
+/* Teacher check: what a page's Try it tells learners. */
+.path-mod-visuallearning .vl-tryit-review {
+    margin: 10px 0;
+    border: 1px solid var(--mds-border-default, #dee2e6);
+    border-left: 4px solid var(--mds-bg-interactive-primary-default, #0f6cbf);
+    border-radius: 12px;
+    padding: 10px 14px;
+    background: var(--mds-bg-surface-default, #fff);
+}
+
+.path-mod-visuallearning .vl-tryit-review summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.path-mod-visuallearning .vl-tryit-badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: .82rem;
+    color: var(--mds-text-feedback-primary, #062b4c);
+    background: var(--mds-bg-feedback-primary-light, #e7f0f9);
+}
+
+.path-mod-visuallearning .vl-tryit-note {
+    font-weight: 400;
+    font-size: .85rem;
+    color: var(--mds-text-muted, #6a737b);
+}
+
+.path-mod-visuallearning .vl-tryit-items,
+.path-mod-visuallearning .vl-tryit-rules {
+    margin: 8px 0;
+    padding-left: 1.1rem;
+}
+
+.path-mod-visuallearning .vl-tryit-sub {
+    margin: 8px 0 0;
+    font-weight: 700;
+}
+
+.path-mod-visuallearning .vl-tryit-tone {
+    display: inline-block;
+    min-width: 4.5rem;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--mds-text-feedback-success, #153114);
+    background: var(--mds-bg-feedback-success-light, #ebf2ea);
+}
+
+.path-mod-visuallearning .vl-tryit-tone.is-warn {
+    color: var(--mds-text-feedback-warning, #60451f);
+    background: var(--mds-bg-feedback-warning-light, #fdf7ed);
+}
+
+.path-mod-visuallearning .vl-tryit-tone.is-bad {
+    color: var(--mds-text-feedback-danger, #51140d);
+    background: var(--mds-bg-feedback-danger-light, #faeae9);
+}
+
+.path-mod-visuallearning .vl-tryit-when {
+    font-variant-numeric: tabular-nums;
+    color: var(--mds-text-muted, #6a737b);
+}
+
+.path-mod-visuallearning .vl-tryit-off {
+    margin: 6px 0;
+    color: var(--mds-text-feedback-warning, #60451f);
+}
+
+.path-mod-visuallearning .vl-tryit-actions {
+    margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mod-visuallearning .vl-svgscene-switch,
+    .mod-visuallearning .vl-svgscene-knob,
+    .mod-visuallearning .vl-find-ring {
+        transition: none;
+        animation: none;
+    }
+}
+
 /* ---------- Production media workflow: spacious editorial cards ---------- */
 .path-mod-visuallearning {
     --vl-work-ink: var(--mds-text-default, #1d2125);

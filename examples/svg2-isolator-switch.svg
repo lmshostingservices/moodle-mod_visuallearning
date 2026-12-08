@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-labelledby="t d" class="stage-all" data-stage-seconds="6" data-vl-camera-1="0 0 800 560" data-vl-camera-2="0 96 640 448" data-vl-camera-3="0 0 800 560" data-vl-try='{"controls":[{"id":"iso","type":"switch","label":"Isolator","value":0,"off":"Live","on":"Isolated"},{"id":"lock","type":"switch","label":"Lock and tag","value":0,"off":"Off","on":"On"}],"rules":[{"when":{"iso":[0,0]},"say":"Live! The conveyor can still start or shock you. Never work on it like this.","mood":"alarmed","tone":"bad"},{"when":{"lock":[0,0]},"say":"Isolated, but anyone could switch it back on. Lock and tag it next.","mood":"worried","tone":"warn"},{"when":{"iso":[1,1],"lock":[1,1]},"say":"Isolated, locked and tagged: the energy is controlled, so work can start.","mood":"happy","tone":"ok"}]}'>
+<title id="t">Isolate before you work</title>
+<desc id="d">An electrician walks up to a running conveyor. Power flows from the isolator on the wall to the conveyor's motor. The electrician turns the isolator off, the power stops, and a padlock and danger tag are fitted to the isolator.</desc>
+<style>
+text{font-family:"VL Sans","Noto Sans",system-ui,sans-serif}
+.k{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#6a737b}
+.n{font-size:14px;font-weight:600;fill:#1d2125}
+.card{fill:#fff;stroke:#dee2e6}
+.lead{stroke:#8f959e;stroke-width:1.4;fill:none;stroke-linecap:round}
+.pin{fill:#1d2125;stroke:#fff;stroke-width:2}
+.ti{font-size:24px;font-weight:700;fill:#1d2125;letter-spacing:-.02em}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#0f6cbf}
+.st{font-size:13px;font-weight:700}
+</style>
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#dfe6ee"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#b6c2d1"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1d2125" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1d2125" flood-opacity=".09"/></filter>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect width="800" height="380" fill="url(#wall)"/>
+<rect y="380" width="800" height="180" fill="url(#floor)"/>
+<path d="M0 380H800" stroke="#94a3b8" stroke-width="2"/>
+<path d="M0 452H800" stroke="#facc15" stroke-width="6" stroke-dasharray="40 24" opacity=".7"/>
+<text class="eb" x="32" y="52">ELECTRICAL SAFETY</text>
+<text class="ti" x="32" y="82">Isolate before you work</text>
+<!-- Cable from the isolator to the motor -->
+<path d="M140 236V130H560V262" fill="none" stroke="#475569" stroke-width="6" stroke-linejoin="round"/>
+<path d="M140 236V130H560V262" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linejoin="round" filter="url(#glow)" opacity=".9" data-vl-hide="3" data-vl-at=".25 .45" data-vl-when="iso:0..0"/>
+<path d="M140 236V130H560V262" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="10 14" data-vl-hide="3" data-vl-at=".25 .45" data-vl-when="iso:0..0"/>
+<!-- Isolator -->
+<rect x="104" y="196" width="72" height="96" rx="8" fill="#e11d48" stroke="#9f1239" stroke-width="2"/>
+<rect x="114" y="206" width="52" height="16" rx="3" fill="#fff"/><text x="140" y="218" text-anchor="middle" style="font-size:10px;font-weight:800;fill:#9f1239">ISOLATOR</text>
+<circle cx="140" cy="256" r="22" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+<g data-vl-hide="3" data-vl-at=".2 .3" data-vl-when="iso:0..0"><rect x="134" y="232" width="12" height="48" rx="5" fill="#1f2937"/><text x="140" y="304" text-anchor="middle" class="st" style="fill:#9f1239">ON</text></g>
+<g data-vl-show="3" data-vl-at=".2 .3" data-vl-when="iso:1..1"><rect x="116" y="250" width="48" height="12" rx="5" fill="#1f2937"/><text x="140" y="304" text-anchor="middle" class="st" style="fill:#166534">OFF</text></g>
+<g data-vl-show="3" data-vl-at=".45 .6" data-vl-pop="1" data-vl-when="lock:1..1">
+<path d="M170 262a10 10 0 0 1 20 0v10" fill="none" stroke="#64748b" stroke-width="4"/>
+<rect x="164" y="270" width="32" height="26" rx="5" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+<circle cx="180" cy="282" r="3" fill="#7f1d1d"/>
+<path d="M196 288l14 10" stroke="#64748b" stroke-width="2"/>
+<rect x="206" y="292" width="54" height="40" rx="4" fill="#fff" stroke="#dc2626" stroke-width="2" transform="rotate(8 233 312)"/>
+<text x="233" y="309" text-anchor="middle" transform="rotate(8 233 312)" style="font-size:9px;font-weight:800;fill:#dc2626">DANGER</text>
+<text x="233" y="322" text-anchor="middle" transform="rotate(8 233 312)" style="font-size:8px;font-weight:700;fill:#1d2125">DO NOT OPERATE</text>
+</g>
+<!-- Conveyor -->
+<rect x="500" y="262" width="120" height="52" rx="8" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+<text x="560" y="294" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#fff">MOTOR</text>
+<path d="M548 246l-10 18h12l-8 18 22-26h-12l8-10z" fill="#fde047" stroke="#a16207" stroke-width="1.5" data-vl-hide="3" data-vl-at=".25 .45" data-vl-when="iso:0..0"/>
+<rect x="300" y="318" width="460" height="30" rx="15" fill="#334155"/>
+<g fill="url(#steel)" stroke="#334155" stroke-width="2"><circle cx="316" cy="333" r="13"/><circle cx="744" cy="333" r="13"/></g>
+<g data-vl-hide="3" data-vl-at=".25 .45" data-vl-when="iso:0..0" fill="#e2e8f0"><path d="M360 326l12 7-12 7zM430 326l12 7-12 7zM500 326l12 7-12 7zM570 326l12 7-12 7zM640 326l12 7-12 7z"/></g>
+<g data-vl-move-1="60 0" data-vl-move-2="40 0" data-vl-at="0 1" data-vl-hide="3" data-vl-when="iso:0..0"><rect x="380" y="290" width="48" height="28" rx="3" fill="#c08a4b"/><rect x="398" y="290" width="12" height="28" fill="#d9a066" opacity=".6"/></g>
+<rect x="320" y="348" width="16" height="32" fill="#475569"/><rect x="724" y="348" width="16" height="32" fill="#475569"/>
+<!-- The electrician -->
+<g data-vl-actor="electrician" data-vl-scale=".95" data-vl-pos-0="-60 380" data-vl-pos-1="230 380" data-vl-pos-2="210 380" data-vl-pos-3="310 380" data-vl-pose-1="walk inspect" data-vl-pose-2="reach" data-vl-pose-3="point" data-vl-at="0 .5" data-vl-face="left" data-vl-mood-1="focus" data-vl-mood-2="focus" data-vl-mood-3="happy"></g>
+<!-- Cards (narration only) -->
+<g data-vl-narration-only="1" data-vl-show="1" data-vl-hide="2" data-vl-at=".45 .65"><path class="lead" d="M560 262L600 186"/><circle class="pin" cx="560" cy="262" r="5"/><rect class="card" x="520" y="140" width="220" height="52" rx="10" filter="url(#cs)"/><text class="k" x="534" y="160">HAZARD</text><text class="n" x="534" y="180">Live power to the conveyor</text></g>
+<g data-vl-narration-only="1" data-vl-show="2" data-vl-hide="3" data-vl-at=".4 .6"><path class="lead" d="M176 244L330 200"/><circle class="pin" cx="176" cy="244" r="5"/><rect class="card" x="300" y="172" width="214" height="52" rx="10" filter="url(#cs)"/><text class="k" x="314" y="192">STEP</text><text class="n" x="314" y="212">Turn the isolator off</text></g>
+<g data-vl-narration-only="1" data-vl-show="3" data-vl-at=".55 .75"><rect class="card" x="430" y="404" width="300" height="52" rx="10" filter="url(#cs)"/><text class="k" x="444" y="424">CONTROL</text><text class="n" x="444" y="444">Locked and tagged: safe to work</text></g>
+</svg>

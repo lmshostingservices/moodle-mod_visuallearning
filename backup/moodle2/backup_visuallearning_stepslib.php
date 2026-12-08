@@ -41,7 +41,7 @@ class backup_visuallearning_activity_structure_step extends backup_activity_stru
                 'name', 'intro', 'introformat', 'industry', 'subindustry', 'sourcecontent', 'objectives', 'priorknowledge',
                 'unitcode', 'scenestyle', 'aiinstructions', 'callouts', 'maxpages',
                 'language', 'voice', 'speakingrate', 'imagestyle', 'teachingapproach', 'visualstyle', 'picturemode', 'learnerlevel',
-                'animationmode', 'animationcomplexity', 'animationpacing', 'navmode', 'autoplay', 'imageculture',
+                'animationmode', 'animationcomplexity', 'animationpacing', 'animationtypes', 'navmode', 'autoplay', 'imageculture',
                 'enablerecap', 'enablequiz', 'questiontypes', 'pickimages', 'sounds', 'relistenlock', 'styleguide', 'characters',
                 'coverprompt',
                 'coverstatus',
@@ -67,7 +67,7 @@ class backup_visuallearning_activity_structure_step extends backup_activity_stru
             ['id'],
             [
                 'pageid', 'userid', 'views', 'listened', 'timespent', 'timefirstviewed', 'timelistened',
-                'lastping', 'tfattempts', 'tfpassed', 'timepassed', 'relisten',
+                'lastping', 'tfattempts', 'tfpassed', 'timepassed', 'relisten', 'tryit', 'timetryit',
             ],
         );
 

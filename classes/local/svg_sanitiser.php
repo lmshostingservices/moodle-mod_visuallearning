@@ -254,43 +254,98 @@ class svg_sanitiser {
         }
     }
 
+    /** @var int At most this many shapes to find, or steps to order, in one try-it step. */
+    public const MAX_TRY_ITEMS = 5;
+
     /**
-     * The svg-2 try-it definition, rebuilt with only the fields and sizes the player uses.
+     * The try-it definition, rebuilt with only the fields and sizes the player uses.
      *
-     * Shape: {"controls": [{id, label, min, max, step, value, unit}] (1 or 2),
-     * "rules": [{"when": {id: [lo|null, hi|null]}, "say", "mood", "tone": ok|warn|bad}] (at most 8)}.
+     * One of three kinds (1.14.0):
+     * - {"controls": [{id, type: slider|switch, label, min, max, step, value, unit, off, on}] (1 or 2), "rules"};
+     * - {"find": {"prompt", "done", "targets": [{id, label, say}] (1-5)}, "rules"}: shapes tagged data-vl-find="id";
+     * - {"order": {"prompt", "done", "wrong", "items": [{id, label}] (3-5, in the right order)}, "rules"}.
+     * Rules: [{"when": {id: [lo|null, hi|null]}, "say", "mood", "tone": ok|warn|bad}] (at most 8); a find step's rules
+     * may use "found" and an order step's "order".
      *
      * @param string $json
      * @return string|null JSON, or null when nothing usable is left
      */
     public static function clean_try(string $json): ?string {
         $raw = json_decode(html_entity_decode($json, ENT_QUOTES | ENT_HTML5), true);
-        if (!is_array($raw) || !is_array($raw['controls'] ?? null)) {
+        if (!is_array($raw)) {
             return null;
         }
         $text = fn($v, int $max) => is_string($v) ? \core_text::substr(trim(strip_tags($v)), 0, $max) : '';
-        $controls = [];
-        foreach ($raw['controls'] as $c) {
-            if (count($controls) === 2) {
-                break;
+        $idok = fn($v) => preg_match('/^[a-z][a-z0-9]{0,15}$/i', (string)$v) === 1;
+        $out = [];
+        $ids = [];
+        if (is_array($raw['controls'] ?? null)) {
+            $controls = [];
+            foreach ($raw['controls'] as $c) {
+                if (count($controls) === 2) {
+                    break;
+                }
+                if (!is_array($c) || !$idok($c['id'] ?? '')) {
+                    continue;
+                }
+                if (($c['type'] ?? '') === 'switch') {
+                    $controls[] = ['id' => (string)$c['id'], 'type' => 'switch', 'label' => $text($c['label'] ?? '', 40),
+                        'min' => 0, 'max' => 1, 'step' => 1, 'value' => (int)(($c['value'] ?? 0) == 1),
+                        'off' => $text($c['off'] ?? '', 16), 'on' => $text($c['on'] ?? '', 16)];
+                    continue;
+                }
+                if (!is_numeric($c['min'] ?? null) || !is_numeric($c['max'] ?? null) || $c['max'] <= $c['min']) {
+                    continue;
+                }
+                $min = (float)$c['min'];
+                $max = (float)$c['max'];
+                $step = is_numeric($c['step'] ?? null) && $c['step'] > 0 ? (float)$c['step'] : ($max - $min) / 100;
+                $value = is_numeric($c['value'] ?? null) ? max($min, min($max, (float)$c['value'])) : $min;
+                $controls[] = ['id' => (string)$c['id'], 'type' => 'slider', 'label' => $text($c['label'] ?? '', 40),
+                    'min' => $min, 'max' => $max, 'step' => $step, 'value' => $value, 'unit' => $text($c['unit'] ?? '', 8)];
             }
-            if (
-                !is_array($c) || !preg_match('/^[a-z][a-z0-9]{0,15}$/i', (string)($c['id'] ?? ''))
-                    || !is_numeric($c['min'] ?? null) || !is_numeric($c['max'] ?? null) || $c['max'] <= $c['min']
-            ) {
-                continue;
+            if (!$controls) {
+                return null;
             }
-            $min = (float)$c['min'];
-            $max = (float)$c['max'];
-            $step = is_numeric($c['step'] ?? null) && $c['step'] > 0 ? (float)$c['step'] : ($max - $min) / 100;
-            $value = is_numeric($c['value'] ?? null) ? max($min, min($max, (float)$c['value'])) : $min;
-            $controls[] = ['id' => (string)$c['id'], 'label' => $text($c['label'] ?? '', 40), 'min' => $min, 'max' => $max,
-                'step' => $step, 'value' => $value, 'unit' => $text($c['unit'] ?? '', 8)];
-        }
-        if (!$controls) {
+            $out['controls'] = $controls;
+            $ids = array_column($controls, 'id');
+        } else if (is_array($raw['find'] ?? null) && is_array($raw['find']['targets'] ?? null)) {
+            $targets = [];
+            foreach ($raw['find']['targets'] as $t) {
+                if (count($targets) === self::MAX_TRY_ITEMS) {
+                    break;
+                }
+                if (is_array($t) && $idok($t['id'] ?? '') && !isset($targets[(string)$t['id']])) {
+                    $targets[(string)$t['id']] = ['id' => (string)$t['id'], 'label' => $text($t['label'] ?? '', 40),
+                        'say' => $text($t['say'] ?? '', 160)];
+                }
+            }
+            if (!$targets) {
+                return null;
+            }
+            $out['find'] = ['prompt' => $text($raw['find']['prompt'] ?? '', 80), 'done' => $text($raw['find']['done'] ?? '', 160),
+                'targets' => array_values($targets)];
+            $ids = ['found'];
+        } else if (is_array($raw['order'] ?? null) && is_array($raw['order']['items'] ?? null)) {
+            $items = [];
+            foreach ($raw['order']['items'] as $t) {
+                if (count($items) === self::MAX_TRY_ITEMS) {
+                    break;
+                }
+                if (is_array($t) && $idok($t['id'] ?? '') && !isset($items[(string)$t['id']])) {
+                    $items[(string)$t['id']] = ['id' => (string)$t['id'], 'label' => $text($t['label'] ?? '', 40)];
+                }
+            }
+            if (count($items) < 3) {
+                return null;
+            }
+            $out['order'] = ['prompt' => $text($raw['order']['prompt'] ?? '', 80),
+                'done' => $text($raw['order']['done'] ?? '', 160), 'wrong' => $text($raw['order']['wrong'] ?? '', 160),
+                'items' => array_values($items)];
+            $ids = ['order'];
+        } else {
             return null;
         }
-        $ids = array_column($controls, 'id');
         $rules = [];
         foreach (array_slice(is_array($raw['rules'] ?? null) ? $raw['rules'] : [], 0, 8) as $r) {
             if (!is_array($r) || !is_array($r['when'] ?? null) || !$r['when']) {
@@ -313,7 +368,54 @@ class svg_sanitiser {
             $rules[] = ['when' => $when, 'say' => $text($r['say'] ?? '', 160),
                 'mood' => preg_match('/^[a-z]{1,16}$/', (string)($r['mood'] ?? '')) ? (string)$r['mood'] : '', 'tone' => $tone];
         }
-        return json_encode(['controls' => $controls, 'rules' => $rules], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $out['rules'] = $rules;
+        return json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * The try-it definition of a stored scene, decoded, or null when it has none.
+     *
+     * @param string $svg a cleaned scene
+     * @return array|null
+     */
+    public static function try_of(string $svg): ?array {
+        $root = self::root_of($svg);
+        if ($root === null || !$root->hasAttribute('data-vl-try')) {
+            return null;
+        }
+        $clean = self::clean_try((string)$root->getAttribute('data-vl-try'));
+        return $clean === null ? null : json_decode($clean, true);
+    }
+
+    /**
+     * The root element of a stored scene, or null when it is not an SVG.
+     *
+     * @param string $svg
+     * @return \DOMElement|null
+     */
+    protected static function root_of(string $svg): ?\DOMElement {
+        $doc = new \DOMDocument();
+        $old = libxml_use_internal_errors(true);
+        $ok = $doc->loadXML($svg, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($old);
+        return $ok && $doc->documentElement && $doc->documentElement->localName === 'svg' ? $doc->documentElement : null;
+    }
+
+    /**
+     * A stored scene without its try-it step (a teacher took it off the page). Everything else is kept exactly.
+     *
+     * @param string $svg a cleaned scene
+     * @return string|null the scene, or null when it is not a usable SVG
+     */
+    public static function without_try(string $svg): ?string {
+        $root = self::root_of($svg);
+        if ($root === null) {
+            return null;
+        }
+        $root->removeAttribute('data-vl-try');
+        $out = $root->ownerDocument->saveXML($root);
+        return $out === false ? null : $out;
     }
 
     /**

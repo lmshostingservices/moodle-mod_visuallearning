@@ -1532,11 +1532,19 @@ class Player {
             label: this.str('diagramlabel', page.alt || page.title),
             pacing: (this.data.animationsettings || {}).animationpacing || 'normal',
             allowComplex: !!(this.data.animationsettings || {}).allowcomplexmotion,
+            // 1.14.0: the lesson's "Let learners try it" setting, and what the learner does with it (for the report).
+            tryTypes: (this.data.animationsettings || {}).trytypes,
+            onTry: (what) => this.track(what === 'done' ? 'trydone' : 'tryopen'),
             onSfx: (name) => Sounds.play(name),
             strings: {replay: this.str('animationreplay'), stageReplay: this.str('animationstagereplay'),
                 normal: this.str('animationnormal'), close: this.str('zoomclose'),
                 scrub: this.str('animationscrub'), tryit: this.str('animationtryit'),
-                tryitdone: this.str('animationtryitdone')},
+                tryitdone: this.str('animationtryitdone'), switchon: this.str('tryswitchon'),
+                switchoff: this.str('tryswitchoff'), findprogress: this.str('tryfindprogress'),
+                finddone: this.str('tryfinddone'), ordercheck: this.str('tryordercheck'),
+                orderhint: this.str('tryorderhint'), orderright: this.str('tryorderright'),
+                orderdone: this.str('tryorderdone'), moveearlier: this.str('trymoveearlier'),
+                movelater: this.str('trymovelater')},
             onReplay: () => {
                 if (Sounds.isMuted()) {
                     this.setMute(false, false);
@@ -2828,7 +2836,7 @@ class Player {
     /**
      * Send a tracking event for the current concept page.
      *
-     * @param {string} action view|resume|ping|listened
+     * @param {string} action view|resume|ping|listened|tryopen|trydone
      */
     track(action) {
         const step = this.step();

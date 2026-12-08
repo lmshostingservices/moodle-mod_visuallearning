@@ -2,6 +2,44 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.14.0] - 2026-12-08
+
+Version 2026120800. Animated pages get four hands-on Try it types, chosen by the teacher. Two new database fields (one
+lesson setting, two progress fields); upgrade step 2026120800.
+
+### Animation type (new lesson setting)
+- **Animation type** in the lesson form: watching the narrated animation is always on; teachers tick which hands-on Try it
+  types the AI may use: **Sliders**, **On/off switches**, **Tap to find**, **Put in order** (all ticked by default; untick
+  them all for watch-only lessons). The AI adds one only where a page has something real to change, find or order, never
+  on every page. Unticking a type also hides it on pages that already have it. Field `animationtypes`, kept by backup.
+
+### Try it types (scene contract, still no code from the AI)
+- **On/off switches:** `{"id","type":"switch","label","off","on"}` controls (0 or 1), alongside sliders (at most two).
+- **Tap to find:** shapes tagged `data-vl-find="id"`, with a prompt, a done message and one sentence per target (1-5).
+  Found shapes get a ring and a running count; the value `found` can drive the scene and rules.
+- **Put in order:** 3-5 steps, shown mixed up (never already right); learners tap two to swap or use the arrows, then
+  check. Steps in place glow; the value `order` (steps right from the first) can build the scene step by step.
+- The sanitiser rebuilds each kind from its allowed fields only. `schema/svg-animation-system.md` documents all three, and
+  the scene brief's TRY IT line names only the ticked types.
+- The panel is compact and stays inside the page picture, over the bottom of the scene (put in order may use up to half);
+  on a small scene (a phone) it sits under the scene instead. The three cards never move.
+
+### Teacher check and reports
+- **Teacher check:** each animated page lists its Try it: every slider range, switch, target, step and every message
+  learners are shown, with its tone. **Take Try it off this page** removes it and keeps the animation exactly as it was.
+- **Listening report:** a Try it column (opened / worked through per learner, and per page for one learner). Worked
+  through means two different outcomes seen, all targets found, or the steps put in the right order. It never counts
+  towards grades or completion. New `track_page` actions `tryopen` and `trydone`; privacy API covers both fields.
+
+### Fixed
+- An svg-2/3 camera zoom could leave a title condensed for good: the label fitter no longer squeezes a free-standing label
+  while the camera is zoomed in.
+
+### Examples
+- `examples/svg2-solar-watch.svg` (watch only), `svg2-ohms-law-slider.svg`, `svg2-isolator-switch.svg`,
+  `svg2-phishing-find.svg`, `svg2-complaint-order.svg`, plus `svg2-noise-slider.svg`, `svg2-workshop-hazards-find.svg` and
+  `svg2-lockout-order.svg`.
+
 ## [1.13.0] - 2026-12-02
 
 Version 2026120200. Animations become measured, real-speed, realistic, audible and Moodle Design System throughout.

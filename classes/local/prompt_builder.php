@@ -859,9 +859,30 @@ SHAPE;
                 . '(r 44) with a rim in the accent colour #4338ca and a soft white-to-lavender face, two dark oval eyes with '
                 . 'white glints, rosy cheeks, a simple mouth, and two short stick arms with round hands in #3730a3. ')
                 . 'It enters in stage 1, points at what each card names and reacts with its moods.',
-            'TRY IT: add one when the concept has one or two numbers a learner could change and see the effect; otherwise '
-                . 'leave it out.',
+            self::try_line($book),
         ];
+    }
+
+    /**
+     * The TRY IT line of a scene brief: only the Try it types the lesson's "Animation type" allows.
+     *
+     * @param \stdClass $book
+     * @return string
+     */
+    public static function try_line(\stdClass $book): string {
+        $kinds = [
+            'slider' => 'sliders when the concept has one or two numbers a learner could change and see the effect',
+            'switch' => 'on/off switches when the concept has an on/off state (isolator, guard, valve, PPE)',
+            'find' => 'tap to find when the page is about spotting things (hazards, parts, signs) that the scene shows',
+            'order' => 'put in order when the cards give three to five steps in a fixed order',
+        ];
+        $allowed = array_intersect_key($kinds, array_flip(animation_settings::try_types($book)));
+        if (!$allowed) {
+            return 'TRY IT: off for this lesson (watch only). Never add data-vl-try, data-vl-find or try-only shapes.';
+        }
+        $off = array_diff(array_keys($kinds), array_keys($allowed));
+        return 'TRY IT: add one only where it fits (one per scene): ' . implode('; ', $allowed) . '. Otherwise leave it out.'
+            . ($off ? ' Never use these kinds in this lesson: ' . implode(', ', $off) . '.' : '');
     }
 
     /**

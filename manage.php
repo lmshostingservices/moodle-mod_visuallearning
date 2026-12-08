@@ -129,6 +129,19 @@ if (in_array($action, ['reviewed', 'unreview'], true)) {
     redirect(new moodle_url($baseurl, ['step' => 4]), $msg, null, \core\output\notification::NOTIFY_SUCCESS);
 }
 
+// 1.14.0: take a page's Try it off (the scene itself stays exactly as it is; nothing is charged).
+if ($action === 'removetry' && $pageid) {
+    require_sesskey();
+    $DB->get_record('visuallearning_pages', ['id' => $pageid, 'visuallearningid' => $book->id], 'id', MUST_EXIST);
+    $removed = \mod_visuallearning\local\tryit::remove($context, $pageid);
+    redirect(
+        new moodle_url($baseurl, ['step' => 2]),
+        get_string($removed ? 'tryit_removed' : 'tryit_none', 'mod_visuallearning'),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
+}
+
 // Free page actions.
 if (in_array($action, ['delete', 'moveup', 'movedown'], true)) {
     require_sesskey();
@@ -557,6 +570,17 @@ foreach ($pages as $page) {
     }
     if ($book->enablequiz) {
         echo \mod_visuallearning\local\question::teacher_summary($page, $context, $book);
+    }
+    // 1.14.0: the page's Try it, for the teacher check (its verdicts tell learners what is safe or right).
+    if (\mod_visuallearning\local\picture_modes::of($book) === \mod_visuallearning\local\picture_modes::SVG) {
+        $trydef = \mod_visuallearning\local\tryit::of_page($context, (int)$page->id);
+        if ($trydef !== null) {
+            echo \mod_visuallearning\local\tryit::teacher_box(
+                $trydef,
+                new moodle_url($baseurl, ['action' => 'removetry', 'pageid' => $page->id, 'sesskey' => sesskey()]),
+                \mod_visuallearning\local\animation_settings::shows($book, $trydef)
+            );
+        }
     }
     echo html_writer::tag(
         'p',

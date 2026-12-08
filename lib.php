@@ -243,6 +243,22 @@ function visuallearning_clean_instance_data(stdClass $data): void {
         $types = array_intersect(\mod_visuallearning\local\question::TYPES, explode(',', (string)($data->questiontypes ?? '')));
     }
     $data->questiontypes = implode(',', $types ?: \mod_visuallearning\local\question::TYPES);
+    // Animation type (1.14.0): one checkbox per Try it type from the form (none ticked: watch only), or a list from
+    // generators and web services; all types when neither is given.
+    $tryfields = array_filter(
+        \mod_visuallearning\local\animation_settings::TRY_TYPES,
+        fn($type) => property_exists($data, 'at_' . $type)
+    );
+    if ($tryfields) {
+        $data->animationtypes = implode(',', array_filter(
+            \mod_visuallearning\local\animation_settings::TRY_TYPES,
+            fn($type) => !empty($data->{'at_' . $type})
+        ));
+    } else if (isset($data->animationtypes)) {
+        $data->animationtypes = implode(',', \mod_visuallearning\local\animation_settings::try_types($data));
+    } else {
+        $data->animationtypes = implode(',', \mod_visuallearning\local\animation_settings::TRY_TYPES);
+    }
     $data->pickimages = isset($data->pickimages) && empty($data->pickimages) ? 0 : 1;
     $data->sounds = isset($data->sounds) && empty($data->sounds) ? 0 : 1;
 }

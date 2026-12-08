@@ -32,6 +32,7 @@
         <FIELD NAME="animationmode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="legacy" SEQUENCE="false"/>
         <FIELD NAME="animationcomplexity" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="standard" SEQUENCE="false"/>
         <FIELD NAME="animationpacing" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="normal" SEQUENCE="false"/>
+        <FIELD NAME="animationtypes" TYPE="char" LENGTH="64" NOTNULL="true" DEFAULT="slider,switch,find,order" SEQUENCE="false" COMMENT="Hands-on Try it types the AI may use on animated pages (slider, switch, find, order); empty: watch only"/>
         <FIELD NAME="navmode" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 linear, 1 free"/>
         <FIELD NAME="autoplay" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Start narration automatically on page turn"/>
         <FIELD NAME="imageculture" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="language" SEQUENCE="false" COMMENT="language or international"/>
@@ -117,6 +118,8 @@
         <FIELD NAME="tfpassed" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="True/false answered correctly"/>
         <FIELD NAME="timepassed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="relisten" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 after a wrong answer, until the page has been listened to again"/>
+        <FIELD NAME="tryit" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Try it on this page: 0 not opened, 1 opened, 2 worked through"/>
+        <FIELD NAME="timetryit" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When Try it was last opened or worked through"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

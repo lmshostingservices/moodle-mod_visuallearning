@@ -349,5 +349,37 @@ function xmldb_visuallearning_upgrade($oldversion) {
         }
         upgrade_mod_savepoint(true, 2026112800, 'visuallearning');
     }
+
+    if ($oldversion < 2026120800) {
+        // 1.14.0: the lesson setting "Animation type" (which Try it types the AI may use), and what each learner did
+        // with Try it on each page.
+        $fields = [
+            'visuallearning' => [
+                new xmldb_field(
+                    'animationtypes',
+                    XMLDB_TYPE_CHAR,
+                    '64',
+                    null,
+                    XMLDB_NOTNULL,
+                    null,
+                    'slider,switch,find,order',
+                    'animationpacing'
+                ),
+            ],
+            'visuallearning_progress' => [
+                new xmldb_field('tryit', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'relisten'),
+                new xmldb_field('timetryit', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'tryit'),
+            ],
+        ];
+        foreach ($fields as $tablename => $tablefields) {
+            $table = new xmldb_table($tablename);
+            foreach ($tablefields as $field) {
+                if (!$dbman->field_exists($table, $field)) {
+                    $dbman->add_field($table, $field);
+                }
+            }
+        }
+        upgrade_mod_savepoint(true, 2026120800, 'visuallearning');
+    }
     return true;
 }

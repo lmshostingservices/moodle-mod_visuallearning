@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-labelledby="t d" class="stage-all" data-stage-seconds="6" data-vl-camera-1="0 0 800 560" data-vl-camera-2="0 100 660 462" data-vl-camera-3="0 0 800 560" data-vl-try='{"find":{"prompt":"Tap the 4 hazards","done":"All 4 found. Report each one, then fix it or tag it out before anyone works here.","targets":[{"id":"guard","label":"Grinder with no guard","say":"No guard: the wheel can throw sparks and fragments at your face."},{"id":"lead","label":"Trailing power lead","say":"A trailing lead is a trip hazard and can be damaged underfoot."},{"id":"spill","label":"Oil on the floor","say":"Oil on the floor: wipe it up now, or someone will slip."},{"id":"exit","label":"Blocked fire exit","say":"Boxes block the fire exit: keep exits clear at all times."}]},"rules":[{"when":{"found":[4,null]},"say":"All 4 found.","mood":"happy","tone":"ok"}]}'>
+<title id="t">Spot the workshop hazards</title>
+<desc id="d">A fitter with a clipboard inspects a workshop. A bench grinder has no guard, a power lead trails across the floor to a drill, oil has spilled under the bench, and boxes block the fire exit.</desc>
+<style>
+text{font-family:"VL Sans","Noto Sans",system-ui,sans-serif}
+.k{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#6a737b}
+.n{font-size:14px;font-weight:600;fill:#1d2125}
+.card{fill:#fff;stroke:#dee2e6}
+.ti{font-size:24px;font-weight:700;fill:#1d2125;letter-spacing:-.02em}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#0f6cbf}
+</style>
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#dfe6ee"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#b6c2d1"/></linearGradient>
+<radialGradient id="oil" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#78716c"/><stop offset=".6" stop-color="#44403c" stop-opacity=".9"/><stop offset="1" stop-color="#1c1917" stop-opacity=".75"/></radialGradient>
+<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1d2125" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1d2125" flood-opacity=".09"/></filter>
+<g id="box"><rect width="50" height="36" rx="2" fill="#c08a4b"/><rect x="19" width="12" height="36" fill="#d9a066" opacity=".6"/></g>
+</defs>
+<rect width="800" height="330" fill="url(#wall)"/>
+<rect y="330" width="800" height="230" fill="url(#floor)"/>
+<path d="M0 330H800" stroke="#94a3b8" stroke-width="2"/>
+<text class="eb" x="32" y="52">WORKSHOP SAFETY</text>
+<text class="ti" x="32" y="82">Spot the workshop hazards</text>
+<!-- Fire exit -->
+<rect x="660" y="160" width="100" height="170" rx="4" fill="#16a34a" stroke="#14532d" stroke-width="3"/>
+<rect x="676" y="130" width="68" height="22" rx="4" fill="#16a34a"/><text x="710" y="146" text-anchor="middle" style="font-size:11px;font-weight:800;fill:#fff">EXIT</text>
+<rect x="672" y="240" width="76" height="8" rx="4" fill="#d1d5db"/>
+<g data-vl-find="exit"><rect x="640" y="250" width="140" height="84" fill="#fff" opacity="0"/><use href="#box" x="648" y="294"/><use href="#box" x="702" y="294"/><use href="#box" x="676" y="258"/></g>
+<!-- Bench and grinder -->
+<rect x="96" y="250" width="260" height="16" rx="3" fill="#92400e"/>
+<rect x="110" y="266" width="14" height="64" fill="#78350f"/><rect x="328" y="266" width="14" height="64" fill="#78350f"/>
+<g data-vl-find="guard">
+<rect x="140" y="196" width="104" height="60" fill="#fff" opacity="0"/>
+<rect x="170" y="226" width="44" height="24" rx="4" fill="#334155"/>
+<circle cx="160" cy="222" r="20" fill="#9ca3af" stroke="#475569" stroke-width="3"/><circle cx="160" cy="222" r="5" fill="#475569"/>
+<circle cx="224" cy="222" r="20" fill="#9ca3af" stroke="#475569" stroke-width="3"/><circle cx="224" cy="222" r="5" fill="#475569"/>
+<path d="M210 204a22 22 0 0 1 36 12" fill="none" stroke="#475569" stroke-width="6"/>
+<g data-vl-fx="sparks" transform="translate(146 230)" data-vl-show="1"></g>
+</g>
+<!-- Drill and trailing lead -->
+<rect x="40" y="290" width="30" height="20" rx="3" fill="#f8fafc" stroke="#94a3b8"/><circle cx="50" cy="300" r="2.5" fill="#334155"/><circle cx="60" cy="300" r="2.5" fill="#334155"/>
+<g data-vl-find="lead"><path d="M55 304C70 360 180 370 300 352S430 340 470 356" fill="none" stroke="#fff" stroke-opacity="0" stroke-width="30" stroke-linecap="round"/><path d="M55 304C70 360 180 370 300 352S430 340 470 356" fill="none" stroke="#f97316" stroke-width="5" stroke-linecap="round"/><rect x="462" y="344" width="36" height="22" rx="5" fill="#facc15" stroke="#a16207" stroke-width="2"/><rect x="494" y="350" width="18" height="10" rx="2" fill="#334155"/></g>
+<!-- Oil spill -->
+<path d="M200 266v10M206 266v6" stroke="#44403c" stroke-width="3" stroke-linecap="round"/>
+<g data-vl-find="spill"><ellipse cx="250" cy="376" rx="76" ry="22" fill="#fff" opacity="0"/><ellipse cx="250" cy="376" rx="70" ry="16" fill="url(#oil)"/><ellipse cx="230" cy="372" rx="18" ry="3.5" fill="#fff" opacity=".35"/></g>
+<!-- Fitter -->
+<g data-vl-actor="worker" data-vl-hold="clipboard" data-vl-pos-0="880 380" data-vl-pos-1="560 380" data-vl-pos-2="560 380" data-vl-pos-3="560 380" data-vl-face="left" data-vl-pose-1="walk inspect" data-vl-pose-2="think" data-vl-pose-3="point" data-vl-at="0 .45" data-vl-mood-1="focus" data-vl-mood-2="worried" data-vl-mood-3="focus"></g>
+<!-- Reward in try it -->
+<g data-vl-try-only="1" data-vl-when="found:4.."><rect x="520" y="36" width="248" height="44" rx="22" fill="#ebf2ea" stroke="#357a32" stroke-width="2"/><text x="644" y="64" text-anchor="middle" style="font-size:15px;font-weight:800;fill:#153114">All 4 hazards reported</text></g>
+<!-- Cards (narration only) -->
+<g data-vl-narration-only="1" data-vl-show="1" data-vl-hide="2" data-vl-at=".5 .7"><rect class="card" x="320" y="420" width="290" height="52" rx="10" filter="url(#cs)"/><text class="k" x="334" y="440">BEFORE WORK</text><text class="n" x="334" y="460">Walk the area and look around</text></g>
+<g data-vl-narration-only="1" data-vl-show="2" data-vl-hide="3" data-vl-at=".4 .6"><rect class="card" x="320" y="420" width="290" height="52" rx="10" filter="url(#cs)"/><text class="k" x="334" y="440">ASK YOURSELF</text><text class="n" x="334" y="460">What could hurt someone here?</text></g>
+<g data-vl-narration-only="1" data-vl-show="3" data-vl-at=".4 .6"><rect class="card" x="320" y="420" width="290" height="52" rx="10" filter="url(#cs)"/><text class="k" x="334" y="440">THEN</text><text class="n" x="334" y="460">Report it, fix it or tag it out</text></g>
+</svg>

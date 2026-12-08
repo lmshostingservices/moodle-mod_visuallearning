@@ -736,6 +736,19 @@ class media {
     }
 
     /**
+     * Replaces a stored scene's content in place (same name, so it still counts as made from the same inputs), for a
+     * change a teacher makes to an already cleaned scene (1.14.0: taking Try it off a page).
+     *
+     * @param \context $context
+     * @param int $pageid
+     * @param string $name the scene's file name
+     * @param string $svg the changed scene, already clean
+     */
+    public static function replace_svg(\context $context, int $pageid, string $name, string $svg): void {
+        self::save($context, self::AREA_SVG, $pageid, $name, $svg, 'image/svg+xml');
+    }
+
+    /**
      * Whether teachers' own HTML may be shown in place of page pictures on this site.
      *
      * @return bool

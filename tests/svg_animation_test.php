@@ -432,4 +432,85 @@ final class svg_animation_test extends \advanced_testcase {
         $this->assertStringContainsString('data-vl-bind="carbs:x2:0=271,100=409"', $clean);
         $this->assertStringContainsString('&quot;controls&quot;', $clean);
     }
+
+    /**
+     * Try it kinds (1.14.0): switches, tap to find and put in order are rebuilt from their allowed fields only.
+     */
+    public function test_tryit_kinds_are_cleaned(): void {
+        $switch = json_decode((string)svg_sanitiser::clean_try(json_encode(['controls' => [
+            ['id' => 'iso', 'type' => 'switch', 'label' => 'Isolator', 'value' => 1, 'off' => 'Live', 'on' => '<b>Isolated</b>',
+                'min' => -9, 'max' => 99],
+        ], 'rules' => [['when' => ['iso' => [1, 1]], 'say' => 'Safe to work.', 'tone' => 'ok']]])), true);
+        $this->assertSame('switch', $switch['controls'][0]['type']);
+        $control = $switch['controls'][0];
+        $this->assertSame([0, 1, 1], [$control['min'], $control['max'], $control['value']]);
+        $this->assertSame('Isolated', $switch['controls'][0]['on']);
+        $this->assertCount(1, $switch['rules']);
+
+        $targets = [];
+        foreach (['cord', 'spill', 'box', 'ladder', 'cable', 'sixth'] as $id) {
+            $targets[] = ['id' => $id, 'label' => ucfirst($id), 'say' => 'Found ' . $id, 'onclick' => 'x()'];
+        }
+        $find = json_decode((string)svg_sanitiser::clean_try(json_encode(['find' => ['prompt' => 'Tap the hazards',
+            'done' => 'All found', 'targets' => $targets], 'rules' => [
+                ['when' => ['found' => [5, null]], 'say' => 'Well spotted.'],
+                ['when' => ['temp' => [0, 1]], 'say' => 'Not a find value.'],
+            ]])), true);
+        $this->assertSame(['cord', 'spill', 'box', 'ladder', 'cable'], array_column($find['find']['targets'], 'id'));
+        $this->assertArrayNotHasKey('onclick', $find['find']['targets'][0]);
+        $this->assertCount(1, $find['rules']);
+
+        $this->assertNull(svg_sanitiser::clean_try(json_encode(['order' => ['items' => [['id' => 'a'], ['id' => 'b']]]])));
+        $order = json_decode((string)svg_sanitiser::clean_try(json_encode(['order' => ['prompt' => 'Lock out',
+            'items' => [['id' => 'stop', 'label' => 'Stop'], ['id' => 'stop', 'label' => 'Again'],
+                ['id' => 'iso', 'label' => 'Isolate'], ['id' => 'lock', 'label' => 'Lock']]]])), true);
+        $this->assertSame(['stop', 'iso', 'lock'], array_column($order['order']['items'], 'id'));
+        $this->assertNull(svg_sanitiser::clean_try('{"rules":[]}'));
+    }
+
+    /**
+     * A teacher can take Try it off a scene; everything else in it stays exactly the same.
+     */
+    public function test_tryit_can_be_taken_off(): void {
+        $try = json_encode(['find' => ['prompt' => 'Tap the hazard', 'targets' => [['id' => 'cord', 'label' => 'Cord']]]]);
+        $svg = svg_sanitiser::clean('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" data-vl-try="'
+            . htmlspecialchars($try) . '"><rect data-vl-find="cord" x="10" y="10" width="60" height="60"/></svg>', 'vls11');
+        $this->assertNotNull($svg);
+        $def = svg_sanitiser::try_of($svg);
+        $this->assertSame('Cord', $def['find']['targets'][0]['label']);
+        $this->assertSame('find', \mod_visuallearning\local\tryit::kind($def));
+        $without = svg_sanitiser::without_try($svg);
+        $this->assertNull(svg_sanitiser::try_of($without));
+        $this->assertStringContainsString('data-vl-find="cord"', $without);
+        $this->assertStringNotContainsString('data-vl-try', $without);
+    }
+
+    /**
+     * The teacher check lists every range and message learners will see, and the brief follows the lesson setting.
+     */
+    public function test_tryit_teacher_summary_and_brief(): void {
+        $this->resetAfterTest();
+        $def = json_decode((string)svg_sanitiser::clean_try(json_encode(['controls' => [
+            ['id' => 'temp', 'label' => 'Temperature', 'min' => -5, 'max' => 75, 'value' => 22, 'unit' => 'C'],
+        ], 'rules' => [
+            ['when' => ['temp' => [null, 5]], 'say' => 'Safe: cold enough.', 'tone' => 'ok'],
+            ['when' => ['temp' => [5, 60]], 'say' => 'Danger zone.', 'tone' => 'bad'],
+        ]])), true);
+        $html = \mod_visuallearning\local\tryit::summary($def);
+        $this->assertStringContainsString('Temperature', $html);
+        $this->assertStringContainsString('Safe: cold enough.', $html);
+        $this->assertStringContainsString('Danger zone.', $html);
+        $this->assertStringContainsString('5 to 60', $html);
+
+        $book = (object)['name' => 'Food safety', 'scenestyle' => null, 'animationtypes' => 'slider,switch,find,order'];
+        $this->assertStringContainsString('tap to find', implode("\n", prompt_builder::svg2_lines($book)));
+        $book->animationtypes = 'slider,order';
+        $line = prompt_builder::try_line($book);
+        $this->assertStringContainsString('Never use these kinds in this lesson: switch, find.', $line);
+        $this->assertTrue(\mod_visuallearning\local\animation_settings::shows($book, $def), 'A slider step shows.');
+        $this->assertFalse(\mod_visuallearning\local\animation_settings::shows($book, ['find' => ['targets' => []]]));
+        $book->animationtypes = '';
+        $this->assertStringContainsString('TRY IT: off', implode("\n", prompt_builder::svg2_lines($book)));
+        $this->assertFalse(\mod_visuallearning\local\animation_settings::try_it($book));
+    }
 }

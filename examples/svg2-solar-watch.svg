@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-labelledby="t d" class="stage-all" data-stage-seconds="6" data-vl-camera-1="0 20 640 448" data-vl-camera-2="160 120 560 392" data-vl-camera-3="0 0 800 560">
+<title id="t">How solar panels make power</title>
+<desc id="d">Sunlight falls on a rooftop solar panel and knocks electrons loose in its silicon cells. The electrons flow down a cable as direct current to an inverter, which turns it into alternating current for the house, and a meter counts up the power made.</desc>
+<style>
+text{font-family:"VL Sans","Noto Sans",system-ui,sans-serif}
+.k{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#6a737b}
+.n{font-size:14px;font-weight:600;fill:#1d2125}
+.card{fill:#fff;stroke:#dee2e6}
+.lead{stroke:#8f959e;stroke-width:1.4;fill:none;stroke-linecap:round}
+.pin{fill:#1d2125;stroke:#fff;stroke-width:2}
+.ti{font-size:24px;font-weight:700;fill:#1d2125;letter-spacing:-.02em}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;fill:#0f6cbf}
+</style>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbeafe"/><stop offset="1" stop-color="#f0f9ff"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fde047"/><stop offset=".7" stop-color="#facc15"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+<linearGradient id="cell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+<filter id="cs" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1d2125" flood-opacity=".08"/><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1d2125" flood-opacity=".09"/></filter>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect width="800" height="560" fill="url(#sky)"/>
+<rect y="470" width="800" height="90" fill="#bbf7d0"/><path d="M0 470H800" stroke="#4ade80" stroke-width="3"/>
+<text class="eb" x="32" y="52">SUSTAINABILITY</text>
+<text class="ti" x="32" y="82">How solar panels make power</text>
+<!-- Sun -->
+<circle cx="120" cy="150" r="54" fill="#fde047" filter="url(#glow)" opacity=".7"/>
+<circle cx="120" cy="150" r="42" fill="url(#sun)"/>
+<!-- Sunlight rays -->
+<g stroke="#f59e0b" stroke-width="4" stroke-linecap="round" fill="none">
+<path d="M160 180L270 250" data-vl-draw="1" data-vl-at=".05 .35"/>
+<path d="M150 196L240 286" data-vl-draw="1" data-vl-at=".12 .42"/>
+<path d="M170 166L300 226" data-vl-draw="1" data-vl-at=".19 .49"/>
+</g>
+<!-- House -->
+<path d="M430 300L600 190L770 300Z" fill="#b45309"/>
+<rect x="460" y="300" width="280" height="170" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<rect x="640" y="380" width="56" height="90" rx="4" fill="#92400e"/>
+<rect x="490" y="330" width="70" height="56" rx="4" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/>
+<g data-vl-show="3" data-vl-at=".45 .65"><rect x="490" y="330" width="70" height="56" rx="4" fill="#fde68a"/><circle cx="525" cy="358" r="10" fill="#facc15"/></g>
+<!-- Panel on a frame to the left of the house -->
+<g transform="translate(250 230) skewY(-12)">
+<rect width="170" height="96" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+<g fill="url(#cell)"><rect x="8" y="8" width="48" height="38"/><rect x="61" y="8" width="48" height="38"/><rect x="114" y="8" width="48" height="38"/><rect x="8" y="51" width="48" height="38"/><rect x="61" y="51" width="48" height="38"/><rect x="114" y="51" width="48" height="38"/></g>
+</g>
+<path d="M300 326V470M390 306V470" stroke="#64748b" stroke-width="6"/>
+<!-- Electrons knocked loose -->
+<g data-vl-show="1" data-vl-at=".55 .75" fill="#fff" stroke="#1d4ed8" stroke-width="2">
+<circle cx="290" cy="262" r="6" data-vl-move-2="0 0"/><circle cx="330" cy="250" r="6"/><circle cx="370" cy="244" r="6"/>
+</g>
+<g data-vl-show="1" data-vl-at=".6 .8"><path class="lead" d="M330 250L320 160"/><circle class="pin" cx="330" cy="250" r="4"/><rect class="card" x="230" y="118" width="196" height="52" rx="10" filter="url(#cs)"/><text class="k" x="244" y="138">STEP 1</text><text class="n" x="244" y="158">Light frees electrons</text></g>
+<!-- Cable: DC to the inverter -->
+<path d="M420 300V430H450" fill="none" stroke="#334155" stroke-width="6"/>
+<path d="M420 300V430H450" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="8 10" data-vl-draw="2" data-vl-at=".05 .5"/>
+<g data-vl-move-2="0 120" data-vl-at=".1 .6" data-vl-show="2"><circle cx="420" cy="306" r="6" fill="#fff" stroke="#1d4ed8" stroke-width="2"/></g>
+<rect x="450" y="400" width="80" height="56" rx="8" fill="#334155"/><text x="490" y="424" text-anchor="middle" style="font-size:11px;font-weight:800;fill:#e2e8f0">INVERTER</text>
+<text x="490" y="444" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#facc15">DC → AC</text>
+<g data-vl-show="2" data-vl-at=".55 .75"><path class="lead" d="M450 428L330 400"/><circle class="pin" cx="450" cy="428" r="4"/><rect class="card" x="170" y="374" width="190" height="52" rx="10" filter="url(#cs)"/><text class="k" x="184" y="394">STEP 2</text><text class="n" x="184" y="414">Flowing as DC current</text></g>
+<!-- AC into the house, meter counts -->
+<path d="M530 428H600V386" fill="none" stroke="#0f6cbf" stroke-width="4" data-vl-draw="3" data-vl-at=".05 .4"/>
+<g data-vl-show="3" data-vl-at=".3 .5" data-vl-pop="1">
+<rect x="560" y="220" width="200" height="64" rx="14" fill="#fff" stroke="#dee2e6" filter="url(#cs)"/>
+<text class="k" x="576" y="242">MADE TODAY</text>
+<text x="576" y="270" style="font-size:22px;font-weight:800;fill:#166534" data-vl-count="3" data-vl-from="0" data-vl-to="18.4" data-vl-decimals="1" data-vl-suffix=" kWh">18.4 kWh</text>
+</g>
+</svg>

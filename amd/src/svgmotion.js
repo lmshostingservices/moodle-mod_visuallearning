@@ -170,11 +170,21 @@ export const linear = (text, values) => {
     return total;
 };
 
+/** A short id: letters and digits, starting with a letter. */
+const ID = /^[a-z][a-z0-9]{0,15}$/i;
+
 /**
  * The try-it definition on the root, checked (labels are only ever shown as text).
  *
+ * One of three kinds (1.14.0):
+ * - "controls": one or two sliders or on/off switches ({"controls": [...]}, the 1.11.0 form);
+ * - "find": tap the shapes tagged data-vl-find ({"find": {"prompt", "done", "targets": [{id, label, say}]}}); the
+ *   learner's value "found" counts them;
+ * - "order": put steps in order ({"order": {"prompt", "done", "wrong", "items": [{id, label}]}}, items in the right
+ *   order); the learner's value "order" is how many steps are in place from the start once checked.
+ *
  * @param {SVGSVGElement} svg
- * @returns {Object|null} {controls, rules}
+ * @returns {Object|null} {kind, controls, rules, find, order}
  */
 export const parseTry = (svg) => {
     let raw;
@@ -183,21 +193,63 @@ export const parseTry = (svg) => {
     } catch (e) {
         return null;
     }
-    if (!raw || !Array.isArray(raw.controls)) {
+    if (!raw || typeof raw !== 'object') {
         return null;
     }
     const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-    const controls = raw.controls.slice(0, 8).map((c) => {
-        const min = Number(c.min);
-        const max = Number(c.max);
-        if (!c || !/^[a-z][a-z0-9]{0,15}$/i.test(String(c.id)) || !Number.isFinite(min) || !Number.isFinite(max) || max <= min) {
-            return null;
+    let kind = '';
+    let controls = [];
+    let find = null;
+    let order = null;
+    if (Array.isArray(raw.controls)) {
+        controls = raw.controls.slice(0, 8).map((c) => {
+            if (!c || !ID.test(String(c.id))) {
+                return null;
+            }
+            if (c.type === 'switch') {
+                return {id: String(c.id), type: 'switch', label: str(c.label, 40) || String(c.id), min: 0, max: 1, step: 1,
+                    value: Number(c.value) === 1 ? 1 : 0, unit: '', off: str(c.off, 16), on: str(c.on, 16)};
+            }
+            const min = Number(c.min);
+            const max = Number(c.max);
+            if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) {
+                return null;
+            }
+            const step = Number(c.step) > 0 ? Number(c.step) : (max - min) / 100;
+            const value = clamp(Number.isFinite(Number(c.value)) ? Number(c.value) : min, min, max);
+            return {id: String(c.id), type: 'slider', label: str(c.label, 40) || String(c.id), min, max, step, value,
+                unit: str(c.unit, 8)};
+        }).filter(Boolean).slice(0, 2);
+        kind = controls.length ? 'controls' : '';
+    } else if (raw.find && Array.isArray(raw.find.targets)) {
+        const seen = new Set();
+        const targets = raw.find.targets.map((t) => {
+            if (!t || !ID.test(String(t.id)) || seen.has(String(t.id))) {
+                return null;
+            }
+            seen.add(String(t.id));
+            return {id: String(t.id), label: str(t.label, 40) || String(t.id), say: str(t.say, 160)};
+        }).filter(Boolean).slice(0, 5);
+        if (targets.length) {
+            kind = 'find';
+            find = {prompt: str(raw.find.prompt, 80), done: str(raw.find.done, 160), targets};
         }
-        const step = Number(c.step) > 0 ? Number(c.step) : (max - min) / 100;
-        const value = clamp(Number.isFinite(Number(c.value)) ? Number(c.value) : min, min, max);
-        return {id: String(c.id), label: str(c.label, 40) || String(c.id), min, max, step, value, unit: str(c.unit, 8)};
-    }).filter(Boolean).slice(0, 2);
-    if (!controls.length) {
+    } else if (raw.order && Array.isArray(raw.order.items)) {
+        const seen = new Set();
+        const items = raw.order.items.map((t) => {
+            if (!t || !ID.test(String(t.id)) || seen.has(String(t.id))) {
+                return null;
+            }
+            seen.add(String(t.id));
+            return {id: String(t.id), label: str(t.label, 40) || String(t.id)};
+        }).filter(Boolean).slice(0, 5);
+        if (items.length >= 3) {
+            kind = 'order';
+            order = {prompt: str(raw.order.prompt, 80), done: str(raw.order.done, 160), wrong: str(raw.order.wrong, 160),
+                items};
+        }
+    }
+    if (!kind) {
         return null;
     }
     const rules = (Array.isArray(raw.rules) ? raw.rules : []).slice(0, 8).map((r) => {
@@ -218,7 +270,54 @@ export const parseTry = (svg) => {
         }
         return {conds, say: str(r.say, 160), mood: str(r.mood, 16), tone: ['ok', 'warn', 'bad'].includes(r.tone) ? r.tone : 'ok'};
     }).filter(Boolean);
-    return {controls, rules};
+    return {kind, controls, rules, find, order};
+};
+
+/**
+ * The learner's starting values for a try-it definition.
+ *
+ * @param {Object} def from parseTry()
+ * @returns {Object} {id: value}
+ */
+export const startValues = (def) => {
+    const values = {};
+    if (def.kind === 'find') {
+        values.found = 0;
+    } else if (def.kind === 'order') {
+        values.order = 0;
+    } else {
+        def.controls.forEach((c) => {
+            values[c.id] = c.value;
+        });
+    }
+    return values;
+};
+
+/**
+ * A first arrangement of the steps with no step in its right place: the right order rotated by about a third (a
+ * rotation moves every step), so the same lesson always starts the same way.
+ *
+ * @param {Object[]} items in the right order
+ * @returns {Object[]}
+ */
+export const shuffled = (items) => {
+    const k = Math.max(1, Math.round(items.length / 3));
+    return items.slice(k).concat(items.slice(0, k));
+};
+
+/**
+ * How many steps are in the right place, counted from the first.
+ *
+ * @param {Object[]} arranged
+ * @param {Object[]} items in the right order
+ * @returns {number}
+ */
+export const inPlace = (arranged, items) => {
+    let n = 0;
+    while (n < items.length && arranged[n] && arranged[n].id === items[n].id) {
+        n++;
+    }
+    return n;
 };
 
 /**

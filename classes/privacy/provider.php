@@ -60,6 +60,8 @@ class provider implements
                 'tfpassed' => 'privacy:metadata:progress:tfpassed',
                 'timepassed' => 'privacy:metadata:progress:timepassed',
                 'relisten' => 'privacy:metadata:progress:relisten',
+                'tryit' => 'privacy:metadata:progress:tryit',
+                'timetryit' => 'privacy:metadata:progress:timetryit',
             ],
             'privacy:metadata:progress',
         );
@@ -204,6 +206,8 @@ class provider implements
                     'questioncorrect' => transform::yesno($r->tfpassed),
                     'mustlistenagain' => transform::yesno(!empty($r->relisten)),
                     'timecorrect' => $r->timepassed ? transform::datetime($r->timepassed) : null,
+                    'tryit' => ['', 'opened', 'workedthrough'][(int)($r->tryit ?? 0)] ?? '',
+                    'timetryit' => !empty($r->timetryit) ? transform::datetime($r->timetryit) : null,
                 ];
             }
             $requests = [];
