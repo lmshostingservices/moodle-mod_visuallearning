@@ -68,7 +68,7 @@ final class picture_modes_test extends \advanced_testcase {
         $this->assertSame('single', picture_modes::clean('slideshow'));
         $this->assertSame('sequence', picture_modes::clean('sequence'));
         $this->assertSame('animated', picture_modes::clean('animated'));
-        $this->assertSame(['single', 'sequence', 'animated', 'svg'], array_keys(picture_modes::options()));
+        $this->assertSame(['single', 'sequence', 'animated', 'svg', 'explainer'], array_keys(picture_modes::options()));
     }
 
     public function test_every_sample_diagram_is_accepted_and_bad_ones_are_refused(): void {
@@ -126,7 +126,7 @@ final class picture_modes_test extends \advanced_testcase {
         $this->assertSame([], $data['pages'][0]['card_image_prompts']);
         $this->assertNull($data['pages'][0]['diagram']);
         $this->assertSame(
-            ['cardprompts' => null, 'diagram' => null, 'sceneplan' => null],
+            ['cardprompts' => null, 'diagram' => null, 'sceneplan' => null, 'explainer' => null],
             importer::picture_fields($data['pages'][0])
         );
     }
@@ -291,7 +291,7 @@ final class picture_modes_test extends \advanced_testcase {
         // The classic built-in animated diagrams are offered only to lessons that already use them.
         $this->assertArrayNotHasKey('animated', \mod_visuallearning\local\visual_styles::form_options());
         $this->assertArrayHasKey('animated', \mod_visuallearning\local\visual_styles::form_options(true));
-        $this->assertSame(['single', 'sequence', 'svg'], array_keys(picture_modes::form_options()));
+        $this->assertSame(['single', 'sequence', 'svg', 'explainer'], array_keys(picture_modes::form_options()));
         [$book] = $this->lesson(['visualstyle' => 'animated', 'picturemode' => 'sequence']);
         $this->assertSame('diagram', $book->visualstyle);
         $this->assertSame('animated', $book->picturemode);

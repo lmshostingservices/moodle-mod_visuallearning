@@ -370,6 +370,16 @@ PROMPT;
      */
     public static function picture_mode_brief(\stdClass $book, string $language): array {
         $mode = picture_modes::of($book);
+        if ($mode === picture_modes::EXPLAINER) {
+            // Only a writer that knows the mode is asked for beats; otherwise the pages are drawn from their cards.
+            if (!explainer::writer_ready()) {
+                return ['', '', '', 'nine'];
+            }
+            return [explainer::brief($language),
+                "      \"explainer\": {\"beats\": [{\"part\": \"string\", \"...\": \"see Step 6\"}, {...}, {...}]},\n",
+                ' every page has explainer.beats: exactly three beats, one per card, from the listed parts and fields only;',
+                'ten'];
+        }
         if ($mode === picture_modes::SVG) {
             $key = file_get_contents(__DIR__ . '/../../schema/scene-plan-output.txt');
             $check = file_get_contents(__DIR__ . '/../../schema/scene-plan-checks.txt');

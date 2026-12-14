@@ -212,6 +212,19 @@ class page_form extends \moodleform {
             $mform->addHelpButton('diagram', 'diagramspec', 'mod_visuallearning');
         }
 
+        // Motion Explainer (1.16.0): the page's three beats (JSON), checked when saved; empty draws them from the cards.
+        if ($mode === \mod_visuallearning\local\picture_modes::EXPLAINER) {
+            $mform->addElement(
+                'textarea',
+                'explainer',
+                get_string('explainerbeats', 'mod_visuallearning'),
+                ['rows' => 12, 'cols' => 70, 'style' => 'width:100%;font-family:monospace']
+            );
+            // phpcs:ignore moodle.Commenting.InlineComment.NotCapital,moodle.Files.LineLength -- Release desk marker must stay on the next line.
+            $mform->setType('explainer', PARAM_RAW); // pipeline-ignore: PARAM_RAW — JSON rebuilt from an allowlist by explainer::clean() during validation and save.
+            $mform->addHelpButton('explainer', 'explainerbeats', 'mod_visuallearning');
+        }
+
         // Animated diagram: drawn by Claude through LMS Labs (step 3) from the cards and this optional plan.
         if ($mode === \mod_visuallearning\local\picture_modes::SVG) {
             $mform->addElement(
@@ -251,6 +264,12 @@ class page_form extends \moodleform {
         }
         if (trim((string)($data['diagram'] ?? '')) !== '' && \mod_visuallearning\local\diagram::clean($data['diagram']) === null) {
             $errors['diagram'] = get_string('diagramspec_invalid', 'mod_visuallearning');
+        }
+        if (
+            trim((string)($data['explainer'] ?? '')) !== ''
+                && \mod_visuallearning\local\explainer::clean($data['explainer']) === null
+        ) {
+            $errors['explainer'] = get_string('explainerbeats_invalid', 'mod_visuallearning');
         }
         if (
             empty($data['noscene']) && trim((string)($data['sceneplan'] ?? '')) !== ''

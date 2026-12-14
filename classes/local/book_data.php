@@ -72,6 +72,10 @@ class book_data {
                 // Cleaned and scoped when it was saved; shown inline so the player can stage and time it.
                 $diagram = ['type' => 'svg_scene', 'svg' => $svgfile->get_content()];
             }
+            if ($mode === picture_modes::EXPLAINER) {
+                // Motion Explainer: one beat per card, drawn by the player; nothing is bought for it.
+                $diagram = explainer::payload($book, $page);
+            }
             if ($htmlfile = media::html_file($context, (int)$page->id)) {
                 // The teacher's own HTML replaces the picture (and any animation) in the page figure. The picture is
                 // still used for the recap, the cover and the downloads.
@@ -170,6 +174,8 @@ class book_data {
 
         return [
             'cmid' => (int)$cm->id,
+            // The Motion Explainer icon set, sent once (pages name their icons by key).
+            'explainericons' => $mode === picture_modes::EXPLAINER ? explainer::icons() : null,
             'animationsettings' => animation_settings::values($book) + [
                 'allowcomplexmotion' => animation_settings::allow_complex_motion($book),
                 'trytypes' => animation_settings::try_types($book),

@@ -37,6 +37,7 @@ import * as Diagrams from 'mod_visuallearning/diagrams';
 import * as Scenes from 'mod_visuallearning/scene';
 import * as SvgScenes from 'mod_visuallearning/svgscene';
 import * as HtmlEmbed from 'mod_visuallearning/htmlembed';
+import * as Explainer from 'mod_visuallearning/explainer';
 
 const HEARTBEAT_MS = 15000;
 const WORDS_PER_SECOND = 2.6;
@@ -1526,9 +1527,12 @@ class Player {
             box.className = 'pb-diagram';
             figure.appendChild(box);
         }
-        const renderers = {'animated_scene': Scenes, 'svg_scene': SvgScenes, 'html_embed': HtmlEmbed};
+        const renderers = {'animated_scene': Scenes, 'svg_scene': SvgScenes, 'html_embed': HtmlEmbed, 'explainer': Explainer};
         const renderer = renderers[page.diagram.type] || Diagrams;
-        this.diagram = renderer.render(box, page.diagram, {
+        // Motion Explainer pages name their icons by key; the lesson sends the icon set once.
+        const spec = page.diagram.type === 'explainer'
+            ? Object.assign({}, page.diagram, {icons: this.data.explainericons || {}}) : page.diagram;
+        this.diagram = renderer.render(box, spec, {
             label: this.str('diagramlabel', page.alt || page.title),
             pacing: (this.data.animationsettings || {}).animationpacing || 'normal',
             allowComplex: !!(this.data.animationsettings || {}).allowcomplexmotion,
@@ -1757,8 +1761,9 @@ class Player {
                 el.classList.add('has-picture');
                 el.addEventListener('click', () => this.showCard(i));
             }
-            if (page.diagram && (page.diagram.type === 'svg_scene' || page.diagram.type === 'html_embed')) {
-                // Tapping a card shows its part of the scene at normal speed (or tells the teacher's HTML to).
+            if (page.diagram && ['svg_scene', 'html_embed', 'explainer'].includes(page.diagram.type)) {
+                // Tapping a card shows its part of the scene at normal speed (or tells the teacher's HTML to), or its
+                // Motion Explainer beat.
                 el.classList.add('has-picture');
                 el.setAttribute('role', 'button');
                 el.setAttribute('tabindex', '0');

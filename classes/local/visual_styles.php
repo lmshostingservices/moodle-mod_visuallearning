@@ -203,7 +203,9 @@ class visual_styles {
             return;
         }
         if (property_exists($data, 'animate')) {
-            if (!empty($data->animate)) {
+            if ((int)$data->animate === 2) {
+                $data->picturemode = picture_modes::EXPLAINER;
+            } else if (!empty($data->animate)) {
                 $data->picturemode = picture_modes::SVG;
             } else {
                 $data->picturemode = !empty($data->cardpictures) ? picture_modes::SEQUENCE : picture_modes::SINGLE;

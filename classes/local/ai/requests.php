@@ -381,6 +381,10 @@ class requests {
             // The scene engine is not live on LMS Labs yet: ask for the classic animated diagrams instead (below)
             // rather than blocking the lesson.
         }
+        if ($mode === \mod_visuallearning\local\picture_modes::EXPLAINER) {
+            // Motion Explainer (1.16.0): the beats come with the pages, so only a server that writes them is told.
+            return in_array($mode, lmslabs::draft_picture_modes(), true) ? ['pictureMode' => $mode] : [];
+        }
         if ($mode === \mod_visuallearning\local\picture_modes::SVG) {
             // Older servers can still write cards; send svg only after explicit draft capability discovery.
             return in_array($mode, lmslabs::draft_picture_modes(), true) ? ['pictureMode' => $mode] : [];

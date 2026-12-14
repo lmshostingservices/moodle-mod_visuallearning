@@ -216,6 +216,18 @@ function visuallearning_clean_instance_data(stdClass $data): void {
         $data->callouts = empty($data->callouts) ? 0 : 1;
     }
     \mod_visuallearning\local\visual_styles::apply_choice($data);
+    // Motion Explainer look (1.16.0): the form's accent choice becomes one colour ('' = the site's own).
+    if (property_exists($data, 'accentchoice')) {
+        $data->accentcolor = $data->accentchoice === 'custom'
+            ? \mod_visuallearning\local\explainer::clean_colour($data->accentcustom ?? '')
+            : \mod_visuallearning\local\explainer::clean_colour($data->accentchoice);
+    }
+    if (property_exists($data, 'accentcolor')) {
+        $data->accentcolor = \mod_visuallearning\local\explainer::clean_colour($data->accentcolor);
+    }
+    if (property_exists($data, 'stagestyle')) {
+        $data->stagestyle = \mod_visuallearning\local\explainer::clean_stage($data->stagestyle);
+    }
     $data->visualstyle = \mod_visuallearning\local\visual_styles::clean($data->visualstyle ?? null);
     $data->learnerlevel = \mod_visuallearning\local\learner_levels::clean($data->learnerlevel ?? null);
     $data->picturemode = \mod_visuallearning\local\picture_modes::clean($data->picturemode ?? null);
@@ -792,4 +804,23 @@ function visuallearning_format_duration(int $secs): string {
     $m = intdiv($secs % 3600, 60);
     $s = $secs % 60;
     return $h ? sprintf('%d:%02d:%02d', $h, $m, $s) : sprintf('%d:%02d', $m, $s);
+}
+
+/**
+ * The "Animation" choice of a lesson, as one phrase for the pages overview.
+ *
+ * @param string $mode picture mode
+ * @return string
+ */
+function visuallearning_animation_summary(string $mode): string {
+    switch ($mode) {
+        case \mod_visuallearning\local\picture_modes::ANIMATED:
+            return get_string('visualstyle_animated', 'mod_visuallearning');
+        case \mod_visuallearning\local\picture_modes::SVG:
+            return get_string('animate_on', 'mod_visuallearning');
+        case \mod_visuallearning\local\picture_modes::EXPLAINER:
+            return get_string('animate_explainer', 'mod_visuallearning');
+        default:
+            return get_string('animate_off', 'mod_visuallearning');
+    }
 }

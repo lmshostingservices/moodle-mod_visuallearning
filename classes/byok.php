@@ -391,7 +391,7 @@ class byok {
             'animations' => ['credits' => 6, 'contracts' => ['svg-1', 'svg-2', 'svg-3']],
             'imageFields' => ['teachingApproach'],
             'teachingApproaches' => ['story', 'science'],
-            'draftPictureModes' => ['single', 'sequence', 'animated', 'svg'],
+            'draftPictureModes' => ['single', 'sequence', 'animated', 'svg', 'explainer'],
             'visualStyles' => engine::IMAGE_STYLES,
             'animatedSceneVersions' => ['1.0', '1.1'],
             'animationModes' => ['automatic', 'animated', 'static'],

@@ -411,5 +411,27 @@ function xmldb_visuallearning_upgrade($oldversion) {
         $rs->close();
         upgrade_mod_savepoint(true, 2026120900, 'visuallearning');
     }
+
+    if ($oldversion < 2026121400) {
+        // 1.16.0: Motion Explainer. Each page keeps its beats; each lesson keeps its stage and accent colour.
+        $fields = [
+            'visuallearning' => [
+                new xmldb_field('accentcolor', XMLDB_TYPE_CHAR, '7', null, null, null, null, 'animationtypes'),
+                new xmldb_field('stagestyle', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL, null, 'white', 'accentcolor'),
+            ],
+            'visuallearning_pages' => [
+                new xmldb_field('explainer', XMLDB_TYPE_TEXT, null, null, null, null, null, 'sceneplan'),
+            ],
+        ];
+        foreach ($fields as $tablename => $tablefields) {
+            $table = new xmldb_table($tablename);
+            foreach ($tablefields as $field) {
+                if (!$dbman->field_exists($table, $field)) {
+                    $dbman->add_field($table, $field);
+                }
+            }
+        }
+        upgrade_mod_savepoint(true, 2026121400, 'visuallearning');
+    }
     return true;
 }

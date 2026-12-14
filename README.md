@@ -47,6 +47,29 @@ Animated diagrams are drawn by Claude, as SVG.
   the real thing does.
 - Every SVG is cleaned by the plugin's safety filter before it is saved or shown.
 
+## Motion Explainer (1.16.0)
+
+A third choice under **Animation**, beside Still pictures and Animated diagrams. Each page becomes a short animated
+infographic, in the style of explainer videos: while each card is read, one **beat** plays on a 16:9 stage beside the
+three cards. It suits general topics where a diagram has nothing physical to draw: how the economy works, teamwork,
+leadership, communication, projects, compliance.
+
+- **61 parts** to choose from: words (title, spotlight, quote, headline, chips, mystery reveal, scenario, definition,
+  myth or fact, word by word, warning sign), people (crowd, two sides, conversation, network, overlap, many or one,
+  persona, org chart), numbers (big number, stat tiles, bars, line, donut, gauge, meters, trend, funnel, titled stat
+  cards, out of 100, then and now, stacked bar, ranking, coin stacks), compare (this or that, balance scale, pros and
+  cons, 2×2 matrix, price tag, transfer, before and after, table, spectrum, gap), process (flow, timeline, cycle,
+  stairs, dominoes, checklist, numbered steps, calendar, road map, gears, decision tree, bullseye) and structure
+  (pyramid, icon cards, iceberg, pillars, puzzle).
+- **Costs nothing extra.** The page writer adds three beats to each page in the same request. The beats are plain
+  JSON checked against an allowlist; the AI writes no drawing and no code.
+- **Never empty.** A page without written beats (an earlier lesson, or a writer that does not yet know the mode) gets
+  plain beats made from its own title and cards. Teachers can edit each page's beats (Build the lesson > edit page).
+- **Your colours.** The accent is this Moodle site's own primary colour by default; teachers can pick a preset or any
+  colour. Colours too light to read on white are darkened automatically. Stage: White (default), Soft blue, Mist or
+  Night.
+- Moodle Design System look (Noto Sans, MDS colours, Font Awesome 6.7.2 icons); respects "reduce motion".
+
 ## Animation type: watch it, then try it (1.14.0, Do the steps 1.15.0)
 
 Every animated page plays as a narrated animation, one stage per card. Once the page has been heard, learners can get

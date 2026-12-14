@@ -71,6 +71,7 @@ class restore_visuallearning_activity_structure_step extends restore_activity_st
         global $DB;
         $data = (object)$data;
         $data->sceneplan = \mod_visuallearning\local\scene_plan::json($data->sceneplan ?? null);
+        $data->explainer = \mod_visuallearning\local\explainer::json($data->explainer ?? null);
         $oldid = $data->id;
         $data->visuallearningid = $this->get_new_parentid('visuallearning');
         foreach (['imagestatus', 'audiostatus'] as $field) {

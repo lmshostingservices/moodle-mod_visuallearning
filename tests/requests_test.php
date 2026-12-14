@@ -87,6 +87,7 @@ final class requests_test extends \advanced_testcase {
                     'aspectRatios' => $this->caps['images']['aspectRatios'] ?? ['4:3'],
                     'pictureModes' => $this->caps['images']['pictureModes'] ?? null,
                     'draftPictureModes' => $this->caps['pages']['draftPictureModes'] ?? null,
+                    'writerBrief' => $this->caps['pages']['writerBrief'] ?? null,
                     'imageFields' => $this->caps['images']['imageFields'] ?? null,
                     'learnerLevels' => $this->caps['pages']['learnerLevels'] ?? null,
                     'cardPictures' => isset($this->caps['images']['cardCredits'])
@@ -937,6 +938,22 @@ final class requests_test extends \advanced_testcase {
         $this->assertSame('animated', requests::write_body($book)['pictureMode']);
         $book->picturemode = 'single';
         $this->assertArrayNotHasKey('pictureMode', requests::write_body($book));
+    }
+
+    public function test_motion_explainer_beats_are_asked_for_only_when_lms_labs_writes_them(): void {
+        [$book] = $this->book(0, ['sourcecontent' => 'Teams work better with trust.', 'picturemode' => 'explainer']);
+        $this->caps['pages']['writerBrief'] = true;
+        \cache::make('mod_visuallearning', 'capabilities')->purge();
+        $body = requests::write_body($book);
+        $this->assertArrayNotHasKey('pictureMode', $body);
+        $this->assertStringNotContainsString('MOTION EXPLAINER', $body['writerBrief']);
+        $this->caps['pages']['draftPictureModes'] = ['single', 'svg', 'explainer'];
+        \cache::make('mod_visuallearning', 'capabilities')->purge();
+        $body = requests::write_body($book);
+        $this->assertSame('explainer', $body['pictureMode']);
+        $this->assertStringContainsString('STEP 6 - MOTION EXPLAINER', $body['writerBrief']);
+        $this->assertStringContainsString('"part":"bignum"', $body['writerBrief']);
+        $this->assertStringContainsString('"explainer": {"beats"', $body['writerBrief']);
     }
 
     public function test_scientific_pictures_say_what_they_are_for_once_lms_labs_routes_them(): void {

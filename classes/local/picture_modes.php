@@ -45,8 +45,11 @@ class picture_modes {
     /** @var string One AI-drawn animated SVG scene per page, staged card by card. */
     public const SVG = 'svg';
 
+    /** @var string Motion Explainer: kinetic-infographic beats drawn by the lesson, one per card (1.16.0). */
+    public const EXPLAINER = 'explainer';
+
     /** @var string[] Every mode, in the order teachers see them. */
-    public const MODES = [self::SINGLE, self::SEQUENCE, self::ANIMATED, self::SVG];
+    public const MODES = [self::SINGLE, self::SEQUENCE, self::ANIMATED, self::SVG, self::EXPLAINER];
 
     /** @var int Pictures in a sequence: one per card. */
     public const CARDS = 3;
@@ -96,7 +99,7 @@ class picture_modes {
      * @return array
      */
     public static function form_options(): array {
-        return array_intersect_key(self::options(), [self::SINGLE => 1, self::SEQUENCE => 1, self::SVG => 1]);
+        return array_intersect_key(self::options(), [self::SINGLE => 1, self::SEQUENCE => 1, self::SVG => 1, self::EXPLAINER => 1]);
     }
 
     /**

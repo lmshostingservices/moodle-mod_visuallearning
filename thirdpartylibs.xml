@@ -22,4 +22,15 @@
       <copyright>2022 The Noto Project Authors</copyright>
     </copyrights>
   </library>
+  <library>
+    <location>schema/explainer-icons.json</location>
+    <name>Font Awesome Free icons (solid; path data for the Motion Explainer icon set)</name>
+    <version>6.7.2</version>
+    <license>CC BY 4.0</license>
+    <licenseversion>4.0</licenseversion>
+    <repository>https://github.com/FortAwesome/Font-Awesome</repository>
+    <copyrights>
+      <copyright>2024 Fonticons, Inc.</copyright>
+    </copyrights>
+  </library>
 </libraries>

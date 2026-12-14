@@ -144,7 +144,7 @@ class mod_visuallearning_mod_form extends moodleform_mod {
         return el ? el.value : '';
     };
     var update = function () {
-        note.hidden = !(value('animate') === '1' && value('visualstyle') !== 'animated');
+        note.hidden = !(['1', '2'].indexOf(value('animate')) >= 0 && value('visualstyle') !== 'animated');
         note.style.display = note.hidden ? 'none' : '';
     };
     form.addEventListener('change', update);
@@ -158,9 +158,40 @@ JS
                 'desc' => get_string('animate_off_card', 'mod_visuallearning')],
             1 => ['title' => get_string('animate_on', 'mod_visuallearning'), 'image' => 'motion-on',
                 'desc' => get_string('animate_on_card', 'mod_visuallearning')],
-        ], ($config->defaultpicturemode ?? '') === $modes::SVG ? 1 : 0, 'animate');
+            2 => ['title' => get_string('animate_explainer', 'mod_visuallearning'), 'image' => 'motion-explainer',
+                'desc' => get_string('animate_explainer_card', 'mod_visuallearning')],
+        ], self::default_animate((string)($config->defaultpicturemode ?? '')), 'animate');
         $mform->setType('animate', PARAM_INT);
         $mform->hideIf('vlcards_animate', 'visualstyle', 'eq', $styles::ANIMATED);
+
+        // Motion Explainer look (1.16.0): the stage behind the beats, and the accent colour (the site's own by default).
+        $stages = [];
+        foreach (\mod_visuallearning\local\explainer::STAGES as $stage) {
+            $stages[$stage] = ['title' => get_string('stagestyle_' . $stage, 'mod_visuallearning'), 'image' => 'stage-' . $stage,
+                'desc' => get_string('stagestyle_' . $stage . '_card', 'mod_visuallearning')];
+        }
+        $cards::add($mform, 'stagestyle', get_string('stagestyle', 'mod_visuallearning'), $stages, 'white', 'stagestyle');
+        $mform->setType('stagestyle', PARAM_ALPHA);
+        $mform->hideIf('vlcards_stagestyle', 'animate', 'neq', 2);
+        $site = \mod_visuallearning\local\explainer::site_colour();
+        $accents = ['' => get_string('accent_site', 'mod_visuallearning', $site)];
+        foreach (\mod_visuallearning\local\explainer::PRESETS as $i => $hex) {
+            $accents[$hex] = get_string('accent_preset' . $i, 'mod_visuallearning') . ' (' . $hex . ')';
+        }
+        $accents['custom'] = get_string('accent_custom', 'mod_visuallearning');
+        $mform->addElement('select', 'accentchoice', get_string('accentcolor', 'mod_visuallearning'), $accents);
+        $mform->addHelpButton('accentchoice', 'accentcolor', 'mod_visuallearning');
+        $mform->hideIf('accentchoice', 'animate', 'neq', 2);
+        $mform->addElement(
+            'text',
+            'accentcustom',
+            get_string('accentcustom', 'mod_visuallearning'),
+            ['size' => 9, 'maxlength' => 7, 'placeholder' => '#e4572e']
+        );
+        $mform->setType('accentcustom', PARAM_TEXT);
+        $mform->addHelpButton('accentcustom', 'accentcustom', 'mod_visuallearning');
+        $mform->hideIf('accentcustom', 'animate', 'neq', 2);
+        $mform->hideIf('accentcustom', 'accentchoice', 'neq', 'custom');
 
         $cards::add($mform, 'callouts', get_string('callouts', 'mod_visuallearning'), [
             0 => ['title' => get_string('callouts_off', 'mod_visuallearning'), 'image' => 'words-off',
@@ -464,7 +495,15 @@ JS
     public function data_preprocessing(&$defaultvalues) {
         // The stored picture mode becomes the form's simple choices.
         $mode = (string)($defaultvalues['picturemode'] ?? '');
-        $defaultvalues['animate'] = $mode === \mod_visuallearning\local\picture_modes::SVG ? 1 : 0;
+        $defaultvalues['animate'] = self::default_animate($mode);
+        // The accent colour: the site's (empty), a preset, or the teacher's own.
+        $accent = \mod_visuallearning\local\explainer::clean_colour($defaultvalues['accentcolor'] ?? '');
+        if ($accent === '' || in_array($accent, \mod_visuallearning\local\explainer::PRESETS, true)) {
+            $defaultvalues['accentchoice'] = $accent;
+        } else {
+            $defaultvalues['accentchoice'] = 'custom';
+            $defaultvalues['accentcustom'] = $accent;
+        }
         $defaultvalues['cardpictures'] = $mode === \mod_visuallearning\local\picture_modes::SEQUENCE ? 1 : 0;
         if ($mode === \mod_visuallearning\local\picture_modes::ANIMATED) {
             $defaultvalues['visualstyle'] = \mod_visuallearning\local\visual_styles::ANIMATED;
@@ -513,6 +552,12 @@ JS
         $total = 300; // The labels of the lines added to the content.
         foreach (['sourcecontent', 'aiinstructions', 'objectives', 'priorknowledge', 'unitcode'] as $field) {
             $total += \core_text::strlen(trim((string)($data[$field] ?? '')));
+        }
+        if (
+            (int)($data['animate'] ?? 0) === 2 && ($data['accentchoice'] ?? '') === 'custom'
+                && \mod_visuallearning\local\explainer::clean_colour($data['accentcustom'] ?? '') === ''
+        ) {
+            $errors['accentcustom'] = get_string('accentcustom_invalid', 'mod_visuallearning');
         }
         if ($total > \mod_visuallearning\local\ai\lmslabs::MAX_CONTENT) {
             $errors['aiinstructions'] = get_string(
@@ -615,6 +660,19 @@ JS
         if ($mform->elementExists('enablequiz')) {
             $mform->disabledIf('outcomerating', 'enablequiz', 'notchecked');
         }
+    }
+
+    /**
+     * The "Animation" choice for a picture mode: 0 still pictures, 1 animated diagrams, 2 Motion Explainer.
+     *
+     * @param string $mode
+     * @return int
+     */
+    protected static function default_animate(string $mode): int {
+        if ($mode === \mod_visuallearning\local\picture_modes::EXPLAINER) {
+            return 2;
+        }
+        return $mode === \mod_visuallearning\local\picture_modes::SVG ? 1 : 0;
     }
 
     /**

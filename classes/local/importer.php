@@ -78,6 +78,7 @@ class importer {
             'cardprompts' => count($cards) === picture_modes::CARDS ? json_encode($cards, JSON_UNESCAPED_UNICODE) : null,
             'diagram' => is_array($diagram) ? diagram::json($diagram) : null,
             'sceneplan' => scene_plan::json($page['scene_plan'] ?? null),
+            'explainer' => explainer::json($page['explainer'] ?? null),
         ];
     }
 
@@ -150,6 +151,8 @@ class importer {
                 'scene_plan' => array_key_exists('scene', $p)
                     ? ($p['scene'] === null ? scene_plan::NONE : scene_plan::clean($p['scene']))
                     : scene_plan::clean($p['scene_plan'] ?? null),
+                // Motion Explainer beats (1.16.0); a page without usable beats is drawn from its own cards.
+                'explainer' => explainer::clean($p['explainer'] ?? null),
             ];
             if ((!empty($p['scene']) || !empty($p['scene_plan'])) && $page['scene_plan'] === null) {
                 // A plan that cannot be used is left out: the scene is drawn from the cards alone.

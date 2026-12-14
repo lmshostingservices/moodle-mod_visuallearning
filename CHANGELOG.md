@@ -2,6 +2,32 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.16.0] - 2026-12-14
+
+Version 2026121400. **Motion Explainer**: a new way to show each page, as a short animated infographic in the style of
+explainer videos. Upgrade step 2026121400 adds three fields; settings and data are kept.
+
+### Motion Explainer (new)
+- A third choice under Animation, beside Still pictures and Animated diagrams. While each card is read, one beat plays
+  on a 16:9 stage beside the three cards: a number that counts up, people who change sides, a balance that tips, a road
+  map, an iceberg, a decision tree and 61 parts in all (words, people, numbers, compare, process, structure).
+- Made for general topics where a diagram has nothing physical to draw: how the economy works, teamwork, leadership,
+  communication, projects, compliance.
+- The page writer adds three beats to each page in the same request, so Motion Explainer costs nothing extra. The beats
+  are plain JSON checked against an allowlist (`classes/local/explainer.php`); the AI writes no drawing and no code, and
+  the player escapes every word again before drawing it.
+- A page without written beats (an earlier lesson, or a writer that does not yet know the mode) gets plain beats made
+  from its own title and cards, so the stage is never empty. Teachers can edit each page's beats as JSON.
+- Accent colour: this Moodle site's own primary colour by default, a preset, or any colour the teacher chooses. A colour
+  too light to read on white is darkened, and text on it is white or ink, whichever reads.
+- Stage: White (default), Soft blue, Mist or Night.
+- Styled to the Moodle Design System (Noto Sans, MDS colours, Font Awesome 6.7.2 icons); respects reduced motion.
+
+### For LMS Labs
+- The writer brief asks for beats only when LMS Labs lists `explainer` in `draftPictureModes` (or the site's own AI
+  writes the pages). Until then lessons are written as usual and every page is drawn from its cards.
+- New files: `schema/explainer-parts.txt` (the parts and their fields) and `schema/explainer-icons.json` (icon keys).
+
 ## [1.15.0] - 2026-12-08
 
 Version 2026120900. Every Try it type now makes the scene react: **Do the steps** is new, and **Tap to find** reacts to

@@ -230,6 +230,10 @@ if ($action === 'edit' || $action === 'add') {
         if (property_exists($data, 'diagram')) {
             $record->diagram = \mod_visuallearning\local\diagram::json($data->diagram);
         }
+        if (property_exists($data, 'explainer')) {
+            // Motion Explainer beats: empty means "draw it from the cards".
+            $record->explainer = \mod_visuallearning\local\explainer::json($data->explainer);
+        }
         if (property_exists($data, 'sceneplan')) {
             $record->sceneplan = !empty($data->noscene) ? \mod_visuallearning\local\scene_plan::NONE
                 : \mod_visuallearning\local\scene_plan::json($data->sceneplan);
@@ -258,6 +262,7 @@ if ($action === 'edit' || $action === 'add') {
                 'card_image_prompts' => json_decode((string)($record->cardprompts ?? ''), true) ?: [],
                 'diagram' => \mod_visuallearning\local\diagram::clean($record->diagram ?? null),
                 'scene_plan' => \mod_visuallearning\local\scene_plan::clean($record->sceneplan ?? null),
+                'explainer' => \mod_visuallearning\local\explainer::clean($record->explainer ?? null),
             ]]];
             $summary = requests::quote($book, (int)$USER->id, [[
                 'operation' => requests::IMPORT,
@@ -292,6 +297,11 @@ if ($action === 'edit' || $action === 'add') {
                 'diagram' => (string)($page->diagram ?? '') !== ''
                     ? json_encode(
                         json_decode($page->diagram),
+                        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    ) : '',
+                'explainer' => \mod_visuallearning\local\explainer::has_beats($page)
+                    ? json_encode(
+                        ['beats' => \mod_visuallearning\local\explainer::clean($page->explainer)],
                         JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
                     ) : '',
                 'noscene' => \mod_visuallearning\local\scene_plan::is_none($page) ? 1 : 0,
@@ -348,10 +358,9 @@ $stylename = \mod_visuallearning\local\visual_styles::options()[\mod_visuallearn
 $summary = [
     \mod_visuallearning\local\learner_levels::options()[\mod_visuallearning\local\learner_levels::of($book)],
     \mod_visuallearning\local\approaches::options()[\mod_visuallearning\local\approaches::of($book)->key()],
-    $mode === \mod_visuallearning\local\picture_modes::SVG ? get_string('summary_stills', 'mod_visuallearning', $stylename)
-        : $stylename,
-    $mode === \mod_visuallearning\local\picture_modes::ANIMATED ? get_string('visualstyle_animated', 'mod_visuallearning')
-        : get_string($mode === \mod_visuallearning\local\picture_modes::SVG ? 'animate_on' : 'animate_off', 'mod_visuallearning'),
+    in_array($mode, [\mod_visuallearning\local\picture_modes::SVG, \mod_visuallearning\local\picture_modes::EXPLAINER], true)
+        ? get_string('summary_stills', 'mod_visuallearning', $stylename) : $stylename,
+    visuallearning_animation_summary($mode),
     get_string(\mod_visuallearning\local\visual_styles::callouts($book) ? 'callouts_on' : 'callouts_off', 'mod_visuallearning'),
     s(voices::language_name($book->language)) . ', ' . s($book->voice),
     get_string('summary_pages', 'mod_visuallearning', (int)$book->maxpages),

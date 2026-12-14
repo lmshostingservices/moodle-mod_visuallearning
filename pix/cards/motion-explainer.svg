@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="An animated infographic: a headline, people and growing bars">
+<style>
+.b{transform-origin:0 268px;animation:grow 3.2s cubic-bezier(.2,.8,.2,1) infinite}
+.b2{animation-delay:.25s}.b3{animation-delay:.5s}
+.p{animation:pop 3.2s ease-out infinite}
+.p2{animation-delay:.12s}.p3{animation-delay:.24s}.p4{animation-delay:.36s}.p5{animation-delay:.48s}
+.t{animation:fade 3.2s ease-out infinite}
+@keyframes grow{0%{transform:scaleY(0)}35%,100%{transform:scaleY(1)}}
+@keyframes pop{0%,8%{opacity:0;transform:translateY(8px)}22%,100%{opacity:1;transform:none}}
+@keyframes fade{0%{opacity:0}20%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.b,.p,.t{animation:none}}
+</style>
+<rect width="480" height="360" fill="#f7f8fa"/>
+<rect x="24" y="22" width="432" height="316" rx="18" fill="#fff" stroke="#e1e4e8" stroke-width="2"/>
+<g class="t"><rect x="128" y="48" width="150" height="16" rx="8" fill="#1d2125"/><rect x="286" y="48" width="66" height="16" rx="8" fill="#0f6cbf"/></g>
+<g fill="#0f6cbf">
+<g class="p"><circle cx="78" cy="112" r="9"/><path d="M62 140c0-10 7-17 16-17s16 7 16 17z"/></g>
+<g class="p p2"><circle cx="112" cy="112" r="9"/><path d="M96 140c0-10 7-17 16-17s16 7 16 17z"/></g>
+<g class="p p3"><circle cx="146" cy="112" r="9"/><path d="M130 140c0-10 7-17 16-17s16 7 16 17z"/></g>
+<g class="p p4"><circle cx="180" cy="112" r="9" fill="#8f959e"/><path d="M164 140c0-10 7-17 16-17s16 7 16 17z" fill="#8f959e"/></g>
+<g class="p p5"><circle cx="214" cy="112" r="9" fill="#8f959e"/><path d="M198 140c0-10 7-17 16-17s16 7 16 17z" fill="#8f959e"/></g>
+</g>
+<text x="262" y="142" font-family="Noto Sans, Arial, sans-serif" font-size="46" font-weight="700" fill="#0f6cbf" class="t">60%</text>
+<line x1="64" y1="268" x2="416" y2="268" stroke="#dee2e6" stroke-width="3"/>
+<rect class="b" x="84" y="208" width="70" height="60" rx="8" fill="#8f959e"/>
+<rect class="b b2" x="204" y="180" width="70" height="88" rx="8" fill="#008196"/>
+<rect class="b b3" x="324" y="164" width="70" height="104" rx="8" fill="#0f6cbf"/>
+<rect x="84" y="284" width="70" height="10" rx="5" fill="#dee2e6"/>
+<rect x="204" y="284" width="70" height="10" rx="5" fill="#dee2e6"/>
+<rect x="324" y="284" width="70" height="10" rx="5" fill="#dee2e6"/>
+</svg>

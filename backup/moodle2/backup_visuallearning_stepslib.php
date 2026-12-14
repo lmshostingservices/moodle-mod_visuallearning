@@ -41,7 +41,8 @@ class backup_visuallearning_activity_structure_step extends backup_activity_stru
                 'name', 'intro', 'introformat', 'industry', 'subindustry', 'sourcecontent', 'objectives', 'priorknowledge',
                 'unitcode', 'scenestyle', 'aiinstructions', 'callouts', 'maxpages',
                 'language', 'voice', 'speakingrate', 'imagestyle', 'teachingapproach', 'visualstyle', 'picturemode', 'learnerlevel',
-                'animationmode', 'animationcomplexity', 'animationpacing', 'animationtypes', 'navmode', 'autoplay', 'imageculture',
+                'animationmode', 'animationcomplexity', 'animationpacing', 'animationtypes', 'accentcolor', 'stagestyle',
+                'navmode', 'autoplay', 'imageculture',
                 'enablerecap', 'enablequiz', 'questiontypes', 'pickimages', 'sounds', 'relistenlock', 'styleguide', 'characters',
                 'coverprompt',
                 'coverstatus',
@@ -57,7 +58,7 @@ class backup_visuallearning_activity_structure_step extends backup_activity_stru
                 'pagenum', 'title', 'concepttext', 'actiontext', 'outcometext', 'imageprompt', 'alttext',
                 'summarytext', 'tfstatement', 'tfanswer', 'qtype', 'qdata', 'feedback', 'imagestatus', 'audiostatus', 'lasterror',
                 'bundleid', 'slideid', 'bundlesite', 'bundledeliveries', 'cardprompts', 'diagram',
-                'sceneplan', 'outcomes',
+                'sceneplan', 'explainer', 'outcomes',
                 'timemodified',
             ],
         );

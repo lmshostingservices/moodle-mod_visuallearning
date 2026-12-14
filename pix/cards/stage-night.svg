@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Stage background">
+<rect width="480" height="270" fill="#14171d"/>
+<rect x="150" y="44" width="180" height="18" rx="9" fill="#f3f4f6"/>
+<rect x="90" y="92" width="300" height="130" rx="16" fill="#1f232b" stroke="#dee2e6" stroke-width="2"/>
+<rect x="124" y="170" width="56" height="34" rx="6" fill="#8f959e"/>
+<rect x="212" y="146" width="56" height="58" rx="6" fill="#008196"/>
+<rect x="300" y="120" width="56" height="84" rx="6" fill="#0f6cbf"/>
+</svg>

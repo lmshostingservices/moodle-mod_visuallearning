@@ -1,0 +1,750 @@
+{
+ "title": {
+  "kicker": "Economics",
+  "text": "How the Fed {cools} prices",
+  "sub": "One rate, a chain reaction"
+ },
+ "spotlight": {
+  "icon": "bulb",
+  "label": "Ask, don’t {tell}",
+  "text": "Questions grow people. Answers only solve today."
+ },
+ "quote": {
+  "text": "Alone we can do so little; together we can do {so much}.",
+  "who": "Helen Keller",
+  "role": "author and activist"
+ },
+ "headline": {
+  "title": "What {triggered} it?",
+  "source": "Riverside Daily (sample)",
+  "date": "Today",
+  "text": "Council {approves new cycle lanes} after two-year trial"
+ },
+ "chips": {
+  "title": "What great leaders {do}",
+  "items": [
+   "Listen",
+   "Decide",
+   "Coach",
+   "Credit others",
+   "Own mistakes"
+  ]
+ },
+ "mystery": {
+  "title": "The one number the Fed {watches}",
+  "label": "The target",
+  "reveal": "2% inflation"
+ },
+ "crowd": {
+  "title": "Trust {spreads}",
+  "count": 8,
+  "tone": "neutral",
+  "flip": 8,
+  "fliptone": "good",
+  "label": "One person at a time"
+ },
+ "split": {
+  "title": "Who is on {each side}?",
+  "left": {
+   "label": "Selling",
+   "count": 6,
+   "tone": "bad"
+  },
+  "right": {
+   "label": "Buying",
+   "count": 6,
+   "tone": "good"
+  }
+ },
+ "chat": {
+  "title": "",
+  "lines": [
+   {
+    "who": "Maya",
+    "text": "I’m stuck on the report."
+   },
+   {
+    "who": "Tom",
+    "text": "Want me to take the charts?",
+    "side": "r"
+   },
+   {
+    "who": "Maya",
+    "text": "Yes please! I’ll finish the summary."
+   }
+  ]
+ },
+ "network": {
+  "title": "",
+  "count": 6,
+  "center": "Shared goal"
+ },
+ "venn": {
+  "title": "Find the {overlap}",
+  "a": "Your skills",
+  "b": "Team goals",
+  "middle": "Your best work"
+ },
+ "bignum": {
+  "label": "The new range",
+  "range": [
+   4,
+   4.25
+  ],
+  "suffix": "%",
+  "delta": "+0.25"
+ },
+ "stats": {
+  "title": "Sample team {survey}",
+  "items": [
+   {
+    "value": 92,
+    "suffix": "%",
+    "label": "know the goal"
+   },
+   {
+    "value": 4.6,
+    "suffix": "/5",
+    "label": "trust score"
+   },
+   {
+    "value": 3,
+    "suffix": "×",
+    "label": "more ideas shared"
+   }
+  ]
+ },
+ "bars": {
+  "title": "A {quarter-point} rise",
+  "items": [
+   {
+    "label": "Before",
+    "value": 3.875,
+    "display": "3.75–4.00%",
+    "tone": "neutral"
+   },
+   {
+    "label": "Now",
+    "value": 4.125,
+    "display": "4.00–4.25%",
+    "tone": "bad",
+    "note": "+0.25"
+   }
+  ],
+  "source": "Illustrative numbers"
+ },
+ "line": {
+  "title": "Prices {cool} over time",
+  "points": [
+   6.2,
+   5.8,
+   4.9,
+   4.1,
+   3.4,
+   3,
+   2.7
+  ],
+  "labels": [
+   "Jan",
+   "Mar",
+   "May",
+   "Jul",
+   "Sep",
+   "Nov",
+   "Jan"
+  ],
+  "note": "Nearer the target"
+ },
+ "donut": {
+  "value": 72,
+  "label": "of staff say {clear goals} help most (sample)"
+ },
+ "gauge": {
+  "label": "Inflation {pressure}",
+  "value": 72,
+  "low": "Cool",
+  "high": "Hot"
+ },
+ "meter": {
+  "title": "Sample team {pulse}",
+  "items": [
+   {
+    "label": "Clear goals",
+    "value": 82
+   },
+   {
+    "label": "Feel heard",
+    "value": 64
+   },
+   {
+    "label": "Growth",
+    "value": 48
+   }
+  ]
+ },
+ "trend": {
+  "label": "Engagement",
+  "value": 18,
+  "prefix": "+",
+  "suffix": "%",
+  "dir": "up",
+  "note": "after weekly one-to-ones (sample)"
+ },
+ "funnel": {
+  "title": "Ideas from the {team}",
+  "items": [
+   {
+    "label": "Ideas",
+    "value": 120
+   },
+   {
+    "label": "Tested",
+    "value": 40
+   },
+   {
+    "label": "Adopted",
+    "value": 12
+   }
+  ]
+ },
+ "versus": {
+  "title": "Boss or {leader}?",
+  "left": {
+   "label": "{Boss}",
+   "icon": "megaphone",
+   "text": "Tells people what to do",
+   "tone": "bad",
+   "verdict": "no"
+  },
+  "right": {
+   "label": "{Leader}",
+   "icon": "compass",
+   "text": "Shows the way and goes first",
+   "tone": "good",
+   "verdict": "yes"
+  }
+ },
+ "balance": {
+  "title": "The {balancing act}",
+  "left": {
+   "label": "Inflation",
+   "icon": "cart",
+   "tone": "bad"
+  },
+  "right": {
+   "label": "Jobs",
+   "icon": "briefcase",
+   "tone": "two"
+  },
+  "tilt": "left"
+ },
+ "proscons": {
+  "title": "Should you {delegate}?",
+  "pros": [
+   "Builds skills",
+   "Frees your time",
+   "Grows trust"
+  ],
+  "cons": [
+   "Takes setup time",
+   "Results may vary"
+  ]
+ },
+ "matrix": {
+  "title": "Match your style to the {person}",
+  "x": "Skill →",
+  "y": "Will →",
+  "quads": [
+   "Guide",
+   "Delegate",
+   "Direct",
+   "Excite"
+  ],
+  "pick": 1
+ },
+ "tag": {
+  "title": "A real {discount}?",
+  "text": "16.6×",
+  "sub": "Price compared with earnings",
+  "tone": "ink"
+ },
+ "flow": {
+  "title": "How a rate rise {travels}",
+  "steps": [
+   {
+    "icon": "up",
+    "label": "Rate rises"
+   },
+   {
+    "icon": "bank",
+    "label": "Loans cost more"
+   },
+   {
+    "icon": "cart",
+    "label": "Spending slows"
+   },
+   {
+    "icon": "chart",
+    "label": "Prices ease"
+   }
+  ]
+ },
+ "timeline": {
+  "title": "Your first {90 days}",
+  "items": [
+   {
+    "when": "Day 1",
+    "label": "Listen"
+   },
+   {
+    "when": "Day 30",
+    "label": "Learn"
+   },
+   {
+    "when": "Day 60",
+    "label": "Plan"
+   },
+   {
+    "when": "Day 90",
+    "label": "Act"
+   }
+  ]
+ },
+ "cycle": {
+  "title": "",
+  "center": "Keep {improving}",
+  "steps": [
+   "Plan",
+   "Do",
+   "Review",
+   "Improve"
+  ]
+ },
+ "stairs": {
+  "title": "Every team goes through {stages}",
+  "steps": [
+   "Forming",
+   "Storming",
+   "Norming",
+   "Performing"
+  ]
+ },
+ "domino": {
+  "title": "The {chain reaction}",
+  "items": [
+   "Rate rises",
+   "Loans cost more",
+   "Spending slows",
+   "Demand cools",
+   "Prices ease"
+  ]
+ },
+ "checklist": {
+  "title": "Key {takeaways}",
+  "items": [
+   "The Fed moves one rate",
+   "It ripples through loans and spending",
+   "The aim is 2% inflation"
+  ]
+ },
+ "calendar": {
+  "month": "Each year",
+  "day": "8",
+  "weekday": "MEETINGS",
+  "title": "The committee meets {eight times} a year",
+  "note": "About every six weeks"
+ },
+ "stack": {
+  "title": "From vision to {action}",
+  "layers": [
+   "Vision",
+   "Goals",
+   "Habits",
+   "Daily actions"
+  ]
+ },
+ "cards": {
+  "title": "What makes a team {work}",
+  "items": [
+   {
+    "icon": "shield",
+    "label": "Trust",
+    "text": "Safe to speak up and make mistakes"
+   },
+   {
+    "icon": "target",
+    "label": "Clarity",
+    "text": "Everyone knows the goal"
+   },
+   {
+    "icon": "chat",
+    "label": "Feedback",
+    "text": "Often, kind and specific"
+   }
+  ]
+ },
+ "statcards": {
+  "title": "What the investor {gets}",
+  "items": [
+   {
+    "label": "Yearly payment",
+    "icon": "dollar",
+    "value": "10%",
+    "text": "paid every year",
+    "tone": "good"
+   },
+   {
+    "label": "The right to buy",
+    "icon": "briefcase",
+    "value": "More shares",
+    "text": "at a fixed price"
+   },
+   {
+    "label": "Time to decide",
+    "icon": "clock",
+    "value": "5 years",
+    "text": "before that right runs out"
+   }
+  ],
+  "source": "Sample deal"
+ },
+ "transfer": {
+  "title": "An investor puts in {$5 million}",
+  "from": {
+   "label": "Investor",
+   "icon": "person",
+   "tone": "acc"
+  },
+  "to": {
+   "label": "Business",
+   "icon": "home",
+   "tone": "two"
+  },
+  "item": {
+   "icon": "dollar"
+  },
+  "value": "$5 million"
+ },
+ "scenario": {
+  "title": "Imagine a {coffee shop}",
+  "label": "You buy it",
+  "icon": "home",
+  "rows": [
+   {
+    "k": "Profit per year",
+    "v": "$100,000"
+   },
+   {
+    "k": "Price you pay",
+    "v": "$1,900,000"
+   }
+  ],
+  "result": {
+   "k": "So the price is",
+   "v": "19× profit"
+  }
+ },
+ "groups": {
+  "title": "That is a {transfer} of wealth",
+  "left": {
+   "label": "Needed cash",
+   "count": 6,
+   "tone": "bad"
+  },
+  "right": {
+   "label": "Could wait",
+   "icon": "person",
+   "tone": "good"
+  }
+ },
+ "definition": {
+  "term": "Active listening",
+  "kind": "skill",
+  "meaning": "Giving someone your {full attention}, then checking you understood.",
+  "example": "So what you’re saying is…"
+ },
+ "myth": {
+  "title": "Myth or {fact}?",
+  "myth": "Good leaders have all the answers",
+  "fact": "Good leaders ask {good questions}"
+ },
+ "typewriter": {
+  "text": "People don’t quit jobs. They quit {bad managers}.",
+  "sub": "A common saying in HR"
+ },
+ "callout": {
+  "tone": "warning",
+  "title": "Stop and {check}",
+  "text": "Never assume a machine is off. Test it before you touch it."
+ },
+ "persona": {
+  "name": "Maya",
+  "role": "New team leader, 3 weeks in",
+  "quote": "I want my team to {trust me}, not just follow me.",
+  "needs": [
+   "Quick wins",
+   "A mentor",
+   "Clear goals"
+  ]
+ },
+ "org": {
+  "top": {
+   "label": "Sam",
+   "role": "Site manager"
+  },
+  "children": [
+   {
+    "label": "Priya",
+    "role": "Safety"
+   },
+   {
+    "label": "Tom",
+    "role": "Operations"
+   },
+   {
+    "label": "Lee",
+    "role": "Training"
+   }
+  ]
+ },
+ "waffle": {
+  "title": "How many {speak up}?",
+  "value": 37,
+  "label": "in every 100 staff feel safe to raise a problem (sample)"
+ },
+ "vsnum": {
+  "title": "Training time per {new starter} (sample)",
+  "left": {
+   "label": "Before",
+   "value": 12,
+   "suffix": " days"
+  },
+  "right": {
+   "label": "After the new induction",
+   "value": 5,
+   "suffix": " days"
+  }
+ },
+ "stacked": {
+  "title": "Where a manager’s {week} goes (sample)",
+  "items": [
+   {
+    "label": "Meetings",
+    "value": 40
+   },
+   {
+    "label": "Email",
+    "value": 25
+   },
+   {
+    "label": "Coaching",
+    "value": 15
+   },
+   {
+    "label": "Deep work",
+    "value": 20
+   }
+  ]
+ },
+ "ranking": {
+  "title": "Top causes of {injury} (sample)",
+  "items": [
+   {
+    "label": "Manual handling",
+    "value": 31
+   },
+   {
+    "label": "Slips and trips",
+    "value": 22
+   },
+   {
+    "label": "Hit by objects",
+    "value": 16
+   },
+   {
+    "label": "Falls from height",
+    "value": 9
+   },
+   {
+    "label": "Vehicles",
+    "value": 7
+   }
+  ]
+ },
+ "piles": {
+  "title": "Small savings {add up}",
+  "items": [
+   {
+    "label": "Year 1",
+    "count": 2,
+    "display": "$1,230"
+   },
+   {
+    "label": "Year 3",
+    "count": 4,
+    "display": "$3,880"
+   },
+   {
+    "label": "Year 5",
+    "count": 7,
+    "display": "$6,800"
+   },
+   {
+    "label": "Year 10",
+    "count": 12,
+    "display": "$15,530"
+   }
+  ],
+  "note": "$100 a month at 5% a year, compounded monthly"
+ },
+ "beforeafter": {
+  "title": "One small {change}",
+  "before": {
+   "label": "Before",
+   "icon": "frown",
+   "text": "Updates by email, lost in inboxes"
+  },
+  "after": {
+   "label": "After",
+   "icon": "smile",
+   "text": "A 10-minute daily stand-up"
+  }
+ },
+ "table": {
+  "title": "Which channel {when}?",
+  "cols": [
+   "Email",
+   "Chat",
+   "Meeting"
+  ],
+  "rows": [
+   {
+    "label": "Quick question",
+    "cells": [
+     false,
+     true,
+     false
+    ]
+   },
+   {
+    "label": "Bad news",
+    "cells": [
+     false,
+     false,
+     true
+    ]
+   },
+   {
+    "label": "A record to keep",
+    "cells": [
+     true,
+     false,
+     false
+    ]
+   }
+  ]
+ },
+ "spectrum": {
+  "title": "Find the {middle}",
+  "left": "Passive",
+  "middle": "Assertive",
+  "right": "Aggressive",
+  "value": 50,
+  "label": "Clear, calm and respectful"
+ },
+ "gap": {
+  "title": "Mind the {gap}",
+  "now": {
+   "label": "Now",
+   "text": "40% finish induction in week 1"
+  },
+  "goal": {
+   "label": "Goal",
+   "text": "90% finish in week 1"
+  },
+  "gap": "Shorter modules on mobile"
+ },
+ "roadmap": {
+  "title": "Your {first year}",
+  "items": [
+   {
+    "when": "Month 1",
+    "label": "Induction"
+   },
+   {
+    "when": "Month 3",
+    "label": "First project"
+   },
+   {
+    "when": "Month 6",
+    "label": "Review"
+   },
+   {
+    "when": "Month 12",
+    "label": "Lead a team"
+   }
+  ]
+ },
+ "gears": {
+  "title": "Every role {drives} the next",
+  "items": [
+   "Sales",
+   "Production",
+   "Delivery"
+  ]
+ },
+ "decision": {
+  "question": "Is the risk {high}?",
+  "yes": {
+   "label": "Stop work and report it",
+   "tone": "bad"
+  },
+  "no": {
+   "label": "Carry on, and keep checking",
+   "tone": "good"
+  }
+ },
+ "bullseye": {
+  "label": "Set {SMART} goals",
+  "sub": "Specific, measurable, achievable, relevant and time-bound"
+ },
+ "steps": {
+  "title": "Give feedback in {three steps}",
+  "items": [
+   "Say what you saw",
+   "Explain the impact",
+   "Agree the next step"
+  ]
+ },
+ "iceberg": {
+  "title": "What you see is {the tip}",
+  "above": [
+   "Missed deadline"
+  ],
+  "below": [
+   "Unclear goals",
+   "Too much work",
+   "No one asked for help",
+   "Low trust"
+  ]
+ },
+ "pillars": {
+  "title": "",
+  "roof": "Our values",
+  "items": [
+   "Safety",
+   "Respect",
+   "Quality",
+   "Growth"
+  ]
+ },
+ "puzzle": {
+  "title": "It only works {together}",
+  "items": [
+   "Skills",
+   "Trust",
+   "Tools",
+   "Goals"
+  ]
+ }
+}
