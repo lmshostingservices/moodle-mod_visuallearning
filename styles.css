@@ -10670,10 +10670,17 @@ body.path-mod-visuallearning #region-main {
 
 /* 1.17.4: every shape in the player is square, to match Content Creator (Jamie, 22 Dec 2026). */
 .mod-visuallearning,
-.mod-visuallearning *,
-.mod-visuallearning *::before,
-.mod-visuallearning *::after {
+.mod-visuallearning *:not(.vl-explainer, .vl-explainer *),
+.mod-visuallearning *:not(.vl-explainer, .vl-explainer *)::before,
+.mod-visuallearning *:not(.vl-explainer, .vl-explainer *)::after {
     border-radius: 0 !important;
+}
+
+/* 1.18.2: progress and completion circles stay round: number badges, tick badges, step dots, the
+   finish badge. Everything else stays square (Jamie, 22 Dec 2026). */
+.mod-visuallearning.mod-visuallearning :is(.pb-toc-num, .pb-part-num, .pb-recap-num, .pb-how-num,
+    .pb-match-badge, .pb-end-badge, .pb-step-num, .pb-how-icon) {
+    border-radius: 50% !important;
 }
 
 /* ==== 1.18.0: the same player as AI Content Creator ===========================================
