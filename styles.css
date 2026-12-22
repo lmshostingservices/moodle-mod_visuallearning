@@ -11549,12 +11549,17 @@ html body.pb-pinned .ll-main {
 
 .mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned {
     grid-template-columns: var(--pb-pic-w) minmax(0, 1fr);
-    grid-template-rows: auto var(--pb-pic-h);
+    grid-template-rows: auto calc(var(--pb-pic-h) + var(--pb-bar-h, 0px));
     align-content: start;
 }
 
 .mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > :is(.pb-figure, .pb-text) {
     align-self: start;
+    height: calc(var(--pb-pic-h) + var(--pb-bar-h, 0px));
+}
+
+/* 1.19.10: the key points match the picture itself, not the picture plus its play bar. */
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-text {
     height: var(--pb-pic-h);
 }
 

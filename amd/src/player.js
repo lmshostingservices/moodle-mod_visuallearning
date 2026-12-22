@@ -951,6 +951,7 @@ class Player {
         spread.classList.remove('is-dense', 'is-denser', 'is-aligned');
         spread.style.removeProperty('--pb-pic-w');
         spread.style.removeProperty('--pb-pic-h');
+        spread.style.removeProperty('--pb-bar-h');
         if (spread.hidden) {
             return;
         }
@@ -970,6 +971,11 @@ class Player {
         const mcs = window.getComputedStyle(media);
         const box = {width: parseFloat(mcs.width) || 0, height: parseFloat(mcs.height) || 0};
         if (box.width > 120 && box.height > 120 && media !== figure) {
+            // A scene has its play bar under the picture inside the same box: the figure is as tall as picture plus bar,
+            // the key points are as tall as the picture alone.
+            const dia = media.closest('.pb-diagram');
+            const bar = dia ? Math.max(0, Math.round((parseFloat(window.getComputedStyle(dia).height) || 0) - box.height)) : 0;
+            spread.style.setProperty('--pb-bar-h', bar + 'px');
             spread.style.setProperty('--pb-pic-w', Math.round(box.width) + 'px');
             spread.style.setProperty('--pb-pic-h', Math.round(box.height) + 'px');
             spread.classList.add('is-aligned');
