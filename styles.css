@@ -11393,3 +11393,66 @@ html body.path-mod-visuallearning #region-main > span#maincontent {
 }
 
 /* stylelint-enable declaration-no-important */
+
+/* 1.19.1: the player is pinned to the space the page gives it (header under the site bar, bottom bar on the window
+   edge, nothing to scroll), and the contents progress block is compact like Content Creator's. */
+.mod-visuallearning.mod-visuallearning.is-pinned {
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+.mod-visuallearning.mod-visuallearning.is-pinned .pb-controls {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+html body.pb-pinned,
+html body.pb-pinned #page,
+html body.pb-pinned .ll-main {
+    overflow: hidden;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-top {
+    padding: 12px 16px 16px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-top .pb-toc-title {
+    margin: 8px 0 12px;
+    font-size: var(--mds-font-size-headings-6, 1rem);
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-prog {
+    gap: 12px;
+    padding: 8px 12px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ring {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ring svg {
+    width: 48px;
+    height: 48px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-ring-n {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-progt {
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-bg,
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-fg {
+    stroke-width: 4px;
+}

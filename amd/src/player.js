@@ -829,9 +829,62 @@ class Player {
     }
 
     /**
+     * 1.19.1: pin the player to the exact space the page gives it: the green header flush under the site bar, the
+     * green bottom bar flush with the bottom of the window, nothing to scroll, on Boost and on Premium SaaS alike.
+     *
+     * @returns {?{h: number}} The frame height when pinned, otherwise null.
+     */
+    pinFrame() {
+        const root = this.root;
+        const off = () => {
+            ['position', 'top', 'left', 'width', 'height', 'zIndex'].forEach((k) => {
+                root.style[k] = '';
+            });
+            root.classList.remove('is-pinned');
+            document.body.classList.remove('pb-pinned');
+        };
+        if (window.innerWidth < 768 || root.classList.contains('is-fullscreen')) {
+            off();
+            return null;
+        }
+        // Measure from the unpinned flow so the page's own top and edges are known.
+        if (!root.classList.contains('is-pinned')) {
+            window.scrollTo(0, 0);
+        }
+        const page = document.getElementById('page');
+        const content = document.getElementById('page-content') || document.getElementById('region-main');
+        const nav = document.querySelector('nav.fixed-top, .navbar.fixed-top');
+        let top = nav ? nav.getBoundingClientRect().bottom : 0;
+        if (page) {
+            top = Math.max(top, page.getBoundingClientRect().top);
+        }
+        top = Math.max(0, Math.round(top));
+        let left = 0;
+        let width = document.documentElement.clientWidth;
+        if (content) {
+            const r = content.getBoundingClientRect();
+            if (r.width > 300) {
+                left = Math.max(0, Math.round(r.left));
+                width = Math.round(r.width);
+            }
+        }
+        const h = window.innerHeight - top;
+        root.classList.add('is-pinned');
+        document.body.classList.add('pb-pinned');
+        root.style.position = 'fixed';
+        root.style.top = top + 'px';
+        root.style.left = left + 'px';
+        root.style.width = width + 'px';
+        root.style.height = h + 'px';
+        root.style.zIndex = '2';
+        return {h};
+    }
+
+    /**
      * Keep the whole slide (image, cards and buttons) above the fold, whatever the theme chrome.
      */
     fitToViewport() {
+        const pinned = this.pinFrame();
         // Stack image above text when the lesson itself is narrow (phones, or Moodle's drawers open on a tablet).
         this.root.classList.toggle('is-narrow', this.root.clientWidth < 760);
         this.root.classList.toggle('is-xs', this.root.clientWidth < 400);
@@ -844,6 +897,9 @@ class Player {
         const controls = this.q('.pb-controls');
         const controlsH = controls.hidden ? 64 : controls.offsetHeight + parseFloat(getComputedStyle(controls).marginTop || 0);
         let avail = window.innerHeight - c.top - c.bottom - topbarH - controlsH - stagePad;
+        if (pinned) {
+            avail = pinned.h - topbarH - controlsH - stagePad;
+        }
         avail = Math.max(300, Math.min(avail, 2400));
         this.root.style.setProperty('--pb-avail', avail + 'px');
         // On phones the controls stick to the bottom of the screen, above Moodle's own sticky footer.
@@ -1515,7 +1571,7 @@ class Player {
         const ringEl = this.q('.pb-toc-ring');
         if (ringEl) {
             const r = 41;
-            const sw = 2;
+            const sw = 4;
             const c = 2 * Math.PI * r;
             const mid = r + sw;
             ringEl.setAttribute('aria-label', pct + '%');

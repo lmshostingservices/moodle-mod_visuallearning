@@ -2,6 +2,11 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.19.1] - 2026-12-22
+
+- The player is pinned to the space the page gives it: the green header sits directly under the site bar with no gap, the green bottom bar sits on the bottom edge of the window, and there is nothing to scroll (Boost and Premium SaaS).
+- Contents menu progress ring is 48px with compact text and a smaller heading.
+
 ## [1.19.0] - 2026-12-22
 
 - Contents menu redesigned on the Moodle Design System scale: a topic sub-heading, then Slides, Recap and Activities groups, small Font Awesome icons, 14px rows, a clear marker for where you are.
