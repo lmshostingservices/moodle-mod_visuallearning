@@ -11419,9 +11419,9 @@ html body.pb-pinned .ll-main {
     padding: 12px 16px 16px;
 }
 
-.mod-visuallearning.mod-visuallearning .pb-toc-top .pb-toc-title {
+.mod-visuallearning.mod-visuallearning .pb-toc .pb-toc-top .pb-toc-title {
     margin: 8px 0 12px;
-    font-size: var(--mds-font-size-headings-6, 1rem);
+    font-size: 1rem;
     line-height: 1.5;
     font-weight: 600;
 }

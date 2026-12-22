@@ -843,7 +843,13 @@ class Player {
             root.classList.remove('is-pinned');
             document.body.classList.remove('pb-pinned');
         };
-        if (window.innerWidth < 768 || root.classList.contains('is-fullscreen')) {
+        if (root.classList.contains('is-fullscreen')) {
+            // Full screen: the whole window is the frame, the bottom bar on its lower edge.
+            off();
+            root.classList.add('is-pinned');
+            return {h: window.innerHeight};
+        }
+        if (window.innerWidth < 768) {
             off();
             return null;
         }
@@ -865,7 +871,7 @@ class Player {
             const r = content.getBoundingClientRect();
             if (r.width > 300) {
                 left = Math.max(0, Math.round(r.left));
-                width = Math.round(r.width);
+                width = Math.min(Math.round(r.width), document.documentElement.clientWidth - left);
             }
         }
         const h = window.innerHeight - top;

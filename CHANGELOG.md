@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.19.2] - 2026-12-22
+
+- Full screen fills the whole window with the bottom bar on its lower edge; the pinned player is the right width beside Moodle's course index; contents heading is 16px.
+
 ## [1.19.1] - 2026-12-22
 
 - The player is pinned to the space the page gives it: the green header sits directly under the site bar with no gap, the green bottom bar sits on the bottom edge of the window, and there is nothing to scroll (Boost and Premium SaaS).
