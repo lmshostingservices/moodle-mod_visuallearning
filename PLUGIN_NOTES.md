@@ -31,3 +31,5 @@ Release via the desk "Build from a pinned GitHub commit". Install the official Z
 - 1.19.3: ring strokes non-scaling 1px.
 - 1.19.4: drawer-left margin rule (body:has(.drawer-left.show)) shifted pinned root 342px: pin sets margin 0 !important inline. Theme h3 rule is !important so contents title needs !important.
 - 1.19.5: pinFrame starts beside an open .drawer-left (Premium overlays it); MutationObserver on drawers refits.
+
+- 1.19.6: the contents panel (`.pb-toc.is-open`) pushes `.pb-stage` children right by 344px on desktop (not `.is-narrow`); key point cards are equal-height flex items (24px gaps) filling the picture's height; contents ring stroke is 2px (all other rings stay 1px). Menu locking follows `navmode` via `isUnlocked()`.

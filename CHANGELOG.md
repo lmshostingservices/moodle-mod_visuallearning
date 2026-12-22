@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.19.6] - 2026-12-22
+
+- The contents menu pushes the lesson across instead of covering it. The three key point cards now match the picture's top and bottom with even 24px gaps, and their right edge lines up with Listen. The contents progress ring is 2px and its label larger.
+
 ## [1.19.5] - 2026-12-22
 
 - With the course index open, the lesson starts beside it instead of underneath, and follows it opening and closing.

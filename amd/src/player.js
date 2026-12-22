@@ -1577,6 +1577,8 @@ class Player {
         if (open) {
             toc.focus();
         }
+        // The lesson moves across for the open menu: measure its cards again once it has settled.
+        window.setTimeout(() => this.fitToViewport(), 350);
     }
 
     /**

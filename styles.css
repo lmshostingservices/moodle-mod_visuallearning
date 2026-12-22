@@ -11476,3 +11476,65 @@ html body.pb-pinned .ll-main {
     line-height: 1.5 !important;
     /* stylelint-enable declaration-no-important */
 }
+
+/* 1.19.6: contents ring 2px with larger label; contents menu pushes the lesson across; key points fill the picture's height. */
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-bg,
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-fg {
+    stroke-width: 2px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-progt {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-n {
+    font-size: 13px;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-stage > :is(.pb-cover, .pb-spread, .pb-recap, .pb-question, .pb-end) {
+    transition: margin-left .3s var(--pb-ease);
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow):has(.pb-toc.is-open)
+.pb-stage > :is(.pb-cover, .pb-spread, .pb-recap, .pb-question, .pb-end) {
+    margin-left: 344px;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow):has(.pb-toc.is-open) .pb-toc-backdrop {
+    display: none;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread {
+    column-gap: 24px;
+    row-gap: 24px;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread > .pb-text {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread > .pb-text > .pb-text-inner {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    gap: 0;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread .pb-banner:empty {
+    display: none;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread .pb-cards {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 24px;
+    margin: 0;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread .pb-cards > .pb-card {
+    flex: 1 1 0;
+    margin: 0;
+}
