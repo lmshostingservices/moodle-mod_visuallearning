@@ -2,8 +2,9 @@
 
 All notable changes to mod_visuallearning are documented here.
 
-## 1.18.2 (22 December 2026)
-- Progress and completion circles (number badges, tick badges, the finish badge) are round again; panels, bars, buttons and cards stay square.
+## [1.18.2] - 2026-12-22
+
+Version 2026122208. **Progress and completion circles are round again.** Number badges, tick badges and the finish badge are circles; panels, bars, buttons and cards stay square. No lesson text, price or data changes.
 
 ## [1.18.1] - 2026-12-22
 
