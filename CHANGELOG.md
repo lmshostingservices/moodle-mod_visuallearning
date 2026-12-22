@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.18.1] - 2026-12-22
+
+Version 2026122207. **Header never hidden by the course index.** The player now starts after Moodle's course index when it is open, so the Contents button and title are always visible. No lesson text, price or data changes.
+
 ## [1.18.0] - 2026-12-22
 
 Version 2026122206. **Same player as AI Content Creator.** A 56px green header with the Contents button, title and icon

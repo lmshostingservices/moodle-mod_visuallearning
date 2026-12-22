@@ -11089,4 +11089,11 @@ body.path-mod-visuallearning #region-main {
     }
 }
 
+/* 1.18.1: when Moodle's course index is open it sits over the page on this theme, so start the player after it. */
+@media (min-width: 992px) {
+    body:has(.drawer-left.show) .mod-visuallearning.mod-visuallearning {
+        margin-left: 342px;
+    }
+}
+
 /* stylelint-enable declaration-no-important */
