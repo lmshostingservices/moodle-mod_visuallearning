@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.18.3] - 2026-12-22
+
+- Nothing to do after upgrading. The white strip above the lesson header is gone, the contents numbers use the same green as the buttons, and the contents panel header matches AI Content Creator.
+
 ## [1.18.2] - 2026-12-22
 
 Version 2026122208. **Progress and completion circles are round again.** Number badges, tick badges and the finish badge are circles; panels, bars, buttons and cards stay square. No lesson text, price or data changes.
