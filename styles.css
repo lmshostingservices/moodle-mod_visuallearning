@@ -11461,6 +11461,7 @@ html body.pb-pinned .ll-main {
 .mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-bg,
 .mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-fg {
     stroke-width: 1px;
+    /* stylelint-disable-next-line csstree/validator -- SVG property the bundled grammar predates. */
     vector-effect: non-scaling-stroke;
 }
 
