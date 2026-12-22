@@ -11538,3 +11538,31 @@ html body.pb-pinned .ll-main {
     flex: 1 1 0;
     margin: 0;
 }
+
+/* 1.19.7: heading stack, and picture, key points and Listen on shared edges. */
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread > .pb-slide-head .pb-slide-headings {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    row-gap: 4px;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned {
+    grid-template-columns: var(--pb-pic-w) minmax(0, 1fr);
+    grid-template-rows: auto var(--pb-pic-h);
+    align-content: start;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > :is(.pb-figure, .pb-text) {
+    align-self: start;
+    height: var(--pb-pic-h);
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-figure {
+    justify-content: start;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned .pb-diagram {
+    margin: 0;
+    justify-content: flex-start;
+}

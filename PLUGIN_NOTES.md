@@ -33,3 +33,4 @@ Release via the desk "Build from a pinned GitHub commit". Install the official Z
 - 1.19.5: pinFrame starts beside an open .drawer-left (Premium overlays it); MutationObserver on drawers refits.
 
 - 1.19.6: the contents panel (`.pb-toc.is-open`) pushes `.pb-stage` children right by 344px on desktop (not `.is-narrow`); key point cards are equal-height flex items (24px gaps) filling the picture's height; contents ring stroke is 2px (all other rings stay 1px). Menu locking follows `navmode` via `isUnlocked()`.
+- 1.19.7: `fitCards()` measures the picture (svg scene / .is-shown / img) and sets --pb-pic-w/--pb-pic-h on `.pb-spread.is-aligned`: picture left-aligned, key points exactly as tall as the picture; page label stacked above title.

@@ -948,15 +948,30 @@ class Player {
         if (!spread) {
             return;
         }
-        spread.classList.remove('is-dense', 'is-denser');
+        spread.classList.remove('is-dense', 'is-denser', 'is-aligned');
+        spread.style.removeProperty('--pb-pic-w');
+        spread.style.removeProperty('--pb-pic-h');
         if (spread.hidden) {
             return;
         }
         const figure = spread.querySelector('.pb-page-figure');
         const media = figure.querySelector('.vl-svgscene') || figure.querySelector('.is-shown') || figure;
         this.placeZoomBadge(figure, media);
+        const pageimg = figure.querySelector('img.pb-page-image');
+        if (pageimg && !pageimg.complete) {
+            pageimg.addEventListener('load', () => this.fitCards(), {once: true});
+        }
         if (this.root.classList.contains('is-narrow')) {
             return;
+        }
+        // The picture sits at the left of its column and the key points are exactly as tall as it is, so the
+        // heading, the picture, the cards and the Listen button all share the same edges.
+        const box = media.getBoundingClientRect();
+        if (box.width > 120 && box.height > 120 && media !== figure) {
+            spread.style.setProperty('--pb-pic-w', Math.round(box.width) + 'px');
+            spread.style.setProperty('--pb-pic-h', Math.round(box.height) + 'px');
+            spread.classList.add('is-aligned');
+            this.placeZoomBadge(figure, media);
         }
         const text = spread.querySelector('.pb-text');
         const inner = spread.querySelector('.pb-text-inner');
