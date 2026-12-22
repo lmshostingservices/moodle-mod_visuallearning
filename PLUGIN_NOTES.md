@@ -14,6 +14,7 @@ Narrated, illustrated lessons (pages, recap, check questions) played in a full-s
 - Same behaviour on Boost and Premium SaaS.
 
 ## Gotchas
+- Theme `#page.drawers .main-inner` pads 32px; removing it on player pages needs `html body.path-mod-visuallearning #page.drawers #topofscroll.main-inner` with `!important` (a lower-specificity rule is silently ignored).
 - Content must fill the full space between the two bars.
 - CHANGELOG heading format is `## [x.y.z] - YYYY-MM-DD`.
 - The theme (theme_lmslabs 1.9.14) hides the duplicate course-index icon and pads the page so the course index no longer covers section content on AI Course Format pages.

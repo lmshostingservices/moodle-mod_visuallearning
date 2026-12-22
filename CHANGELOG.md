@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.18.8] - 2026-12-22
+
+- Removed the gap above the green header; it no longer changes when the course index opens.
+
 ## [1.18.7] - 2026-12-22
 
 - Contents panel top now matches Content Creator: logo and close, lesson title, and a progress card with a 2px ring, on a soft grey block.

@@ -11253,4 +11253,16 @@ body.path-mod-visuallearning #region-main {
     line-height: 20px;
 }
 
+/* 1.18.8: the theme's 32px page padding beat the earlier override and left a gap above the header. */
+html body.path-mod-visuallearning #page.drawers #topofscroll.main-inner {
+    padding: 0 !important;
+    margin-block: 0 !important;
+}
+
+html body.path-mod-visuallearning #region-main > span#maincontent {
+    display: block;
+    height: 0;
+    overflow: hidden;
+}
+
 /* stylelint-enable declaration-no-important */
