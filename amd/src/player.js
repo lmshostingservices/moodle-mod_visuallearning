@@ -279,6 +279,15 @@ class Player {
         this.q('.pb-booktitle').textContent = this.data.title;
         this.q('.pb-toc-toggle-label').textContent = this.str('contents');
         this.q('.pb-toc-title').textContent = this.str('contents');
+        const themeLogo = document.querySelector('img.ll-logo');
+        const tocHead = this.q('.pb-toc-head');
+        if (themeLogo && tocHead && !tocHead.querySelector('.pb-toc-logo')) {
+            const logo = document.createElement('img');
+            logo.className = 'pb-toc-logo';
+            logo.src = themeLogo.src;
+            logo.alt = '';
+            tocHead.insertBefore(logo, tocHead.firstChild);
+        }
         this.q('.pb-toc-close').setAttribute('aria-label', this.str('close'));
         this.q('.pb-prev-label').textContent = this.str('previous');
         this.q('.pb-replay').setAttribute('aria-label', this.str('replay'));

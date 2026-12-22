@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.18.5] - 2026-12-22
+
+- Contents panel shows the site logo in its head, as Content Creator does.
+
 ## [1.18.4] - 2026-12-22
 
 - Contents panel head matches Content Creator: soft grey block with the lesson title; number outlines are 2px.

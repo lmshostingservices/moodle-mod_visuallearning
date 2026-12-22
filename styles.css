@@ -11167,4 +11167,12 @@ body.path-mod-visuallearning #region-main {
     color: #fff;
 }
 
+.mod-visuallearning.mod-visuallearning .pb-toc-logo {
+    height: 28px;
+    width: auto;
+    max-width: 120px;
+    margin-right: 12px;
+    object-fit: contain;
+}
+
 /* stylelint-enable declaration-no-important */
