@@ -45,7 +45,7 @@ class save_note extends external_api {
             [
                 'cmid' => new external_value(PARAM_INT, 'Course module id'),
                 'pageid' => new external_value(PARAM_INT, 'Page id, or 0 for the whole lesson'),
-                'note' => new external_value(PARAM_RAW, 'The note, plain text'),
+                'note' => new external_value(PARAM_TEXT, 'The note, plain text'),
             ],
         );
     }
