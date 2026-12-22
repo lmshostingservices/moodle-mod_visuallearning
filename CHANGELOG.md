@@ -2,6 +2,11 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.17.1] - 2026-12-22
+
+Version 2026122202. **Square corners everywhere.** Cover image, cards, chips, buttons, lesson parts and tags are now
+square to match the new top bar. No lesson text, price or data changes.
+
 ## [1.17.0] - 2026-12-22
 
 Version 2026122201. **Full-size player with a matching top bar.** The lesson now fills the whole space with no outer

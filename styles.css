@@ -10652,3 +10652,11 @@ html.vl-htmlembed-open:has(> body.path-mod-visuallearning) {
         max-width: none;
     }
 }
+
+/* 1.17.1: square corners on every card, chip, button and panel (circles such as the progress ring stay round). */
+.mod-visuallearning.mod-visuallearning :is(.pb-cover-image, .pb-cover-how, .pb-how-icon, .pb-how-pass, .pb-chip,
+    .pb-fact, .pb-cover-ai, .pb-ai-badge, .pb-btn, .pb-part, .pb-part-item, .pb-part-tag, .pb-toc-close, .pb-toc,
+    .pb-toc-panel, .pb-card, .pb-figure, .pb-slide-head, .pb-option, .pb-question, .pb-answer, .pb-feedback,
+    .pb-callout, .pb-spread, .pb-page, .pb-controls, .pb-nav-btn) {
+    border-radius: 0;
+}
