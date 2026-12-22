@@ -10678,8 +10678,14 @@ body.path-mod-visuallearning #region-main {
 
 /* 1.18.2: progress and completion circles stay round: number badges, tick badges, step dots, the
    finish badge. Everything else stays square (Jamie, 22 Dec 2026). */
-.mod-visuallearning.mod-visuallearning :is(.pb-toc-num, .pb-part-num, .pb-recap-num, .pb-how-num,
-    .pb-match-badge, .pb-end-badge, .pb-step-num, .pb-how-icon) {
+.mod-visuallearning.mod-visuallearning .pb-toc-num,
+.mod-visuallearning.mod-visuallearning .pb-part-num,
+.mod-visuallearning.mod-visuallearning .pb-recap-num,
+.mod-visuallearning.mod-visuallearning .pb-how-num,
+.mod-visuallearning.mod-visuallearning .pb-match-badge,
+.mod-visuallearning.mod-visuallearning .pb-end-badge,
+.mod-visuallearning.mod-visuallearning .pb-step-num,
+.mod-visuallearning.mod-visuallearning .pb-how-icon {
     border-radius: 50% !important;
 }
 
