@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.12 - 2026-12-22
+
+- Animated scene lessons: waiting key-point cards no longer sit 12px low, so the first card's top and the last card's bottom line up exactly with the picture.
+
 ## 1.19.11 - 2026-12-22
 
 - Animated scene lessons: the 3 key points now run the full height of the picture (an old 54px bottom padding left them short), so top and bottom edges line up.
