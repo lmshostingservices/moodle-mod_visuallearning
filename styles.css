@@ -10674,3 +10674,11 @@ body.path-mod-visuallearning #region-main {
 .mod-visuallearning.mod-visuallearning .pb-topbar {
     background: #16a34a;
 }
+
+/* 1.17.4: every shape in the player is square, to match Content Creator (Jamie, 22 Dec 2026). */
+.mod-visuallearning,
+.mod-visuallearning *,
+.mod-visuallearning *::before,
+.mod-visuallearning *::after {
+    border-radius: 0 !important;
+}
