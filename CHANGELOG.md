@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.19.3] - 2026-12-22
+
+- Progress ring and number-circle outlines are a true 1px.
+
 ## [1.19.2] - 2026-12-22
 
 - Full screen fills the whole window with the bottom bar on its lower edge; the pinned player is the right width beside Moodle's course index; contents heading is 16px.

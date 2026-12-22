@@ -28,3 +28,4 @@ Release via the desk "Build from a pinned GitHub commit". Install the official Z
 - Contents menu (1.19.0): `renderToc()` builds a topic heading (`.pb-toc-sec`), group labels (`.pb-toc-lab`) and rows (`.pb-toc-item`) with Font Awesome icons; styled on MDS tokens (Noto Sans, 14px, 4/8 spacing, 32px min row).
 
 - 1.19.1: `Player.pinFrame()` (player.js) makes the root `position: fixed` between the site bar and the window bottom (top from nav/#page, left/width from #page-content), so header/bottom bar are flush on Boost and Premium SaaS; skipped under 768px and in fullscreen. `.is-pinned` CSS puts `.pb-controls` absolute at the bottom. Contents ring is 48px (viewBox 90, stroke 4).
+- 1.19.3: ring strokes non-scaling 1px.

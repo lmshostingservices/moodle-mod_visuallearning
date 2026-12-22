@@ -11456,3 +11456,14 @@ html body.pb-pinned .ll-main {
 .mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-fg {
     stroke-width: 4px;
 }
+
+/* 1.19.3: ring and circle outlines are a true 1px. */
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-bg,
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-fg {
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+}
+
+.mod-visuallearning.mod-visuallearning :is(.pb-toc-num, .pb-part-num, .pb-recap-num, .pb-how-num, .pb-step-num) {
+    border-width: 1px;
+}
