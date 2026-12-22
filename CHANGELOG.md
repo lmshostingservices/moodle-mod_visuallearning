@@ -2,10 +2,13 @@
 
 All notable changes to mod_visuallearning are documented here.
 
-## [1.18.2] - 2026-12-22
+## [1.18.3] - 2026-12-22
 
-Version 2026122208. **Notes are removed with the lesson.** Deleting a lesson now also deletes the learners' private notes
+Version 2026122209. **Notes are removed with the lesson.** Deleting a lesson now also deletes the learners' private notes
 in it. The player script is tidied and rebuilt so it passes Moodle's own code checks. No lesson text, price or grade changes.
+
+## 1.18.2 (22 December 2026)
+- Progress and completion circles (number badges, tick badges, the finish badge) are round again; panels, bars, buttons and cards stay square.
 
 ## [1.18.1] - 2026-12-22
 
