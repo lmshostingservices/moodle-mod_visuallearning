@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.19.0] - 2026-12-22
+
+- Contents menu redesigned on the Moodle Design System scale: a topic sub-heading, then Slides, Recap and Activities groups, small Font Awesome icons, 14px rows, a clear marker for where you are.
+
 ## [1.18.8] - 2026-12-22
 
 - Removed the gap above the green header; it no longer changes when the course index opens.

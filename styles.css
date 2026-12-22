@@ -11265,4 +11265,131 @@ html body.path-mod-visuallearning #region-main > span#maincontent {
     overflow: hidden;
 }
 
+/* 1.19.0: contents menu on the Moodle Design System scale: Noto Sans, 14px rows, 4/8 spacing, 32px minimum rows,
+   a topic sub-heading with Slides, Recap and Activities groups, Font Awesome icons, square corners. */
+.mod-visuallearning.mod-visuallearning .pb-toc,
+.mod-visuallearning.mod-visuallearning .pb-toc * {
+    font-family: var(--mds-font-family-base, "Noto Sans"), system-ui, sans-serif;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-top .pb-toc-title {
+    font-size: var(--mds-font-size-headings-5, 1.25rem);
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-list {
+    display: block;
+    padding: 0 0 var(--mds-spacing-lg, 20px);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-sec {
+    margin: 0;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-sechead {
+    display: flex;
+    align-items: center;
+    gap: var(--mds-spacing-xs, 8px);
+    width: 100%;
+    min-height: 40px;
+    padding: var(--mds-spacing-xxs, 4px) var(--mds-spacing-md, 16px);
+    border: 0;
+    border-top: 1px solid var(--mds-border-default, #dee2e6);
+    border-bottom: 1px solid var(--mds-border-default, #dee2e6);
+    background: #f3f4f6;
+    color: var(--mds-text-default, #1d2125);
+    font-size: .875rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-chev {
+    flex: none;
+    width: 12px;
+    font-size: .75rem;
+    color: var(--mds-text-muted, #6a737b);
+    transition: transform .15s;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-sechead[aria-expanded="false"] .pb-toc-chev {
+    transform: rotate(-90deg);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-secname {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-seccount {
+    flex: none;
+    font-size: .75rem;
+    font-weight: 400;
+    color: var(--mds-text-muted, #6a737b);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-lab {
+    margin: 0;
+    padding: var(--mds-spacing-sm, 12px) var(--mds-spacing-md, 16px) var(--mds-spacing-xxs, 4px) var(--mds-spacing-xl, 32px);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--mds-text-muted, #6a737b);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item {
+    display: flex;
+    align-items: center;
+    gap: var(--mds-spacing-xs, 8px);
+    min-height: 32px;
+    padding: var(--mds-spacing-xxs, 4px) var(--mds-spacing-md, 16px) var(--mds-spacing-xxs, 4px) var(--mds-spacing-xl, 32px);
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    font-size: .875rem;
+    line-height: 1.4;
+    text-align: left;
+    transform: none;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item:hover:not(:disabled) {
+    background: #f3f4f6;
+    transform: none;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-current {
+    background: #ecfdf3;
+    border-left-color: #16a34a;
+    font-weight: 600;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ico {
+    flex: none;
+    width: 16px;
+    font-size: .875rem;
+    text-align: center;
+    color: var(--mds-text-muted, #6a737b);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-listened .pb-toc-ico,
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-current .pb-toc-ico {
+    color: #16a34a;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item .pb-toc-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: inherit;
+    color: var(--mds-text-default, #1d2125);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item .pb-toc-status {
+    flex: none;
+    font-size: .75rem;
+    color: var(--mds-text-muted, #6a737b);
+}
+
 /* stylelint-enable declaration-no-important */

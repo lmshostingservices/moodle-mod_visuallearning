@@ -1391,7 +1391,37 @@ class Player {
     renderToc() {
         const list = this.q('.pb-toc-list');
         list.innerHTML = '';
+        const total = this.steps.length;
+        let done = 0;
+        this.steps.forEach((step) => {
+            if (step.type !== 'recap' && this.isComplete(step)) {
+                done++;
+            }
+        });
+        const sec = document.createElement('li');
+        sec.className = 'pb-toc-sec';
+        const secBtn = document.createElement('button');
+        secBtn.type = 'button';
+        secBtn.className = 'pb-toc-sechead';
+        secBtn.setAttribute('aria-expanded', 'true');
+        secBtn.innerHTML = '<i class="fa-solid fa-chevron-down pb-toc-chev" aria-hidden="true"></i>' +
+            '<span class="pb-toc-secname"></span><span class="pb-toc-seccount"></span>';
+        secBtn.querySelector('.pb-toc-secname').textContent = this.data.title;
+        secBtn.querySelector('.pb-toc-seccount').textContent = done + ' / ' + total;
+        sec.appendChild(secBtn);
+        list.appendChild(sec);
+        const items = [];
+        let lastType = '';
         this.steps.forEach((step, i) => {
+            const group = step.type === 'page' ? 'pages' : (step.type === 'recap' ? 'recap' : 'activities');
+            if (group !== lastType) {
+                lastType = group;
+                const lab = document.createElement('li');
+                lab.className = 'pb-toc-lab';
+                lab.textContent = this.str('toc_' + group);
+                list.appendChild(lab);
+                items.push(lab);
+            }
             const li = document.createElement('li');
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -1412,29 +1442,27 @@ class Player {
             let status = '';
             if (complete) {
                 status = this.str('listenedstatus');
-            } else if (!unlocked) {
-                status = this.str('locked');
             } else if (i === this.current) {
                 status = this.str('nowreading');
-            } else if (step.type === 'page') {
-                status = this.str('notlistened');
             }
-            let icon = '';
+            let icon = 'fa-regular fa-circle';
             if (complete) {
-                icon = '&#10003;';
+                icon = 'fa-solid fa-circle-check';
             } else if (!unlocked) {
-                icon = '&#128274;';
-            }
-            let num = '?';
-            if (step.type === 'page') {
-                num = String(step.page + 1);
+                icon = 'fa-solid fa-lock';
+            } else if (i === this.current) {
+                icon = step.type === 'page' ? 'fa-solid fa-headphones' : 'fa-solid fa-circle-play';
             } else if (step.type === 'recap') {
-                num = '&#8635;';
+                icon = 'fa-solid fa-rotate';
+            } else if (step.type === 'question') {
+                icon = 'fa-regular fa-square-check';
             }
-            btn.innerHTML = '<span class="pb-toc-num">' + num + '</span>' +
-                '<span class="pb-toc-text"><span class="pb-toc-name">' + this.stepTitle(step) + '</span>' +
-                (status ? '<span class="pb-toc-status">' + status + '</span>' : '') + '</span>' +
-                '<span class="pb-toc-icon" aria-hidden="true">' + icon + '</span>';
+            if (!unlocked) {
+                btn.title = this.str('locked');
+            }
+            btn.innerHTML = '<i class="pb-toc-ico ' + icon + '" aria-hidden="true"></i>' +
+                '<span class="pb-toc-name">' + this.stepTitle(step) + '</span>' +
+                (status ? '<span class="pb-toc-status">' + status + '</span>' : '');
             btn.addEventListener('click', () => {
                 this.toggleToc(false);
                 this.returnTo = null;
@@ -1443,6 +1471,15 @@ class Player {
             });
             li.appendChild(btn);
             list.appendChild(li);
+            items.push(li);
+        });
+        secBtn.addEventListener('click', () => {
+            const open = secBtn.getAttribute('aria-expanded') !== 'true';
+            secBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            sec.classList.toggle('is-collapsed', !open);
+            items.forEach((el) => {
+                el.hidden = !open;
+            });
         });
     }
 

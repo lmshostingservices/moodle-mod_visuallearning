@@ -24,3 +24,5 @@ moodle.cbplugins.com: course id 10537, module cmid 1599 "Active Listening for Ch
 
 ## Release quirks
 Release via the desk "Build from a pinned GitHub commit". Install the official ZIP on the test site, run the upgrade, purge caches.
+
+- Contents menu (1.19.0): `renderToc()` builds a topic heading (`.pb-toc-sec`), group labels (`.pb-toc-lab`) and rows (`.pb-toc-item`) with Font Awesome icons; styled on MDS tokens (Noto Sans, 14px, 4/8 spacing, 32px min row).

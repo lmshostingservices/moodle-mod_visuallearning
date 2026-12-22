@@ -152,7 +152,7 @@ class book_data {
                 'steplistenlinear', 'steprecap', 'steprecaptext', 'steprecaponce', 'stepcheckonce',
                 'passedtitle', 'notpassedtitle', 'gradepassed',
                 'gradepassedfull', 'gradenotyet', 'gradenotyetpages', 'gradeonly', 'gotoquestion', 'gradeheadpassed',
-                'gradeheadnotyet', 'locked', 'listenedstatus', 'notlistened', 'nowreading',
+                'gradeheadnotyet', 'locked', 'listenedstatus', 'notlistened', 'nowreading', 'toc_pages', 'toc_recap', 'toc_activities',
                 'imagecoming', 'listenfirst', 'pagescount', 'cover', 'listen', 'listening', 'listenagain',
                 'recaptitle', 'recapsubtitle', 'recapsubtitleone', 'recaptoc', 'recaptocone', 'true', 'false', 'correct',
                 'continue', 'pressplay',
