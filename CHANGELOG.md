@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.18.6] - 2026-12-22
+
+- Contents panel title aligned left next to the logo.
+
 ## [1.18.5] - 2026-12-22
 
 - Contents panel shows the site logo in its head, as Content Creator does.

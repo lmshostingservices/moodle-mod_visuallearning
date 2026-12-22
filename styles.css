@@ -11175,4 +11175,9 @@ body.path-mod-visuallearning #region-main {
     object-fit: contain;
 }
 
+.mod-visuallearning.mod-visuallearning .pb-toc-title {
+    flex: 1 1 auto;
+    text-align: left;
+}
+
 /* stylelint-enable declaration-no-important */
