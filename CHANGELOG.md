@@ -4,8 +4,9 @@ All notable changes to mod_visuallearning are documented here.
 
 ## [1.17.5] - 2026-12-22
 
-Version 2026122206. **Stylesheet tidy-up.** The stylesheet passes Moodle's own style checks again. The player looks
-exactly the same as in 1.17.4. No lesson text, price or data changes.
+Version 2026122206. **Build tidy-up.** The stylesheet passes Moodle's own style checks again, and the compiled player
+script is rebuilt with Moodle's own tools from the same source. The player looks and works
+exactly as in 1.17.4. No lesson text, price or data changes.
 
 ## [1.17.4] - 2026-12-22
 
