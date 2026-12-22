@@ -10543,7 +10543,7 @@ html.vl-htmlembed-open:has(> body.path-mod-visuallearning) {
     min-height: 64px;
     margin: 0;
     padding: 8px 24px;
-    background: var(--mds-color-green-600, #2d6a2a);
+    background: #16a34a;
     color: #fff;
     border-radius: 0;
 }
@@ -10659,4 +10659,17 @@ html.vl-htmlembed-open:has(> body.path-mod-visuallearning) {
     .pb-toc-panel, .pb-card, .pb-figure, .pb-slide-head, .pb-option, .pb-question, .pb-answer, .pb-feedback,
     .pb-callout, .pb-spread, .pb-page, .pb-controls, .pb-nav-btn) {
     border-radius: 0;
+}
+
+/* 1.17.2: no theme page padding around the player, banner uses the course index green. */
+body.path-mod-visuallearning #page-content,
+body.path-mod-visuallearning #region-main-box,
+body.path-mod-visuallearning #region-main {
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-topbar {
+    background: #16a34a;
 }

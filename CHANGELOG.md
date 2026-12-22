@@ -2,6 +2,12 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.17.2] - 2026-12-22
+
+Version 2026122203. **The player fills the whole space.** The top bar now uses the same bright green as the course
+index, and the page padding around the player is gone, so there is no gap between the course index and the banner.
+No lesson text, price or data changes.
+
 ## [1.17.1] - 2026-12-22
 
 Version 2026122202. **Square corners everywhere.** Cover image, cards, chips, buttons, lesson parts and tags are now
