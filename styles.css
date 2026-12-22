@@ -11109,4 +11109,34 @@ body.path-mod-visuallearning #region-main {
     }
 }
 
+/* 1.18.3: no white strip above the green header; contents numbers use the same green as the buttons;
+   the contents head matches the Content Creator menu. */
+body.path-mod-visuallearning #topofscroll.main-inner {
+    padding-top: 0;
+}
+
+body.path-mod-visuallearning #region-main {
+    margin-top: 0;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-listened .pb-toc-num,
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-current .pb-toc-num {
+    background: #16a34a;
+    color: #fff;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-icon {
+    color: #16a34a;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-head {
+    height: 56px;
+    padding: 0 8px 0 20px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-title {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
 /* stylelint-enable declaration-no-important */
