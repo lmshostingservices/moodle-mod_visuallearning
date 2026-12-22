@@ -66,6 +66,16 @@ class provider implements
             'privacy:metadata:progress',
         );
         $collection->add_database_table(
+            'visuallearning_notes',
+            [
+                'userid' => 'privacy:metadata:notes:userid',
+                'pageid' => 'privacy:metadata:notes:pageid',
+                'note' => 'privacy:metadata:notes:note',
+                'timemodified' => 'privacy:metadata:notes:timemodified',
+            ],
+            'privacy:metadata:notes',
+        );
+        $collection->add_database_table(
             'visuallearning_aireq',
             [
                 'userid' => 'privacy:metadata:aireq:userid',
@@ -127,6 +137,13 @@ class provider implements
                   FROM {context} ctx
                   JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :ctxlevel
                   JOIN {modules} m ON m.id = cm.module AND m.name = 'visuallearning'
+                  JOIN {visuallearning_notes} nt ON nt.visuallearningid = cm.instance
+                 WHERE nt.userid = :userid";
+        $contextlist->add_from_sql($sql, ['ctxlevel' => CONTEXT_MODULE, 'userid' => $userid]);
+        $sql = "SELECT ctx.id
+                  FROM {context} ctx
+                  JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :ctxlevel
+                  JOIN {modules} m ON m.id = cm.module AND m.name = 'visuallearning'
                   JOIN {visuallearning_aireq} rq ON rq.visuallearningid = cm.instance
                  WHERE rq.userid = :userid";
         $contextlist->add_from_sql($sql, ['ctxlevel' => CONTEXT_MODULE, 'userid' => $userid]);
@@ -154,6 +171,12 @@ class provider implements
                   FROM {course_modules} cm
                   JOIN {modules} m ON m.id = cm.module AND m.name = 'visuallearning'
                   JOIN {visuallearning_progress} pr ON pr.visuallearningid = cm.instance
+                 WHERE cm.id = :cmid";
+        $userlist->add_from_sql('userid', $sql, ['cmid' => $context->instanceid]);
+        $sql = "SELECT nt.userid
+                  FROM {course_modules} cm
+                  JOIN {modules} m ON m.id = cm.module AND m.name = 'visuallearning'
+                  JOIN {visuallearning_notes} nt ON nt.visuallearningid = cm.instance
                  WHERE cm.id = :cmid";
         $userlist->add_from_sql('userid', $sql, ['cmid' => $context->instanceid]);
         $sql = "SELECT rq.userid
@@ -227,8 +250,25 @@ class provider implements
                     'timemodified' => transform::datetime($r->timemodified),
                 ];
             }
+            $notes = [];
+            $sql = "SELECT nt.*, pg.pagenum, pg.title
+                      FROM {visuallearning_notes} nt
+                 LEFT JOIN {visuallearning_pages} pg ON pg.id = nt.pageid
+                     WHERE nt.visuallearningid = :bookid AND nt.userid = :userid
+                  ORDER BY pg.pagenum, nt.id";
+            foreach ($DB->get_records_sql($sql, ['bookid' => $cm->instance, 'userid' => $userid]) as $r) {
+                $notes[] = [
+                    'page' => $r->pageid ? (int)$r->pagenum : null,
+                    'title' => $r->pageid ? format_string($r->title) : null,
+                    'note' => $r->note,
+                    'timemodified' => transform::datetime($r->timemodified),
+                ];
+            }
             $data = helper::get_context_data($context, $contextlist->get_user());
             $data->pages = $pages;
+            if ($notes) {
+                $data->notes = $notes;
+            }
             if ($requests) {
                 $data->lmslabsrequests = $requests;
             }
@@ -254,6 +294,7 @@ class provider implements
         $cm = get_coursemodule_from_id('visuallearning', $context->instanceid);
         if ($cm) {
             $DB->delete_records('visuallearning_progress', ['visuallearningid' => $cm->instance]);
+            $DB->delete_records('visuallearning_notes', ['visuallearningid' => $cm->instance]);
             $DB->set_field('visuallearning_aireq', 'userid', 0, ['visuallearningid' => $cm->instance]);
             // The lesson stays checked; only who checked it is removed.
             $DB->set_field('visuallearning', 'reviewedby', 0, ['id' => $cm->instance]);
@@ -275,6 +316,7 @@ class provider implements
             $cm = get_coursemodule_from_id('visuallearning', $context->instanceid);
             if ($cm) {
                 $DB->delete_records('visuallearning_progress', ['visuallearningid' => $cm->instance, 'userid' => $userid]);
+                $DB->delete_records('visuallearning_notes', ['visuallearningid' => $cm->instance, 'userid' => $userid]);
                 $DB->set_field('visuallearning_aireq', 'userid', 0, ['visuallearningid' => $cm->instance, 'userid' => $userid]);
                 $DB->set_field('visuallearning', 'reviewedby', 0, ['id' => $cm->instance, 'reviewedby' => $userid]);
             }
@@ -299,6 +341,7 @@ class provider implements
         [$insql, $params] = $DB->get_in_or_equal($userlist->get_userids(), SQL_PARAMS_NAMED);
         $params['bookid'] = $cm->instance;
         $DB->delete_records_select('visuallearning_progress', "visuallearningid = :bookid AND userid $insql", $params);
+        $DB->delete_records_select('visuallearning_notes', "visuallearningid = :bookid AND userid $insql", $params);
         $DB->set_field_select('visuallearning_aireq', 'userid', 0, "visuallearningid = :bookid AND userid $insql", $params);
         $DB->set_field_select('visuallearning', 'reviewedby', 0, "id = :bookid AND reviewedby $insql", $params);
     }

@@ -166,7 +166,8 @@ class book_data {
                 'animationtryitdone', 'tryagain', 'tryagaintext', 'tryswitchon', 'tryswitchoff', 'tryfindprogress',
                 'tryfinddone', 'tryordercard', 'tryordercheck', 'tryorderhint', 'tryorderright', 'tryorderdone',
                 'trymoveearlier', 'trymovelater', 'trystepsalldone', 'trystepsdone', 'trystepsearly', 'trystepshint',
-                'trystepsprogress',
+                'trystepsprogress', 'notes', 'notesempty', 'notesplaceholder', 'notessaved', 'notessaving', 'notesfailed',
+                'notespage', 'notestitle', 'fullscreen', 'exitfullscreen', 'settings', 'settingstitle', 'speed', 'speednormal',
                 'zoomtitle', 'zoomin', 'zoomout', 'zoomclose', 'zoomopen'] as $key
         ) {
             $strings[$key] = get_string('player_' . strtolower($key), 'mod_visuallearning');
@@ -209,8 +210,30 @@ class book_data {
                 : [],
             // Tells learners which parts AI made and who checked them (EU AI Act, Article 50).
             'ai' => responsible_ai::player_data($book, $out),
+            // The learner's own private notes: page id (0 = the whole lesson) => text.
+            'notes' => self::notes($book, $userid),
             'strings' => $strings,
         ];
+    }
+
+    /**
+     * The learner's private notes in a lesson.
+     *
+     * @param \stdClass $book
+     * @param int $userid
+     * @return object page id => note (an object, so an empty set is `{}` in JSON)
+     */
+    public static function notes(\stdClass $book, int $userid): object {
+        global $DB;
+        $out = new \stdClass();
+        if ($userid <= 0) {
+            return $out;
+        }
+        $rows = $DB->get_records('visuallearning_notes', ['visuallearningid' => $book->id, 'userid' => $userid]);
+        foreach ($rows as $n) {
+            $out->{(string)(int)$n->pageid} = $n->note;
+        }
+        return $out;
     }
 
     /**

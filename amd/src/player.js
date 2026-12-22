@@ -324,9 +324,11 @@ class Player {
         });
 
         // Contents drawer.
-        this.q('.pb-toc-toggle').addEventListener('click', () => this.toggleToc(true));
+        this.q('.pb-toc-toggle').addEventListener('click', () => this.toggleToc(!this.q('.pb-toc').classList.contains('is-open')));
         this.q('.pb-toc-close').addEventListener('click', () => this.toggleToc(false));
         this.q('.pb-toc-backdrop').addEventListener('click', () => this.toggleToc(false));
+
+        this.buildExtras();
 
         // Controls.
         this.q('.pb-prev').addEventListener('click', () => {
@@ -579,6 +581,227 @@ class Player {
             this.togglePlay();
         }
         this.mutePaused = false;
+    }
+
+    /**
+     * Header actions that match AI Content Creator: notes, full screen and narration speed.
+     */
+    buildExtras() {
+        this.notes = Object.assign({}, this.data.notes || {});
+        const label = (sel, key) => {
+            const el = this.q(sel);
+            const text = this.str(key);
+            el.setAttribute('aria-label', text);
+            el.title = text;
+        };
+        label('.pb-notes-toggle', 'notes');
+        label('.pb-fs-toggle', 'fullscreen');
+        label('.pb-opts-toggle', 'settings');
+        this.q('.pb-toc-toggle').title = this.str('contents');
+        this.q('.pb-notes-title').textContent = this.str('notestitle');
+        this.q('.pb-notes-close').setAttribute('aria-label', this.str('close'));
+        this.q('.pb-notes-text').placeholder = this.str('notesplaceholder');
+        this.q('.pb-opts-title').textContent = this.str('settingstitle');
+        this.q('.pb-opts-label').textContent = this.str('speed');
+
+        this.q('.pb-notes-toggle').addEventListener('click', () => this.toggleNotes(!this.q('.pb-notes').classList.contains('is-open')));
+        this.q('.pb-notes-close').addEventListener('click', () => this.toggleNotes(false));
+        const area = this.q('.pb-notes-text');
+        area.addEventListener('input', () => {
+            this.notes[String(this.notePageId())] = area.value;
+            this.q('.pb-notes-state').textContent = this.str('notessaving');
+            window.clearTimeout(this.noteTimer);
+            this.noteTimer = window.setTimeout(() => this.saveNote(), 700);
+        });
+        area.addEventListener('blur', () => {
+            if (this.noteTimer) {
+                window.clearTimeout(this.noteTimer);
+                this.saveNote();
+            }
+        });
+
+        // Narration speed.
+        let rate = 1;
+        try {
+            rate = parseFloat(window.localStorage.getItem('mod_visuallearning_rate')) || 1;
+        } catch (e) {
+            rate = 1;
+        }
+        const group = this.q('.pb-opts-speeds');
+        [0.75, 1, 1.25, 1.5].forEach((value) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pb-opts-speed';
+            btn.dataset.rate = String(value);
+            btn.textContent = value === 1 ? this.str('speednormal') : value + 'x';
+            btn.addEventListener('click', () => this.setRate(value));
+            group.appendChild(btn);
+        });
+        this.setRate(rate);
+        this.q('.pb-opts-toggle').addEventListener('click', () => this.toggleOpts(this.q('.pb-opts').hidden));
+
+        // Full screen.
+        const fsBtn = this.q('.pb-fs-toggle');
+        if (!this.root.requestFullscreen) {
+            fsBtn.hidden = true;
+        }
+        fsBtn.addEventListener('click', () => {
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            } else {
+                this.root.requestFullscreen().catch(() => null);
+            }
+        });
+        document.addEventListener('fullscreenchange', () => {
+            const on = document.fullscreenElement === this.root;
+            fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            const text = this.str(on ? 'exitfullscreen' : 'fullscreen');
+            fsBtn.setAttribute('aria-label', text);
+            fsBtn.title = text;
+            this.root.classList.toggle('is-fullscreen', on);
+            this.fitToViewport();
+        });
+
+        this.root.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                this.toggleNotes(false);
+                this.toggleOpts(false);
+                this.toggleToc(false);
+            }
+        });
+    }
+
+    /**
+     * Set the narration speed.
+     *
+     * @param {number} rate
+     */
+    setRate(rate) {
+        this.rate = rate;
+        this.audio.defaultPlaybackRate = rate;
+        this.audio.playbackRate = rate;
+        this.root.querySelectorAll('.pb-opts-speed').forEach((btn) => {
+            btn.setAttribute('aria-pressed', parseFloat(btn.dataset.rate) === rate ? 'true' : 'false');
+        });
+        try {
+            window.localStorage.setItem('mod_visuallearning_rate', String(rate));
+        } catch (e) {
+            // Private mode: the speed simply is not remembered.
+        }
+    }
+
+    /**
+     * Open or close the settings popover.
+     *
+     * @param {boolean} open
+     */
+    toggleOpts(open) {
+        this.q('.pb-opts').hidden = !open;
+        this.q('.pb-opts-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    /**
+     * The page the note belongs to: 0 for the cover, recap, questions and end.
+     *
+     * @return {number}
+     */
+    notePageId() {
+        const step = this.steps[this.current];
+        return step && step.type === 'page' && this.pages[step.page] ? this.pages[step.page].id : 0;
+    }
+
+    /**
+     * Open or close the notes panel.
+     *
+     * @param {boolean} open
+     */
+    toggleNotes(open) {
+        const panel = this.q('.pb-notes');
+        panel.classList.toggle('is-open', open);
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        this.q('.pb-notes-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            this.toggleToc(false);
+            this.renderNotes();
+            this.q('.pb-notes-text').focus();
+        }
+    }
+
+    /**
+     * Show the note for this page and the list of every note in the lesson.
+     */
+    renderNotes() {
+        if (this.noteTimer) {
+            this.saveNote();
+        }
+        const panel = this.q('.pb-notes');
+        if (!panel.classList.contains('is-open')) {
+            return;
+        }
+        const id = String(this.notePageId());
+        const step = this.steps[this.current];
+        this.q('.pb-notes-current').textContent = step && step.type === 'page'
+            ? this.str('notespage', step.page + 1) + ' \u00b7 ' + this.stepTitle(step) : this.data.title;
+        const area = this.q('.pb-notes-text');
+        if (document.activeElement !== area || area.dataset.page !== id) {
+            area.value = this.notes[id] || '';
+            area.dataset.page = id;
+        }
+        this.q('.pb-notes-state').textContent = '';
+        const list = this.q('.pb-notes-list');
+        list.innerHTML = '';
+        let count = 0;
+        this.steps.forEach((st, i) => {
+            const key = st.type === 'page' && this.pages[st.page] ? String(this.pages[st.page].id) : null;
+            if (key === null || key === id || !this.notes[key]) {
+                return;
+            }
+            count++;
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pb-notes-item';
+            const head = document.createElement('b');
+            head.textContent = this.str('notespage', st.page + 1) + ' \u00b7 ' + this.stepTitle(st);
+            const text = document.createElement('span');
+            text.textContent = this.notes[key];
+            btn.appendChild(head);
+            btn.appendChild(text);
+            btn.addEventListener('click', () => {
+                if (this.isUnlocked(i)) {
+                    this.returnTo = null;
+                    this.go(i);
+                }
+            });
+            li.appendChild(btn);
+            list.appendChild(li);
+        });
+        if (!count && !this.notes[id]) {
+            const empty = document.createElement('li');
+            empty.className = 'pb-notes-empty';
+            empty.textContent = this.str('notesempty');
+            list.appendChild(empty);
+        }
+    }
+
+    /**
+     * Save the note for this page.
+     */
+    saveNote() {
+        window.clearTimeout(this.noteTimer);
+        this.noteTimer = null;
+        const area = this.q('.pb-notes-text');
+        const id = parseInt(area.dataset.page || '0', 10);
+        const state = this.q('.pb-notes-state');
+        Ajax.call([{
+            methodname: 'mod_visuallearning_save_note',
+            args: {cmid: this.data.cmid, pageid: id, note: this.notes[String(id)] || ''},
+        }])[0].then(() => {
+            state.textContent = this.str('notessaved');
+            return null;
+        }).catch(() => {
+            state.textContent = this.str('notesfailed');
+        });
     }
 
     /**
@@ -1654,6 +1877,7 @@ class Player {
             ? this.str('pageof', {page: step.page + 1, total: this.pages.length}) : this.stepTitle(step);
         this.setListenState('idle');
         this.updateNext();
+        this.renderNotes();
         this.fitToViewport();
         this.scrollIntoPlace();
         // Pictures and scenes take their size a moment later: fit the cards to them again then.

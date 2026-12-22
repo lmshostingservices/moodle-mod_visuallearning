@@ -2,6 +2,14 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.18.0] - 2026-12-22
+
+Version 2026122206. **Same player as AI Content Creator.** A 56px green header with the Contents button, title and icon
+buttons for notes, sound, full screen and settings; a matching 56px green bottom bar with Back, audio and Next; a contents
+menu that slides in from the left (built for up to 60 slides); a private notes panel (one note per page, saved to your own
+account, never shown to others); narration speed in settings. New table `visuallearning_notes` (added on upgrade, covered by
+privacy export and delete). No lesson text, price or grade changes.
+
 ## [1.17.4] - 2026-12-22
 
 Version 2026122205. **Square shapes.** Every round button, badge and ring in the player is now square, matching Content Creator. No lesson text, price or data changes.

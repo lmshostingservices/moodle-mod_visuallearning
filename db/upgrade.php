@@ -433,5 +433,24 @@ function xmldb_visuallearning_upgrade($oldversion) {
         }
         upgrade_mod_savepoint(true, 2026121400, 'visuallearning');
     }
+
+    if ($oldversion < 2026122206) {
+        // 1.18.0: a learner's private notes, one per page.
+        $table = new xmldb_table('visuallearning_notes');
+        if (!$dbman->table_exists($table)) {
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $table->add_field('visuallearningid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('pageid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('note', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
+            $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $table->add_key('visuallearningid', XMLDB_KEY_FOREIGN, ['visuallearningid'], 'visuallearning', ['id']);
+            $table->add_key('userid', XMLDB_KEY_FOREIGN, ['userid'], 'user', ['id']);
+            $table->add_index('useritem', XMLDB_INDEX_UNIQUE, ['visuallearningid', 'userid', 'pageid']);
+            $dbman->create_table($table);
+        }
+        upgrade_mod_savepoint(true, 2026122206, 'visuallearning');
+    }
     return true;
 }
