@@ -10653,15 +10653,8 @@ html.vl-htmlembed-open:has(> body.path-mod-visuallearning) {
     }
 }
 
-/* 1.17.1: square corners on every card, chip, button and panel (circles such as the progress ring stay round). */
-.mod-visuallearning.mod-visuallearning :is(.pb-cover-image, .pb-cover-how, .pb-how-icon, .pb-how-pass, .pb-chip,
-    .pb-fact, .pb-cover-ai, .pb-ai-badge, .pb-btn, .pb-part, .pb-part-item, .pb-part-tag, .pb-toc-close, .pb-toc,
-    .pb-toc-panel, .pb-card, .pb-figure, .pb-slide-head, .pb-option, .pb-question, .pb-answer, .pb-feedback,
-    .pb-callout, .pb-spread, .pb-page, .pb-controls, .pb-nav-btn) {
-    border-radius: 0;
-}
-
 /* 1.17.2: no theme page padding around the player, banner uses the course index green. */
+/* stylelint-disable declaration-no-important -- Themes set this page padding with !important. */
 body.path-mod-visuallearning #page-content,
 body.path-mod-visuallearning #region-main-box,
 body.path-mod-visuallearning #region-main {
@@ -10670,15 +10663,18 @@ body.path-mod-visuallearning #region-main {
     padding-inline: 0 !important;
     padding-bottom: 0 !important;
 }
+/* stylelint-enable declaration-no-important */
 
 .mod-visuallearning.mod-visuallearning .pb-topbar {
     background: #16a34a;
 }
 
 /* 1.17.4: every shape in the player is square, to match Content Creator (Jamie, 22 Dec 2026). */
+/* stylelint-disable declaration-no-important -- One rule has to win over every rounded corner above. */
 .mod-visuallearning,
 .mod-visuallearning *,
 .mod-visuallearning *::before,
 .mod-visuallearning *::after {
     border-radius: 0 !important;
 }
+/* stylelint-enable declaration-no-important */

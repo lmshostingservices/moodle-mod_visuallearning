@@ -2,6 +2,11 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.17.5] - 2026-12-22
+
+Version 2026122206. **Stylesheet tidy-up.** The stylesheet passes Moodle's own style checks again. The player looks
+exactly the same as in 1.17.4. No lesson text, price or data changes.
+
 ## [1.17.4] - 2026-12-22
 
 Version 2026122205. **Square shapes.** Every round button, badge and ring in the player is now square, matching Content Creator. No lesson text, price or data changes.
