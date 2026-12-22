@@ -973,6 +973,19 @@ class Player {
             spread.style.setProperty('--pb-pic-w', Math.round(box.width) + 'px');
             spread.style.setProperty('--pb-pic-h', Math.round(box.height) + 'px');
             spread.classList.add('is-aligned');
+            // Aligning can shrink the picture (the row is now a fixed height), so settle on the size it ends up at.
+            for (let pass = 0; pass < 4; pass++) {
+                const now = window.getComputedStyle(media);
+                const w = Math.round(parseFloat(now.width) || 0);
+                const h = Math.round(parseFloat(now.height) || 0);
+                if (w < 120 || h < 120 ||
+                    (w === parseInt(spread.style.getPropertyValue('--pb-pic-w'), 10) &&
+                     h === parseInt(spread.style.getPropertyValue('--pb-pic-h'), 10))) {
+                    break;
+                }
+                spread.style.setProperty('--pb-pic-w', w + 'px');
+                spread.style.setProperty('--pb-pic-h', h + 'px');
+            }
             this.placeZoomBadge(figure, media);
         }
         const text = spread.querySelector('.pb-text');

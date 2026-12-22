@@ -36,3 +36,4 @@ Release via the desk "Build from a pinned GitHub commit". Install the official Z
 - 1.19.7: `fitCards()` measures the picture (svg scene / .is-shown / img) and sets --pb-pic-w/--pb-pic-h on `.pb-spread.is-aligned`: picture left-aligned, key points exactly as tall as the picture; page label stacked above title.
 
 - 1.19.8: fitCards() must read the picture's layout size (computed width/height), never getBoundingClientRect, because the page-turn animation scales and shifts it. The figure is a centred grid, so is-aligned forces it to start-align. Background tabs pause animations: measure in a focused tab.
+- 1.19.9: after adding is-aligned, fitCards() re-reads the picture size until stable, because the fixed row height can shrink the picture.
