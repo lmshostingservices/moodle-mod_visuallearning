@@ -2,6 +2,13 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.17.0] - 2026-12-22
+
+Version 2026122201. **Full-size player with a matching top bar.** The lesson now fills the whole space with no outer
+border or frame. The top bar is a solid, square bar like AI Content Creator's: page label above the lesson title,
+the progress bar with "x of N pages listened", the sound button and the Contents button, all at least 40px tall and
+spaced so they sit cleanly under the theme's own top bar. All corners are square. No lesson text, price or data changes.
+
 ## [1.16.0] - 2026-12-14
 
 Version 2026121400. **Motion Explainer**: a new way to show each page, as a short animated infographic in the style of

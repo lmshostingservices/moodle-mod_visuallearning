@@ -609,8 +609,8 @@ class Player {
         const topbarH = topbar.offsetHeight + parseFloat(getComputedStyle(topbar).marginBottom || 0);
         const controls = this.q('.pb-controls');
         const controlsH = controls.hidden ? 64 : controls.offsetHeight + parseFloat(getComputedStyle(controls).marginTop || 0);
-        let avail = window.innerHeight - c.top - c.bottom - topbarH - controlsH - stagePad - 20;
-        avail = Math.max(300, Math.min(avail, 860));
+        let avail = window.innerHeight - c.top - c.bottom - topbarH - controlsH - stagePad;
+        avail = Math.max(300, Math.min(avail, 2400));
         this.root.style.setProperty('--pb-avail', avail + 'px');
         // On phones the controls stick to the bottom of the screen, above Moodle's own sticky footer.
         this.root.style.setProperty('--pb-footer', c.bottom + 'px');
