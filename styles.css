@@ -11566,3 +11566,15 @@ html body.pb-pinned .ll-main {
     margin: 0;
     justify-content: flex-start;
 }
+
+/* 1.19.8: the picture sits at the left edge of its column, level with the heading. */
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-figure {
+    justify-items: start;
+    align-items: start;
+    place-content: start;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-figure > .pb-diagram {
+    justify-self: start;
+    align-self: start;
+}

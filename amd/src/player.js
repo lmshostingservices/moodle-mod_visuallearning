@@ -966,7 +966,9 @@ class Player {
         }
         // The picture sits at the left of its column and the key points are exactly as tall as it is, so the
         // heading, the picture, the cards and the Listen button all share the same edges.
-        const box = media.getBoundingClientRect();
+        // Layout size, not the painted box: an entrance animation scales and shifts the picture while it runs.
+        const mcs = window.getComputedStyle(media);
+        const box = {width: parseFloat(mcs.width) || 0, height: parseFloat(mcs.height) || 0};
         if (box.width > 120 && box.height > 120 && media !== figure) {
             spread.style.setProperty('--pb-pic-w', Math.round(box.width) + 'px');
             spread.style.setProperty('--pb-pic-h', Math.round(box.height) + 'px');
@@ -975,7 +977,7 @@ class Player {
         }
         const text = spread.querySelector('.pb-text');
         const inner = spread.querySelector('.pb-text-inner');
-        const height = media.getBoundingClientRect().height;
+        const height = parseFloat(mcs.height) || media.getBoundingClientRect().height;
         const target = Math.min(text.clientHeight, height > 120 ? height : text.clientHeight);
         for (const cls of ['is-dense', 'is-denser']) {
             if (inner.scrollHeight <= target + 4) {

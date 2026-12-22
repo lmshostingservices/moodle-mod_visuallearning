@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.8 - 2026-12-22
+
+- Fixed: on Premium SaaS the picture is now flush with the page heading on the left, and the three key points match its top and bottom exactly. The picture size is read from its layout, so the page-turn animation no longer skews the match.
+
 ## [1.19.7] - 2026-12-22
 
 - Page heading stacked (page number above title); the heading, picture, key points and Listen button share the same edges and 24px gaps.
