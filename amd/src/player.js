@@ -278,7 +278,8 @@ class Player {
     build() {
         this.q('.pb-booktitle').textContent = this.data.title;
         this.q('.pb-toc-toggle-label').textContent = this.str('contents');
-        this.q('.pb-toc-title').textContent = this.str('contents');
+        this.q('.pb-toc-title').textContent = this.data.title;
+        this.q('.pb-toc').setAttribute('aria-label', this.str('contents'));
         const themeLogo = document.querySelector('img.ll-logo');
         const tocHead = this.q('.pb-toc-head');
         if (themeLogo && tocHead && !tocHead.querySelector('.pb-toc-logo')) {
@@ -287,6 +288,7 @@ class Player {
             logo.src = themeLogo.src;
             logo.alt = '';
             tocHead.insertBefore(logo, tocHead.firstChild);
+            logo.style.marginRight = 'auto';
         }
         this.q('.pb-toc-close').setAttribute('aria-label', this.str('close'));
         this.q('.pb-prev-label').textContent = this.str('previous');
@@ -1473,6 +1475,20 @@ class Player {
         this.q('.pb-progress-fill').style.width = pct + '%';
         this.q('.pb-progress').setAttribute('aria-valuenow', pct);
         this.q('.pb-progress-label').textContent = this.str('listenedof', {done: listened, total});
+        const ringEl = this.q('.pb-toc-ring');
+        if (ringEl) {
+            const r = 41;
+            const sw = 2;
+            const c = 2 * Math.PI * r;
+            const mid = r + sw;
+            ringEl.setAttribute('aria-label', pct + '%');
+            ringEl.innerHTML = '<svg viewBox="0 0 ' + (mid * 2) + ' ' + (mid * 2) + '" aria-hidden="true">' +
+                '<circle class="pb-ring-bg" cx="' + mid + '" cy="' + mid + '" r="' + r + '" stroke-width="' + sw + '"/>' +
+                '<circle class="pb-ring-fg" cx="' + mid + '" cy="' + mid + '" r="' + r + '" stroke-width="' + sw +
+                '" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - pct / 100)).toFixed(1) + '"/>' +
+                '</svg><b class="pb-ring-n">' + pct + '%</b>';
+            this.q('.pb-toc-progt').innerHTML = '<b>' + esc(this.str('listenedof', {done: listened, total})) + '</b>';
+        }
     }
 
     /**

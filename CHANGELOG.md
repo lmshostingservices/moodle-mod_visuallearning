@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.18.7] - 2026-12-22
+
+- Contents panel top now matches Content Creator: logo and close, lesson title, and a progress card with a 2px ring, on a soft grey block.
+
 ## [1.18.6] - 2026-12-22
 
 - Contents panel title aligned left next to the logo.
