@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.19.4] - 2026-12-22
+
+- The lesson frame sits flush under the site bar and fills the window when the course index is open (a drawer margin pushed it 342px right); the contents heading is 16px on every theme.
+
 ## [1.19.3] - 2026-12-22
 
 - Progress ring and number-circle outlines are a true 1px.

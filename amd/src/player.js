@@ -840,6 +840,7 @@ class Player {
             ['position', 'top', 'left', 'width', 'height', 'zIndex'].forEach((k) => {
                 root.style[k] = '';
             });
+            root.style.removeProperty('margin');
             root.classList.remove('is-pinned');
             document.body.classList.remove('pb-pinned');
         };
@@ -877,6 +878,8 @@ class Player {
         const h = window.innerHeight - top;
         root.classList.add('is-pinned');
         document.body.classList.add('pb-pinned');
+        // Beats the drawer rule that shifts the lesson by the course index width.
+        root.style.setProperty('margin', '0', 'important');
         root.style.position = 'fixed';
         root.style.top = top + 'px';
         root.style.left = left + 'px';

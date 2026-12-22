@@ -29,3 +29,4 @@ Release via the desk "Build from a pinned GitHub commit". Install the official Z
 
 - 1.19.1: `Player.pinFrame()` (player.js) makes the root `position: fixed` between the site bar and the window bottom (top from nav/#page, left/width from #page-content), so header/bottom bar are flush on Boost and Premium SaaS; skipped under 768px and in fullscreen. `.is-pinned` CSS puts `.pb-controls` absolute at the bottom. Contents ring is 48px (viewBox 90, stroke 4).
 - 1.19.3: ring strokes non-scaling 1px.
+- 1.19.4: drawer-left margin rule (body:has(.drawer-left.show)) shifted pinned root 342px: pin sets margin 0 !important inline. Theme h3 rule is !important so contents title needs !important.
