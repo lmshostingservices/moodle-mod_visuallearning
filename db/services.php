@@ -39,4 +39,11 @@ $functions = [
         'ajax' => true,
         'capabilities' => 'mod/visuallearning:view',
     ],
+    'mod_visuallearning_save_note' => [
+        'classname' => 'mod_visuallearning\external\save_note',
+        'description' => 'Save the learner\'s private note for a page (or for the whole lesson).',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'mod/visuallearning:view',
+    ],
 ];

@@ -2,11 +2,22 @@
 
 All notable changes to mod_visuallearning are documented here.
 
-## [1.17.5] - 2026-12-22
+## [1.18.2] - 2026-12-22
 
-Version 2026122206. **Build tidy-up.** The stylesheet passes Moodle's own style checks again, and the compiled player
-script is rebuilt with Moodle's own tools from the same source. The player looks and works
-exactly as in 1.17.4. No lesson text, price or data changes.
+Version 2026122208. **Notes are removed with the lesson.** Deleting a lesson now also deletes the learners' private notes
+in it. The player script is tidied and rebuilt so it passes Moodle's own code checks. No lesson text, price or grade changes.
+
+## [1.18.1] - 2026-12-22
+
+Version 2026122207. **Header never hidden by the course index.** The player now starts after Moodle's course index when it is open, so the Contents button and title are always visible. No lesson text, price or data changes.
+
+## [1.18.0] - 2026-12-22
+
+Version 2026122206. **Same player as AI Content Creator.** A 56px green header with the Contents button, title and icon
+buttons for notes, sound, full screen and settings; a matching 56px green bottom bar with Back, audio and Next; a contents
+menu that slides in from the left (built for up to 60 slides); a private notes panel (one note per page, saved to your own
+account, never shown to others); narration speed in settings. New table `visuallearning_notes` (added on upgrade, covered by
+privacy export and delete). No lesson text, price or grade changes.
 
 ## [1.17.4] - 2026-12-22
 

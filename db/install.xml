@@ -135,6 +135,24 @@
         <INDEX NAME="bookuser" UNIQUE="false" FIELDS="visuallearningid, userid"/>
       </INDEXES>
     </TABLE>
+    <TABLE NAME="visuallearning_notes" COMMENT="A learner's private notes, one per page of a lesson">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="visuallearningid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="pageid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 for a note on the whole lesson"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="visuallearningid" TYPE="foreign" FIELDS="visuallearningid" REFTABLE="visuallearning" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="useritem" UNIQUE="true" FIELDS="visuallearningid, userid, pageid"/>
+      </INDEXES>
+    </TABLE>
     <TABLE NAME="visuallearning_aireq" COMMENT="Paid LMS Labs requests, stored with their Idempotency-Key and exact body before they are sent">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
