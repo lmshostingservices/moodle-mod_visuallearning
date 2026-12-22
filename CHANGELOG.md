@@ -2,6 +2,30 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.18.9] - 2026-12-22
+
+- Deleting a lesson now also deletes the learners' private notes in it. The player script is rebuilt with Moodle's own tools so it passes Moodle's code checks. No lesson text, price or grade changes.
+
+## [1.18.8] - 2026-12-22
+
+- Removed the gap above the green header; it no longer changes when the course index opens.
+
+## [1.18.7] - 2026-12-22
+
+- Contents panel top now matches Content Creator: logo and close, lesson title, and a progress card with a 2px ring, on a soft grey block.
+
+## [1.18.6] - 2026-12-22
+
+- Contents panel title aligned left next to the logo.
+
+## [1.18.5] - 2026-12-22
+
+- Contents panel shows the site logo in its head, as Content Creator does.
+
+## [1.18.4] - 2026-12-22
+
+- Contents panel head matches Content Creator: soft grey block with the lesson title; number outlines are 2px.
+
 ## [1.18.3] - 2026-12-22
 
 - Nothing to do after upgrading. The white strip above the lesson header is gone, the contents numbers use the same green as the buttons, and the contents panel header matches AI Content Creator.
