@@ -5,7 +5,7 @@ Narrated, illustrated lessons (pages, recap, check questions) played in a full-s
 
 ## Key files
 - `templates/player.mustache`: player markup, including the contents panel (`.pb-toc`).
-- `amd/src/player.js`: player logic. Build with `cd /tmp/vlb && node build.js /home/claude/moodle-mod_visuallearning/amd/src /tmp/vlout mod_visuallearning`, then copy `player.min.js(.map)` into `amd/build/`.
+- `amd/src/player.js`: player logic. Build with Moodle's Grunt, see "Before every release" below.
 - `styles.css`: must pass Moodle stylelint (`/tmp/sl/node_modules/.bin/stylelint --config <moodle>/.stylelintrc --config-basedir /tmp/sl --custom-syntax postcss-scss styles.css`). New CSS goes before the final `/* stylelint-enable declaration-no-important */`.
 
 ## Design rules (Jamie)
@@ -25,6 +25,8 @@ moodle.cbplugins.com: course id 10537, module cmid 1599 "Active Listening for Ch
 ## Release quirks
 Release via the desk "Build from a pinned GitHub commit". Install the official ZIP on the test site, run the upgrade, purge caches.
 
+## Before every release: Moodle's own checks
+Build `amd/build` with Moodle's Grunt (Node 22, `npx grunt amd` from `mod/visuallearning/amd` inside a Moodle 5.3 checkout), not with `build.js`: Moodle Plugin CI rebuilds the files and fails with "File is stale" when they differ. JS lines stay under 132 characters. Wait for a green CI run before a Marketplace upload.
 - Contents menu (1.19.0): `renderToc()` builds a topic heading (`.pb-toc-sec`), group labels (`.pb-toc-lab`) and rows (`.pb-toc-item`) with Font Awesome icons; styled on MDS tokens (Noto Sans, 14px, 4/8 spacing, 32px min row).
 
 - 1.19.1: `Player.pinFrame()` (player.js) makes the root `position: fixed` between the site bar and the window bottom (top from nav/#page, left/width from #page-content), so header/bottom bar are flush on Boost and Premium SaaS; skipped under 768px and in fullscreen. `.is-pinned` CSS puts `.pb-controls` absolute at the bottom. Contents ring is 48px (viewBox 90, stroke 4).

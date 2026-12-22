@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.13 - 2026-12-22
+
+- Deleting a lesson now also deletes the learners' private notes in it. The player script is rebuilt with Moodle's own tools so it passes Moodle's code checks. No lesson text, price or grade changes.
+
 ## 1.19.12 - 2026-12-22
 
 - Animated scene lessons: waiting key-point cards no longer sit 12px low, so the first card's top and the last card's bottom line up exactly with the picture.

@@ -293,6 +293,7 @@ function visuallearning_delete_instance($id) {
         get_file_storage()->delete_area_files($context->id, 'mod_visuallearning');
     }
     $DB->delete_records('visuallearning_progress', ['visuallearningid' => $id]);
+    $DB->delete_records('visuallearning_notes', ['visuallearningid' => $id]);
     $DB->delete_records('visuallearning_aireq', ['visuallearningid' => $id]);
     $DB->delete_records('visuallearning_pages', ['visuallearningid' => $id]);
     visuallearning_grade_item_delete($book);
