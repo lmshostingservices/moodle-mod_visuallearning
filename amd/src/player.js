@@ -385,6 +385,9 @@ class Player {
 
         document.addEventListener('keydown', (e) => this.onKey(e));
         window.addEventListener('resize', () => this.fitToViewport());
+        // Opening or closing a Moodle drawer changes where the lesson starts.
+        const drawerWatch = new MutationObserver(() => window.setTimeout(() => this.fitToViewport(), 350));
+        document.querySelectorAll('.drawer').forEach((d) => drawerWatch.observe(d, {attributes: true, attributeFilter: ['class']}));
         this.bindZoom();
         // Moodle's sticky footer slides away on scroll on phones: keep our bar sitting just above it.
         let ticking = false;
@@ -873,6 +876,15 @@ class Player {
             if (r.width > 300) {
                 left = Math.max(0, Math.round(r.left));
                 width = Math.min(Math.round(r.width), document.documentElement.clientWidth - left);
+            }
+        }
+        // A course index open on the left covers the page on some themes: start the lesson beside it, not under it.
+        const drawer = document.querySelector('.drawer.drawer-left.show');
+        if (drawer) {
+            const dr = drawer.getBoundingClientRect();
+            if (dr.width > 0 && dr.right > left && dr.right < document.documentElement.clientWidth * 0.6) {
+                left = Math.round(dr.right);
+                width = document.documentElement.clientWidth - left;
             }
         }
         const h = window.innerHeight - top;

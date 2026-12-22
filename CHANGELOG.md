@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.19.5] - 2026-12-22
+
+- With the course index open, the lesson starts beside it instead of underneath, and follows it opening and closing.
+
 ## [1.19.4] - 2026-12-22
 
 - The lesson frame sits flush under the site bar and fills the window when the course index is open (a drawer margin pushed it 342px right); the contents heading is 16px on every theme.
