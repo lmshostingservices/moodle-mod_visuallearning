@@ -10665,9 +10665,10 @@ html.vl-htmlembed-open:has(> body.path-mod-visuallearning) {
 body.path-mod-visuallearning #page-content,
 body.path-mod-visuallearning #region-main-box,
 body.path-mod-visuallearning #region-main {
-    padding-left: 0;
-    padding-right: 0;
-    padding-bottom: 0;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-inline: 0 !important;
+    padding-bottom: 0 !important;
 }
 
 .mod-visuallearning.mod-visuallearning .pb-topbar {
