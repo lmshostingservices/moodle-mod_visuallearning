@@ -38,4 +38,5 @@ Release via the desk "Build from a pinned GitHub commit". Install the official Z
 - 1.19.8: fitCards() must read the picture's layout size (computed width/height), never getBoundingClientRect, because the page-turn animation scales and shifts it. The figure is a centred grid, so is-aligned forces it to start-align. Background tabs pause animations: measure in a focused tab.
 - 1.19.9: after adding is-aligned, fitCards() re-reads the picture size until stable, because the fixed row height can shrink the picture.
 
+- 1.19.11: the legacy rule `.pb-spread:has(.pb-diagram.is-svgscene) > .pb-text {padding-bottom:54px}` (styles.css ~6604) made the cards 54px shorter than the picture once `.pb-text` was already picture height. Reset to 0 inside `.is-aligned`. Check: first card top = last card bottom span = svg top/bottom (heart lesson cmid 1608).
 - 1.19.10: `fitCards()` measures the svg only and sets `--pb-bar-h` (diagram height minus svg height) so the figure is picture + play bar while the cards equal the picture. Before this the play bar was counted into the picture size and the svg shrank to 361px.

@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.11 - 2026-12-22
+
+- Animated scene lessons: the 3 key points now run the full height of the picture (an old 54px bottom padding left them short), so top and bottom edges line up.
+
 ## 1.19.10 - 2026-12-22
 
 - Animated scene lessons: the picture is no longer shrunk by its play bar. The 3 key points are exactly as tall as the picture, the picture sits at the left edge with a 24px gap to the cards, and the play bar sits under it.

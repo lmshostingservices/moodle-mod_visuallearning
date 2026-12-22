@@ -11563,6 +11563,11 @@ html body.pb-pinned .ll-main {
     height: var(--pb-pic-h);
 }
 
+/* 1.19.11: the old animated-scene rule (54px under the cards) must not apply once the box is already the picture height. */
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned:has(.pb-diagram.is-svgscene) > .pb-text {
+    padding-bottom: 0;
+}
+
 .mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-figure {
     justify-content: start;
 }
