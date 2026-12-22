@@ -967,6 +967,18 @@ class Player {
         if (this.root.classList.contains('is-narrow')) {
             return;
         }
+        this.alignCards(spread, figure, media);
+        this.tightenCards(spread, media);
+    }
+
+    /**
+     * Give the key points the picture's own height, and record the picture's size for the stylesheet.
+     *
+     * @param {HTMLElement} spread the page being shown
+     * @param {HTMLElement} figure the picture's column
+     * @param {Element} media the picture itself
+     */
+    alignCards(spread, figure, media) {
         // The picture sits at the left of its column and the key points are exactly as tall as it is, so the
         // heading, the picture, the cards and the Listen button all share the same edges.
         // Layout size, not the painted box: an entrance animation scales and shifts the picture while it runs.
@@ -981,24 +993,42 @@ class Player {
             spread.style.setProperty('--pb-pic-w', Math.round(box.width) + 'px');
             spread.style.setProperty('--pb-pic-h', Math.round(box.height) + 'px');
             spread.classList.add('is-aligned');
-            // Aligning can shrink the picture (the row is now a fixed height), so settle on the size it ends up at.
-            for (let pass = 0; pass < 4; pass++) {
-                const now = window.getComputedStyle(media);
-                const w = Math.round(parseFloat(now.width) || 0);
-                const h = Math.round(parseFloat(now.height) || 0);
-                if (w < 120 || h < 120 ||
-                    (w === parseInt(spread.style.getPropertyValue('--pb-pic-w'), 10) &&
-                     h === parseInt(spread.style.getPropertyValue('--pb-pic-h'), 10))) {
-                    break;
-                }
-                spread.style.setProperty('--pb-pic-w', w + 'px');
-                spread.style.setProperty('--pb-pic-h', h + 'px');
-            }
+            this.settleCards(spread, media);
             this.placeZoomBadge(figure, media);
         }
+    }
+
+    /**
+     * Aligning can shrink the picture (the row is now a fixed height), so settle on the size it ends up at.
+     *
+     * @param {HTMLElement} spread the page being shown
+     * @param {Element} media the picture itself
+     */
+    settleCards(spread, media) {
+        for (let pass = 0; pass < 4; pass++) {
+            const now = window.getComputedStyle(media);
+            const w = Math.round(parseFloat(now.width) || 0);
+            const h = Math.round(parseFloat(now.height) || 0);
+            if (w < 120 || h < 120 ||
+                (w === parseInt(spread.style.getPropertyValue('--pb-pic-w'), 10) &&
+                 h === parseInt(spread.style.getPropertyValue('--pb-pic-h'), 10))) {
+                break;
+            }
+            spread.style.setProperty('--pb-pic-w', w + 'px');
+            spread.style.setProperty('--pb-pic-h', h + 'px');
+        }
+    }
+
+    /**
+     * Tighten the key points in two steps while they are taller than the picture.
+     *
+     * @param {HTMLElement} spread the page being shown
+     * @param {Element} media the picture itself
+     */
+    tightenCards(spread, media) {
         const text = spread.querySelector('.pb-text');
         const inner = spread.querySelector('.pb-text-inner');
-        const height = parseFloat(mcs.height) || media.getBoundingClientRect().height;
+        const height = parseFloat(window.getComputedStyle(media).height) || media.getBoundingClientRect().height;
         const target = Math.min(text.clientHeight, height > 120 ? height : text.clientHeight);
         for (const cls of ['is-dense', 'is-denser']) {
             if (inner.scrollHeight <= target + 4) {
@@ -1528,7 +1558,7 @@ class Player {
         const items = [];
         let lastType = '';
         this.steps.forEach((step, i) => {
-            const group = step.type === 'page' ? 'pages' : (step.type === 'recap' ? 'recap' : 'activities');
+            const group = {page: 'pages', recap: 'recap'}[step.type] || 'activities';
             if (group !== lastType) {
                 lastType = group;
                 const lab = document.createElement('li');
