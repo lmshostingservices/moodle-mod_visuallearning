@@ -27,3 +27,19 @@ Release via the desk "Build from a pinned GitHub commit". Install the official Z
 
 ## Before every release: Moodle's own checks
 Build `amd/build` with Moodle's Grunt (Node 22, `npx grunt amd` from `mod/visuallearning/amd` inside a Moodle 5.3 checkout), not with `build.js`: Moodle Plugin CI rebuilds the files and fails with "File is stale" when they differ. JS lines stay under 132 characters. Wait for a green CI run before a Marketplace upload.
+- Contents menu (1.19.0): `renderToc()` builds a topic heading (`.pb-toc-sec`), group labels (`.pb-toc-lab`) and rows (`.pb-toc-item`) with Font Awesome icons; styled on MDS tokens (Noto Sans, 14px, 4/8 spacing, 32px min row).
+
+- 1.19.1: `Player.pinFrame()` (player.js) makes the root `position: fixed` between the site bar and the window bottom (top from nav/#page, left/width from #page-content), so header/bottom bar are flush on Boost and Premium SaaS; skipped under 768px and in fullscreen. `.is-pinned` CSS puts `.pb-controls` absolute at the bottom. Contents ring is 48px (viewBox 90, stroke 4).
+- 1.19.3: ring strokes non-scaling 1px.
+- 1.19.4: drawer-left margin rule (body:has(.drawer-left.show)) shifted pinned root 342px: pin sets margin 0 !important inline. Theme h3 rule is !important so contents title needs !important.
+- 1.19.5: pinFrame starts beside an open .drawer-left (Premium overlays it); MutationObserver on drawers refits.
+
+- 1.19.6: the contents panel (`.pb-toc.is-open`) pushes `.pb-stage` children right by 344px on desktop (not `.is-narrow`); key point cards are equal-height flex items (24px gaps) filling the picture's height; contents ring stroke is 2px (all other rings stay 1px). Menu locking follows `navmode` via `isUnlocked()`.
+- 1.19.7: `fitCards()` measures the picture (svg scene / .is-shown / img) and sets --pb-pic-w/--pb-pic-h on `.pb-spread.is-aligned`: picture left-aligned, key points exactly as tall as the picture; page label stacked above title.
+
+- 1.19.8: fitCards() must read the picture's layout size (computed width/height), never getBoundingClientRect, because the page-turn animation scales and shifts it. The figure is a centred grid, so is-aligned forces it to start-align. Background tabs pause animations: measure in a focused tab.
+- 1.19.9: after adding is-aligned, fitCards() re-reads the picture size until stable, because the fixed row height can shrink the picture.
+
+- 1.19.12: `.pb-card.is-waiting` has `transform: translateY(12px)` and the `pb-card-enter` keyframe ends there, so cards sat 12px low. In `.is-aligned` waiting/speaking have `transform:none` and use `pb-card-enter-aligned`. Measure with `getBoundingClientRect` after the 0.6s animation.
+- 1.19.11: the legacy rule `.pb-spread:has(.pb-diagram.is-svgscene) > .pb-text {padding-bottom:54px}` (styles.css ~6604) made the cards 54px shorter than the picture once `.pb-text` was already picture height. Reset to 0 inside `.is-aligned`. Check: first card top = last card bottom span = svg top/bottom (heart lesson cmid 1608).
+- 1.19.10: `fitCards()` measures the svg only and sets `--pb-bar-h` (diagram height minus svg height) so the figure is picture + play bar while the cards equal the picture. Before this the play bar was counted into the picture size and the svg shrank to 361px.

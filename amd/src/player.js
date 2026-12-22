@@ -385,6 +385,9 @@ class Player {
 
         document.addEventListener('keydown', (e) => this.onKey(e));
         window.addEventListener('resize', () => this.fitToViewport());
+        // Opening or closing a Moodle drawer changes where the lesson starts.
+        const drawerWatch = new MutationObserver(() => window.setTimeout(() => this.fitToViewport(), 350));
+        document.querySelectorAll('.drawer').forEach((d) => drawerWatch.observe(d, {attributes: true, attributeFilter: ['class']}));
         this.bindZoom();
         // Moodle's sticky footer slides away on scroll on phones: keep our bar sitting just above it.
         let ticking = false;
@@ -831,9 +834,80 @@ class Player {
     }
 
     /**
+     * 1.19.1: pin the player to the exact space the page gives it: the green header flush under the site bar, the
+     * green bottom bar flush with the bottom of the window, nothing to scroll, on Boost and on Premium SaaS alike.
+     *
+     * @returns {?{h: number}} The frame height when pinned, otherwise null.
+     */
+    pinFrame() {
+        const root = this.root;
+        const off = () => {
+            ['position', 'top', 'left', 'width', 'height', 'zIndex'].forEach((k) => {
+                root.style[k] = '';
+            });
+            root.style.removeProperty('margin');
+            root.classList.remove('is-pinned');
+            document.body.classList.remove('pb-pinned');
+        };
+        if (root.classList.contains('is-fullscreen')) {
+            // Full screen: the whole window is the frame, the bottom bar on its lower edge.
+            off();
+            root.classList.add('is-pinned');
+            return {h: window.innerHeight};
+        }
+        if (window.innerWidth < 768) {
+            off();
+            return null;
+        }
+        // Measure from the unpinned flow so the page's own top and edges are known.
+        if (!root.classList.contains('is-pinned')) {
+            window.scrollTo(0, 0);
+        }
+        const page = document.getElementById('page');
+        const content = document.getElementById('page-content') || document.getElementById('region-main');
+        const nav = document.querySelector('nav.fixed-top, .navbar.fixed-top');
+        let top = nav ? nav.getBoundingClientRect().bottom : 0;
+        if (page) {
+            top = Math.max(top, page.getBoundingClientRect().top);
+        }
+        top = Math.max(0, Math.round(top));
+        let left = 0;
+        let width = document.documentElement.clientWidth;
+        if (content) {
+            const r = content.getBoundingClientRect();
+            if (r.width > 300) {
+                left = Math.max(0, Math.round(r.left));
+                width = Math.min(Math.round(r.width), document.documentElement.clientWidth - left);
+            }
+        }
+        // A course index open on the left covers the page on some themes: start the lesson beside it, not under it.
+        const drawer = document.querySelector('.drawer.drawer-left.show');
+        if (drawer) {
+            const dr = drawer.getBoundingClientRect();
+            if (dr.width > 0 && dr.right > left && dr.right < document.documentElement.clientWidth * 0.6) {
+                left = Math.round(dr.right);
+                width = document.documentElement.clientWidth - left;
+            }
+        }
+        const h = window.innerHeight - top;
+        root.classList.add('is-pinned');
+        document.body.classList.add('pb-pinned');
+        // Beats the drawer rule that shifts the lesson by the course index width.
+        root.style.setProperty('margin', '0', 'important');
+        root.style.position = 'fixed';
+        root.style.top = top + 'px';
+        root.style.left = left + 'px';
+        root.style.width = width + 'px';
+        root.style.height = h + 'px';
+        root.style.zIndex = '2';
+        return {h};
+    }
+
+    /**
      * Keep the whole slide (image, cards and buttons) above the fold, whatever the theme chrome.
      */
     fitToViewport() {
+        const pinned = this.pinFrame();
         // Stack image above text when the lesson itself is narrow (phones, or Moodle's drawers open on a tablet).
         this.root.classList.toggle('is-narrow', this.root.clientWidth < 760);
         this.root.classList.toggle('is-xs', this.root.clientWidth < 400);
@@ -846,6 +920,9 @@ class Player {
         const controls = this.q('.pb-controls');
         const controlsH = controls.hidden ? 64 : controls.offsetHeight + parseFloat(getComputedStyle(controls).marginTop || 0);
         let avail = window.innerHeight - c.top - c.bottom - topbarH - controlsH - stagePad;
+        if (pinned) {
+            avail = pinned.h - topbarH - controlsH - stagePad;
+        }
         avail = Math.max(300, Math.min(avail, 2400));
         this.root.style.setProperty('--pb-avail', avail + 'px');
         // On phones the controls stick to the bottom of the screen, above Moodle's own sticky footer.
@@ -873,19 +950,55 @@ class Player {
         if (!spread) {
             return;
         }
-        spread.classList.remove('is-dense', 'is-denser');
+        spread.classList.remove('is-dense', 'is-denser', 'is-aligned');
+        spread.style.removeProperty('--pb-pic-w');
+        spread.style.removeProperty('--pb-pic-h');
+        spread.style.removeProperty('--pb-bar-h');
         if (spread.hidden) {
             return;
         }
         const figure = spread.querySelector('.pb-page-figure');
         const media = figure.querySelector('.vl-svgscene') || figure.querySelector('.is-shown') || figure;
         this.placeZoomBadge(figure, media);
+        const pageimg = figure.querySelector('img.pb-page-image');
+        if (pageimg && !pageimg.complete) {
+            pageimg.addEventListener('load', () => this.fitCards(), {once: true});
+        }
         if (this.root.classList.contains('is-narrow')) {
             return;
         }
+        // The picture sits at the left of its column and the key points are exactly as tall as it is, so the
+        // heading, the picture, the cards and the Listen button all share the same edges.
+        // Layout size, not the painted box: an entrance animation scales and shifts the picture while it runs.
+        const mcs = window.getComputedStyle(media);
+        const box = {width: parseFloat(mcs.width) || 0, height: parseFloat(mcs.height) || 0};
+        if (box.width > 120 && box.height > 120 && media !== figure) {
+            // A scene has its play bar under the picture inside the same box: the figure is as tall as picture plus bar,
+            // the key points are as tall as the picture alone.
+            const dia = media.closest('.pb-diagram');
+            const bar = dia ? Math.max(0, Math.round((parseFloat(window.getComputedStyle(dia).height) || 0) - box.height)) : 0;
+            spread.style.setProperty('--pb-bar-h', bar + 'px');
+            spread.style.setProperty('--pb-pic-w', Math.round(box.width) + 'px');
+            spread.style.setProperty('--pb-pic-h', Math.round(box.height) + 'px');
+            spread.classList.add('is-aligned');
+            // Aligning can shrink the picture (the row is now a fixed height), so settle on the size it ends up at.
+            for (let pass = 0; pass < 4; pass++) {
+                const now = window.getComputedStyle(media);
+                const w = Math.round(parseFloat(now.width) || 0);
+                const h = Math.round(parseFloat(now.height) || 0);
+                if (w < 120 || h < 120 ||
+                    (w === parseInt(spread.style.getPropertyValue('--pb-pic-w'), 10) &&
+                     h === parseInt(spread.style.getPropertyValue('--pb-pic-h'), 10))) {
+                    break;
+                }
+                spread.style.setProperty('--pb-pic-w', w + 'px');
+                spread.style.setProperty('--pb-pic-h', h + 'px');
+            }
+            this.placeZoomBadge(figure, media);
+        }
         const text = spread.querySelector('.pb-text');
         const inner = spread.querySelector('.pb-text-inner');
-        const height = media.getBoundingClientRect().height;
+        const height = parseFloat(mcs.height) || media.getBoundingClientRect().height;
         const target = Math.min(text.clientHeight, height > 120 ? height : text.clientHeight);
         for (const cls of ['is-dense', 'is-denser']) {
             if (inner.scrollHeight <= target + 4) {
@@ -1393,7 +1506,37 @@ class Player {
     renderToc() {
         const list = this.q('.pb-toc-list');
         list.innerHTML = '';
+        const total = this.steps.length;
+        let done = 0;
+        this.steps.forEach((step) => {
+            if (step.type !== 'recap' && this.isComplete(step)) {
+                done++;
+            }
+        });
+        const sec = document.createElement('li');
+        sec.className = 'pb-toc-sec';
+        const secBtn = document.createElement('button');
+        secBtn.type = 'button';
+        secBtn.className = 'pb-toc-sechead';
+        secBtn.setAttribute('aria-expanded', 'true');
+        secBtn.innerHTML = '<i class="fa-solid fa-chevron-down pb-toc-chev" aria-hidden="true"></i>' +
+            '<span class="pb-toc-secname"></span><span class="pb-toc-seccount"></span>';
+        secBtn.querySelector('.pb-toc-secname').textContent = this.data.title;
+        secBtn.querySelector('.pb-toc-seccount').textContent = done + ' / ' + total;
+        sec.appendChild(secBtn);
+        list.appendChild(sec);
+        const items = [];
+        let lastType = '';
         this.steps.forEach((step, i) => {
+            const group = step.type === 'page' ? 'pages' : (step.type === 'recap' ? 'recap' : 'activities');
+            if (group !== lastType) {
+                lastType = group;
+                const lab = document.createElement('li');
+                lab.className = 'pb-toc-lab';
+                lab.textContent = this.str('toc_' + group);
+                list.appendChild(lab);
+                items.push(lab);
+            }
             const li = document.createElement('li');
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -1414,29 +1557,27 @@ class Player {
             let status = '';
             if (complete) {
                 status = this.str('listenedstatus');
-            } else if (!unlocked) {
-                status = this.str('locked');
             } else if (i === this.current) {
                 status = this.str('nowreading');
-            } else if (step.type === 'page') {
-                status = this.str('notlistened');
             }
-            let icon = '';
+            let icon = 'fa-regular fa-circle';
             if (complete) {
-                icon = '&#10003;';
+                icon = 'fa-solid fa-circle-check';
             } else if (!unlocked) {
-                icon = '&#128274;';
-            }
-            let num = '?';
-            if (step.type === 'page') {
-                num = String(step.page + 1);
+                icon = 'fa-solid fa-lock';
+            } else if (i === this.current) {
+                icon = step.type === 'page' ? 'fa-solid fa-headphones' : 'fa-solid fa-circle-play';
             } else if (step.type === 'recap') {
-                num = '&#8635;';
+                icon = 'fa-solid fa-rotate';
+            } else if (step.type === 'question') {
+                icon = 'fa-regular fa-square-check';
             }
-            btn.innerHTML = '<span class="pb-toc-num">' + num + '</span>' +
-                '<span class="pb-toc-text"><span class="pb-toc-name">' + this.stepTitle(step) + '</span>' +
-                (status ? '<span class="pb-toc-status">' + status + '</span>' : '') + '</span>' +
-                '<span class="pb-toc-icon" aria-hidden="true">' + icon + '</span>';
+            if (!unlocked) {
+                btn.title = this.str('locked');
+            }
+            btn.innerHTML = '<i class="pb-toc-ico ' + icon + '" aria-hidden="true"></i>' +
+                '<span class="pb-toc-name">' + this.stepTitle(step) + '</span>' +
+                (status ? '<span class="pb-toc-status">' + status + '</span>' : '');
             btn.addEventListener('click', () => {
                 this.toggleToc(false);
                 this.returnTo = null;
@@ -1445,6 +1586,15 @@ class Player {
             });
             li.appendChild(btn);
             list.appendChild(li);
+            items.push(li);
+        });
+        secBtn.addEventListener('click', () => {
+            const open = secBtn.getAttribute('aria-expanded') !== 'true';
+            secBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            sec.classList.toggle('is-collapsed', !open);
+            items.forEach((el) => {
+                el.hidden = !open;
+            });
         });
     }
 
@@ -1465,6 +1615,8 @@ class Player {
         if (open) {
             toc.focus();
         }
+        // The lesson moves across for the open menu: measure its cards again once it has settled.
+        window.setTimeout(() => this.fitToViewport(), 350);
     }
 
     /**
@@ -1480,7 +1632,7 @@ class Player {
         const ringEl = this.q('.pb-toc-ring');
         if (ringEl) {
             const r = 41;
-            const sw = 2;
+            const sw = 4;
             const c = 2 * Math.PI * r;
             const mid = r + sw;
             ringEl.setAttribute('aria-label', pct + '%');

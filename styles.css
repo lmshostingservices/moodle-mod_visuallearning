@@ -11265,4 +11265,356 @@ html body.path-mod-visuallearning #region-main > span#maincontent {
     overflow: hidden;
 }
 
+/* 1.19.0: contents menu on the Moodle Design System scale: Noto Sans, 14px rows, 4/8 spacing, 32px minimum rows,
+   a topic sub-heading with Slides, Recap and Activities groups, Font Awesome icons, square corners. */
+.mod-visuallearning.mod-visuallearning .pb-toc,
+.mod-visuallearning.mod-visuallearning .pb-toc * {
+    font-family: var(--mds-font-family-base, "Noto Sans"), system-ui, sans-serif;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-top .pb-toc-title {
+    font-size: var(--mds-font-size-headings-5, 1.25rem);
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-list {
+    display: block;
+    padding: 0 0 var(--mds-spacing-lg, 20px);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-sec {
+    margin: 0;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-sechead {
+    display: flex;
+    align-items: center;
+    gap: var(--mds-spacing-xs, 8px);
+    width: 100%;
+    min-height: 40px;
+    padding: var(--mds-spacing-xxs, 4px) var(--mds-spacing-md, 16px);
+    border: 0;
+    border-top: 1px solid var(--mds-border-default, #dee2e6);
+    border-bottom: 1px solid var(--mds-border-default, #dee2e6);
+    background: #f3f4f6;
+    color: var(--mds-text-default, #1d2125);
+    font-size: .875rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-chev {
+    flex: none;
+    width: 12px;
+    font-size: .75rem;
+    color: var(--mds-text-muted, #6a737b);
+    transition: transform .15s;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-sechead[aria-expanded="false"] .pb-toc-chev {
+    transform: rotate(-90deg);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-secname {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-seccount {
+    flex: none;
+    font-size: .75rem;
+    font-weight: 400;
+    color: var(--mds-text-muted, #6a737b);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-lab {
+    margin: 0;
+    padding: var(--mds-spacing-sm, 12px) var(--mds-spacing-md, 16px) var(--mds-spacing-xxs, 4px) var(--mds-spacing-xl, 32px);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--mds-text-muted, #6a737b);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item {
+    display: flex;
+    align-items: center;
+    gap: var(--mds-spacing-xs, 8px);
+    min-height: 32px;
+    padding: var(--mds-spacing-xxs, 4px) var(--mds-spacing-md, 16px) var(--mds-spacing-xxs, 4px) var(--mds-spacing-xl, 32px);
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    font-size: .875rem;
+    line-height: 1.4;
+    text-align: left;
+    transform: none;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item:hover:not(:disabled) {
+    background: #f3f4f6;
+    transform: none;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-current {
+    background: #ecfdf3;
+    border-left-color: #16a34a;
+    font-weight: 600;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ico {
+    flex: none;
+    width: 16px;
+    font-size: .875rem;
+    text-align: center;
+    color: var(--mds-text-muted, #6a737b);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-listened .pb-toc-ico,
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-current .pb-toc-ico {
+    color: #16a34a;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item .pb-toc-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: inherit;
+    color: var(--mds-text-default, #1d2125);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item .pb-toc-status {
+    flex: none;
+    font-size: .75rem;
+    color: var(--mds-text-muted, #6a737b);
+}
+
 /* stylelint-enable declaration-no-important */
+
+/* 1.19.1: the player is pinned to the space the page gives it (header under the site bar, bottom bar on the window
+   edge, nothing to scroll), and the contents progress block is compact like Content Creator's. */
+.mod-visuallearning.mod-visuallearning.is-pinned {
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+.mod-visuallearning.mod-visuallearning.is-pinned .pb-controls {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+html body.pb-pinned,
+html body.pb-pinned #page,
+html body.pb-pinned .ll-main {
+    overflow: hidden;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-top {
+    padding: 12px 16px 16px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc .pb-toc-top .pb-toc-title {
+    margin: 8px 0 12px;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-prog {
+    gap: 12px;
+    padding: 8px 12px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ring {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ring svg {
+    width: 48px;
+    height: 48px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-ring-n {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-progt {
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-bg,
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-fg {
+    stroke-width: 4px;
+}
+
+/* 1.19.3: ring and circle outlines are a true 1px. */
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-bg,
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-fg {
+    stroke-width: 1px;
+    /* stylelint-disable-next-line csstree/validator -- SVG property the bundled grammar predates. */
+    vector-effect: non-scaling-stroke;
+}
+
+.mod-visuallearning.mod-visuallearning :is(.pb-toc-num, .pb-part-num, .pb-recap-num, .pb-how-num, .pb-step-num) {
+    border-width: 1px;
+}
+
+/* 1.19.4: the theme sizes every h3 with !important, so the contents heading needs it too. */
+.mod-visuallearning.mod-visuallearning .pb-toc .pb-toc-top .pb-toc-title {
+    /* stylelint-disable declaration-no-important -- must beat the theme's own !important h3 rule. */
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+    /* stylelint-enable declaration-no-important */
+}
+
+/* 1.19.6: contents ring 2px with larger label; contents menu pushes the lesson across; key points fill the picture's height. */
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-bg,
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-fg {
+    stroke-width: 2px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-progt {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-ring .pb-ring-n {
+    font-size: 13px;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-stage > :is(.pb-cover, .pb-spread, .pb-recap, .pb-question, .pb-end) {
+    transition: margin-left .3s var(--pb-ease);
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow):has(.pb-toc.is-open)
+.pb-stage > :is(.pb-cover, .pb-spread, .pb-recap, .pb-question, .pb-end) {
+    margin-left: 344px;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow):has(.pb-toc.is-open) .pb-toc-backdrop {
+    display: none;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread {
+    column-gap: 24px;
+    row-gap: 24px;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread > .pb-text {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread > .pb-text > .pb-text-inner {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    gap: 0;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread .pb-banner:empty {
+    display: none;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread .pb-cards {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 24px;
+    margin: 0;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread .pb-cards > .pb-card {
+    flex: 1 1 0;
+    margin: 0;
+}
+
+/* 1.19.7: heading stack, and picture, key points and Listen on shared edges. */
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread > .pb-slide-head .pb-slide-headings {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    row-gap: 4px;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned {
+    grid-template-columns: var(--pb-pic-w) minmax(0, 1fr);
+    grid-template-rows: auto calc(var(--pb-pic-h) + var(--pb-bar-h, 0px));
+    align-content: start;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > :is(.pb-figure, .pb-text) {
+    align-self: start;
+    height: calc(var(--pb-pic-h) + var(--pb-bar-h, 0px));
+}
+
+/* 1.19.10: the key points match the picture itself, not the picture plus its play bar. */
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-text {
+    height: var(--pb-pic-h);
+}
+
+/* 1.19.11: aligned pages keep the cards on the picture top and bottom edges: waiting cards fade, they no longer tuck down. */
+@keyframes pb-card-enter-aligned {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(.97);
+    }
+    to {
+        opacity: .42;
+        transform: none;
+    }
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned .pb-card.is-waiting {
+    transform: none;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned .pb-card.is-waiting:hover {
+    transform: none;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned .pb-card.is-speaking {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned .pb-card {
+        animation-name: pb-card-enter-aligned;
+    }
+}
+
+/* 1.19.11: the old animated-scene rule (54px under the cards) must not apply once the box is already the picture height. */
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned:has(.pb-diagram.is-svgscene) > .pb-text {
+    padding-bottom: 0;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-figure {
+    justify-content: start;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned .pb-diagram {
+    margin: 0;
+    justify-content: flex-start;
+}
+
+/* 1.19.8: the picture sits at the left edge of its column, level with the heading. */
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-figure {
+    justify-items: start;
+    align-items: start;
+    place-content: start;
+}
+
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-figure > .pb-diagram {
+    justify-self: start;
+    align-self: start;
+}

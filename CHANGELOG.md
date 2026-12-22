@@ -2,9 +2,62 @@
 
 All notable changes to mod_visuallearning are documented here.
 
-## [1.18.9] - 2026-12-22
+## 1.19.13 - 2026-12-22
 
 - Deleting a lesson now also deletes the learners' private notes in it. The player script is rebuilt with Moodle's own tools so it passes Moodle's code checks. No lesson text, price or grade changes.
+
+## 1.19.12 - 2026-12-22
+
+- Animated scene lessons: waiting key-point cards no longer sit 12px low, so the first card's top and the last card's bottom line up exactly with the picture.
+
+## 1.19.11 - 2026-12-22
+
+- Animated scene lessons: the 3 key points now run the full height of the picture (an old 54px bottom padding left them short), so top and bottom edges line up.
+
+## 1.19.10 - 2026-12-22
+
+- Animated scene lessons: the picture is no longer shrunk by its play bar. The 3 key points are exactly as tall as the picture, the picture sits at the left edge with a 24px gap to the cards, and the play bar sits under it.
+
+## 1.19.9 - 2026-12-22
+
+- Fixed: the gap between the picture and the key points is now the same 24px as every other gap on the page (the picture no longer leaves a wide empty strip beside it).
+
+## 1.19.8 - 2026-12-22
+
+- Fixed: on Premium SaaS the picture is now flush with the page heading on the left, and the three key points match its top and bottom exactly. The picture size is read from its layout, so the page-turn animation no longer skews the match.
+
+## [1.19.7] - 2026-12-22
+
+- Page heading stacked (page number above title); the heading, picture, key points and Listen button share the same edges and 24px gaps.
+
+## [1.19.6] - 2026-12-22
+
+- The contents menu pushes the lesson across instead of covering it. The three key point cards now match the picture's top and bottom with even 24px gaps, and their right edge lines up with Listen. The contents progress ring is 2px and its label larger.
+
+## [1.19.5] - 2026-12-22
+
+- With the course index open, the lesson starts beside it instead of underneath, and follows it opening and closing.
+
+## [1.19.4] - 2026-12-22
+
+- The lesson frame sits flush under the site bar and fills the window when the course index is open (a drawer margin pushed it 342px right); the contents heading is 16px on every theme.
+
+## [1.19.3] - 2026-12-22
+
+- Progress ring and number-circle outlines are a true 1px.
+
+## [1.19.2] - 2026-12-22
+
+- Full screen fills the whole window with the bottom bar on its lower edge; the pinned player is the right width beside Moodle's course index; contents heading is 16px.
+
+## [1.19.1] - 2026-12-22
+
+- The player is pinned to the space the page gives it: the green header sits directly under the site bar with no gap, the green bottom bar sits on the bottom edge of the window, and there is nothing to scroll (Boost and Premium SaaS).
+- Contents menu progress ring is 48px with compact text and a smaller heading.
+
+## [1.19.0] - 2026-12-22
+
+- Contents menu redesigned on the Moodle Design System scale: a topic sub-heading, then Slides, Recap and Activities groups, small Font Awesome icons, 14px rows, a clear marker for where you are.
 
 ## [1.18.8] - 2026-12-22
 
