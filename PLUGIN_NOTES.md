@@ -37,3 +37,5 @@ Release via the desk "Build from a pinned GitHub commit". Install the official Z
 
 - 1.19.8: fitCards() must read the picture's layout size (computed width/height), never getBoundingClientRect, because the page-turn animation scales and shifts it. The figure is a centred grid, so is-aligned forces it to start-align. Background tabs pause animations: measure in a focused tab.
 - 1.19.9: after adding is-aligned, fitCards() re-reads the picture size until stable, because the fixed row height can shrink the picture.
+
+- 1.19.10: `fitCards()` measures the svg only and sets `--pb-bar-h` (diagram height minus svg height) so the figure is picture + play bar while the cards equal the picture. Before this the play bar was counted into the picture size and the svg shrank to 361px.

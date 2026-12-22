@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.10 - 2026-12-22
+
+- Animated scene lessons: the picture is no longer shrunk by its play bar. The 3 key points are exactly as tall as the picture, the picture sits at the left edge with a 24px gap to the cards, and the play bar sits under it.
+
 ## 1.19.9 - 2026-12-22
 
 - Fixed: the gap between the picture and the key points is now the same 24px as every other gap on the page (the picture no longer leaves a wide empty strip beside it).
