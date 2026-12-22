@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## [1.18.4] - 2026-12-22
+
+- Contents panel head matches Content Creator: soft grey block with the lesson title; number outlines are 2px.
+
 ## [1.18.3] - 2026-12-22
 
 - Nothing to do after upgrading. The white strip above the lesson header is gone, the contents numbers use the same green as the buttons, and the contents panel header matches AI Content Creator.

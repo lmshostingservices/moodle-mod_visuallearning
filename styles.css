@@ -11139,4 +11139,32 @@ body.path-mod-visuallearning #region-main {
     font-weight: 700;
 }
 
+/* 1.18.4: contents panel head matches Content Creator: soft grey block, 2px outlines. */
+.mod-visuallearning.mod-visuallearning .pb-toc-head {
+    height: auto;
+    min-height: 72px;
+    padding: 16px 12px 16px 20px;
+    background: #f3f4f6;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-num {
+    border: 2px solid #e5e7eb;
+    background: #fff;
+    color: var(--pb-muted);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-listened .pb-toc-num,
+.mod-visuallearning.mod-visuallearning .pb-toc-item.is-current .pb-toc-num {
+    border: 2px solid #16a34a;
+    background: #16a34a;
+    color: #fff;
+}
+
 /* stylelint-enable declaration-no-important */
