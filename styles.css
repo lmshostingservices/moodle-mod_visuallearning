@@ -11471,6 +11471,8 @@ html body.pb-pinned .ll-main {
 
 /* 1.19.4: the theme sizes every h3 with !important, so the contents heading needs it too. */
 .mod-visuallearning.mod-visuallearning .pb-toc .pb-toc-top .pb-toc-title {
+    /* stylelint-disable declaration-no-important -- must beat the theme's own !important h3 rule. */
     font-size: 1rem !important;
     line-height: 1.5 !important;
+    /* stylelint-enable declaration-no-important */
 }
