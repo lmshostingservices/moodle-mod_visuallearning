@@ -679,6 +679,10 @@ class Player {
             fsBtn.title = text;
             this.root.classList.toggle('is-fullscreen', on);
             this.fitToViewport();
+            // Some browsers fire this before they have actually finished resizing to (or from) full screen, which
+            // used to measure and pin the picture at whatever small size was mid-transition; fit again once that
+            // has settled, the same way opening or closing a panel already did.
+            window.setTimeout(() => this.fitToViewport(), 350);
         });
 
         this.root.addEventListener('keydown', (e) => {
@@ -955,7 +959,6 @@ class Player {
         }
         spread.classList.remove('is-dense', 'is-denser', 'is-aligned');
         spread.style.removeProperty('--pb-pic-w');
-        spread.style.removeProperty('--pb-pic-h');
         spread.style.removeProperty('--pb-bar-h');
         if (spread.hidden) {
             return;
@@ -975,51 +978,47 @@ class Player {
     }
 
     /**
-     * Give the key points the picture's own height, and record the picture's size for the stylesheet.
+     * Give the picture the full height this page has to give (always - the text column is what adjusts to
+     * it, never the other way round), and record its resulting width for the stylesheet.
+     *
+     * 1.19.18: the row's HEIGHT is now fixed by CSS alone (`minmax(0, 1fr)` - whatever the heading leaves), not
+     * by a JS measurement, so it can never be pinned to a smaller figure than this page actually has room for.
+     * Before, both the picture's width AND height were measured once and pinned as exact pixels; a page that
+     * opened with the Contents panel or the course index already open (or that entered full screen before the
+     * browser had finished resizing) measured a smaller box, pinned it, and nothing ever told it to grow back.
+     * Only the WIDTH still needs measuring, since a grid column can't size itself to a height-driven picture
+     * directly: we size the column generously wide first so the picture is never squeezed by it, measure the
+     * natural width that results (which is always exactly as tall as the row, by construction), and pin only
+     * that - one measurement, not a multi-pass settle.
      *
      * @param {HTMLElement} spread the page being shown
      * @param {HTMLElement} figure the picture's column
      * @param {Element} media the picture itself
      */
     alignCards(spread, figure, media) {
-        // The picture sits at the left of its column and the key points are exactly as tall as it is, so the
-        // heading, the picture, the cards and the Listen button all share the same edges.
-        // Layout size, not the painted box: an entrance animation scales and shifts the picture while it runs.
+        if (media === figure) {
+            return;
+        }
+        spread.classList.add('is-aligned');
+        // Wide enough that the column is never the binding constraint, even on a very tall full-screen display:
+        // the picture then sizes from the row's height alone, whatever that resolves to. The stage clips the
+        // momentary overflow (it never paints - this and the real measurement below happen in the same tick).
+        spread.style.setProperty('--pb-pic-w', '8000px');
         const mcs = window.getComputedStyle(media);
         const box = {width: parseFloat(mcs.width) || 0, height: parseFloat(mcs.height) || 0};
-        if (box.width > 120 && box.height > 120 && media !== figure) {
-            // A scene has its play bar under the picture inside the same box: the figure is as tall as picture plus bar,
-            // the key points are as tall as the picture alone.
-            const dia = media.closest('.pb-diagram');
-            const bar = dia ? Math.max(0, Math.round((parseFloat(window.getComputedStyle(dia).height) || 0) - box.height)) : 0;
-            spread.style.setProperty('--pb-bar-h', bar + 'px');
-            spread.style.setProperty('--pb-pic-w', Math.round(box.width) + 'px');
-            spread.style.setProperty('--pb-pic-h', Math.round(box.height) + 'px');
-            spread.classList.add('is-aligned');
-            this.settleCards(spread, media);
-            this.placeZoomBadge(figure, media);
+        if (box.width <= 120 || box.height <= 120) {
+            // Not yet laid out (image still loading): try again once it is, rather than pin a tiny box.
+            spread.style.removeProperty('--pb-pic-w');
+            spread.classList.remove('is-aligned');
+            return;
         }
-    }
-
-    /**
-     * Aligning can shrink the picture (the row is now a fixed height), so settle on the size it ends up at.
-     *
-     * @param {HTMLElement} spread the page being shown
-     * @param {Element} media the picture itself
-     */
-    settleCards(spread, media) {
-        for (let pass = 0; pass < 4; pass++) {
-            const now = window.getComputedStyle(media);
-            const w = Math.round(parseFloat(now.width) || 0);
-            const h = Math.round(parseFloat(now.height) || 0);
-            if (w < 120 || h < 120 ||
-                (w === parseInt(spread.style.getPropertyValue('--pb-pic-w'), 10) &&
-                 h === parseInt(spread.style.getPropertyValue('--pb-pic-h'), 10))) {
-                break;
-            }
-            spread.style.setProperty('--pb-pic-w', w + 'px');
-            spread.style.setProperty('--pb-pic-h', h + 'px');
-        }
+        // A scene has its play bar under the picture inside the same box: the figure fills the whole row, the
+        // key points stop at the picture alone, this many pixels short of the figure's own bottom edge.
+        const dia = media.closest('.pb-diagram');
+        const bar = dia ? Math.max(0, Math.round((parseFloat(window.getComputedStyle(dia).height) || 0) - box.height)) : 0;
+        spread.style.setProperty('--pb-bar-h', bar + 'px');
+        spread.style.setProperty('--pb-pic-w', Math.round(box.width) + 'px');
+        this.placeZoomBadge(figure, media);
     }
 
     /**

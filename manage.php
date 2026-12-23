@@ -207,8 +207,11 @@ if ($action === 'edit' || $action === 'add') {
         $record = (object)[
             'title' => $data->title,
             'concepttext' => $data->concepttext,
+            'concepttitle' => $data->concepttitle ?? '',
             'actiontext' => $data->actiontext,
+            'actiontitle' => $data->actiontitle ?? '',
             'outcometext' => $data->outcometext,
+            'outcometitle' => $data->outcometitle ?? '',
             'imageprompt' => $data->imageprompt,
             'alttext' => $data->alttext,
             'summarytext' => $data->summarytext,
@@ -251,8 +254,10 @@ if ($action === 'edit' || $action === 'add') {
         } else {
             require_capability('mod/visuallearning:useai', $context);
             $parsed = ['pages' => [[
-                'title' => $record->title, 'concept' => $record->concepttext, 'action' => $record->actiontext,
-                'outcome' => $record->outcometext, 'image_prompt' => $record->imageprompt,
+                'title' => $record->title, 'concept' => $record->concepttext, 'concept_title' => $record->concepttitle,
+                'action' => $record->actiontext, 'action_title' => $record->actiontitle,
+                'outcome' => $record->outcometext, 'outcome_title' => $record->outcometitle,
+                'image_prompt' => $record->imageprompt,
                 'alt_text' => $record->alttext, 'summary' => $record->summarytext,
                 'outcomes' => array_map(
                     fn($id) => $linkedoutcomes[$id]->code,
@@ -287,7 +292,9 @@ if ($action === 'edit' || $action === 'add') {
         $form->set_data(
             [
                 'pageid' => $page->id, 'title' => $page->title, 'concepttext' => $page->concepttext,
-                'actiontext' => $page->actiontext, 'outcometext' => $page->outcometext,
+                'concepttitle' => $page->concepttitle ?? '',
+                'actiontext' => $page->actiontext, 'actiontitle' => $page->actiontitle ?? '',
+                'outcometext' => $page->outcometext, 'outcometitle' => $page->outcometitle ?? '',
                 'imageprompt' => $page->imageprompt, 'alttext' => $page->alttext,
                 'summarytext' => $page->summarytext,
                 'outcomeids' => \mod_visuallearning\local\outcomes::page_ids($page),

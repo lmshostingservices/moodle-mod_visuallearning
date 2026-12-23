@@ -264,13 +264,17 @@ STEP 3 - WRITE EACH PAGE (THREE CARDS)
 {$cardsbrief}
 Writing rules for the cards:
 - Plain, warm, confident language. Short sentences (under 25 words each). Active voice.
-- Each card is EXACTLY TWO sentences: never one, never three. The second sentence adds a reason, a detail or an
-  example that helps the learner; it never just repeats the first. Check every card before you answer.
-- Each card is AT MOST 230 characters for both sentences together, and never more than 250 (the narrator reads
-  one card per clip; a longer card makes the whole lesson fail its delivery check).
+- Each card has AT LEAST TWO sentences: never just one. Two is normal; a third is fine only if the idea truly
+  needs it. Every sentence after the first adds a reason, a detail or an example that helps the learner; it
+  never just repeats an earlier one. Check every card before you answer and rewrite any single-sentence card.
+- Each card is AT MOST 230 characters in total, and never more than 250 (the narrator reads one card per clip;
+  a longer card makes the whole lesson fail its delivery check).
 - Written to be READ ALOUD: no bullet points, no brackets, no abbreviations or acronyms without
   saying them in full first, no symbols (write "per cent", not "%"; "and", not "&").
 - Each card must make sense when heard on its own, and the three cards must read as one flowing story.
+- Each card also gets its own short heading ("concept_title", "action_title", "outcome_title"): 2-5 words,
+  title case, no full stop, summing up what THAT card says. Never reuse the page "title", never write
+  "Key point 1/2/3" or similar, and never repeat the same heading on two cards of the same page.
 - All card text and titles must be written in {$language}.
 
 {$example}
@@ -306,8 +310,11 @@ You may wrap it in a ```json code block. Use exactly this structure and these ke
       "page": 1,
       "title": "string",
       "concept": "string",
+      "concept_title": "string",
       "action": "string",
+      "action_title": "string",
       "outcome": "string",
+      "outcome_title": "string",
       "summary": "string",
 {$outcomeskey}      {$questionexample}
       "image_prompt": "string",

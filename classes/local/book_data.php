@@ -92,9 +92,12 @@ class book_data {
                 if ($audio === '') {
                     $missing = true;
                 }
+                $cardtitle = trim((string)($page->{$card . 'title'} ?? ''));
                 $cards[] = [
                     'key' => $card,
-                    'label' => approaches::card_label($book, $card),
+                    'label' => $cardtitle !== ''
+                        ? format_string($cardtitle, true, ['context' => $context])
+                        : approaches::card_label($book, $card),
                     'text' => format_text($text, FORMAT_PLAIN, ['context' => $context, 'para' => false]),
                     'audio' => $audio,
                     'image' => $cardimages[array_search($card, VISUALLEARNING_CARDS, true) + 1] ?? '',

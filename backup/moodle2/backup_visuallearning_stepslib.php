@@ -55,7 +55,8 @@ class backup_visuallearning_activity_structure_step extends backup_activity_stru
             'page',
             ['id'],
             [
-                'pagenum', 'title', 'concepttext', 'actiontext', 'outcometext', 'imageprompt', 'alttext',
+                'pagenum', 'title', 'concepttext', 'concepttitle', 'actiontext', 'actiontitle',
+                'outcometext', 'outcometitle', 'imageprompt', 'alttext',
                 'summarytext', 'tfstatement', 'tfanswer', 'qtype', 'qdata', 'feedback', 'imagestatus', 'audiostatus', 'lasterror',
                 'bundleid', 'slideid', 'bundlesite', 'bundledeliveries', 'cardprompts', 'diagram',
                 'sceneplan', 'explainer', 'outcomes',

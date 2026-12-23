@@ -452,5 +452,21 @@ function xmldb_visuallearning_upgrade($oldversion) {
         }
         upgrade_mod_savepoint(true, 2026122206, 'visuallearning');
     }
+
+    if ($oldversion < 2026122301) {
+        // 1.19.19: a short heading per card, summarising its text, instead of a generic "Key point N" always.
+        $table = new xmldb_table('visuallearning_pages');
+        $fields = [
+            new xmldb_field('concepttitle', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'concepttext'),
+            new xmldb_field('actiontitle', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'actiontext'),
+            new xmldb_field('outcometitle', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'outcometext'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_mod_savepoint(true, 2026122301, 'visuallearning');
+    }
     return true;
 }

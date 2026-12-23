@@ -2,6 +2,13 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.19 - 2026-12-23
+
+- Fixed: the picture (and, on an animated page, its "Play animation at normal speed" row) could get smaller each time the Contents panel or Moodle's course index was opened and closed, and showed very small in full screen. The picture now always sizes from the full height available first, and the text cards fit themselves to that height, instead of the other way around.
+- Changed: the 4px corner rounding added in 1.19.15 was too subtle; cards, buttons and slides now round at 10px (the header and bottom bars stay square).
+- Changed: each of the three text cards now gets its own short heading that sums up what the card says, instead of always "Key point 1 / 2 / 3". Existing lessons keep the generic label until they are regenerated or a teacher adds a heading by hand.
+- Changed: the page writer is now told every card needs at least two sentences, never exactly two, so a card that would have landed on one sentence gets a second instead of being accepted as is.
+
 ## 1.19.18 - 2026-12-23
 
 - Tidied the player's narration code so it passes Moodle's own code checks, and brought the automated tests up to date with lessons of up to 30 pages. Nothing changes for teachers or learners, and there is nothing to do after upgrading.

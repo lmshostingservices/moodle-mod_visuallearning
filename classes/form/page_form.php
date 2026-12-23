@@ -50,6 +50,15 @@ class page_form extends \moodleform {
         $approach = \mod_visuallearning\local\approaches::get($this->_customdata['approach'] ?? null);
         foreach (VISUALLEARNING_CARDS as $card) {
             $mform->addElement(
+                'text',
+                $card . 'title',
+                get_string('cardheading', 'mod_visuallearning'),
+                ['size' => 60, 'placeholder' => get_string($approach->card_string($card), 'mod_visuallearning')]
+            );
+            $mform->setType($card . 'title', PARAM_TEXT);
+            $mform->addRule($card . 'title', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
+            $mform->addHelpButton($card . 'title', 'cardheading', 'mod_visuallearning');
+            $mform->addElement(
                 'textarea',
                 $card . 'text',
                 get_string($approach->card_string($card), 'mod_visuallearning'),

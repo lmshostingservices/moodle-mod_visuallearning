@@ -11549,20 +11549,29 @@ html body.pb-pinned .ll-main {
     row-gap: 4px;
 }
 
+/* 1.19.18: the picture (and, on an animated page, its scrub-bar row) always fills the whole height the stage
+   gives this page; only its WIDTH is measured and pinned, so the column wraps the picture and nothing more.
+   Before, the picture's own HEIGHT was measured then pinned too, which could only ever stay the same size or
+   shrink from one measurement to the next - every time the Contents panel, the course index or full screen
+   changed the space available, the picture settled a little smaller and never grew back. Letting the content
+   row take all the room the heading leaves (minmax(0, 1fr)) instead of a remembered pixel height means the
+   picture is re-measured against the CURRENT full height every time, so it can grow back as easily as shrink. */
 .mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned {
     grid-template-columns: var(--pb-pic-w) minmax(0, 1fr);
-    grid-template-rows: auto calc(var(--pb-pic-h) + var(--pb-bar-h, 0px));
+    grid-template-rows: auto minmax(0, 1fr);
     align-content: start;
 }
 
 .mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > :is(.pb-figure, .pb-text) {
-    align-self: start;
-    height: calc(var(--pb-pic-h) + var(--pb-bar-h, 0px));
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
 }
 
-/* 1.19.10: the key points match the picture itself, not the picture plus its play bar. */
+/* 1.19.10: the key points match the picture itself, not the picture plus its play bar. 1.19.18: the bar's own
+   height (measured once, not pinned to the whole picture) is the only thing still taken off here. */
 .mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-text {
-    height: var(--pb-pic-h);
+    height: calc(100% - var(--pb-bar-h, 0px));
 }
 
 /* 1.19.11: aligned pages keep the cards on the picture top and bottom edges: waiting cards fade, they no longer tuck down. */
@@ -11673,12 +11682,12 @@ html body.pb-pinned .ll-main {
     border-radius: 50% !important;
 }
 
-/* Tiny softening instead of perfectly square corners; full-width bars stay square. */
+/* 1.19.18: Jamie said 4px was not quite enough softening - bumped to 10px. Full-width bars stay square. */
 .mod-visuallearning,
 .mod-visuallearning *:not(.vl-explainer, .vl-explainer *),
 .mod-visuallearning *:not(.vl-explainer, .vl-explainer *)::before,
 .mod-visuallearning *:not(.vl-explainer, .vl-explainer *)::after {
-    border-radius: 4px !important;
+    border-radius: 10px !important;
 }
 
 .mod-visuallearning.mod-visuallearning .pb-toc-num,

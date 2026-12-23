@@ -56,6 +56,19 @@ class exporter {
     }
 
     /**
+     * This page's own heading for a card, or the approach's generic label when the page has none.
+     *
+     * @param stdClass $page
+     * @param string $card concept, action or outcome
+     * @return string
+     */
+    protected function card_label(stdClass $page, string $card): string {
+        $title = trim((string)($page->{$card . 'title'} ?? ''));
+        return $title !== '' ? format_string($title, true, ['context' => $this->context])
+            : approaches::card_label($this->book, $card);
+    }
+
+    /**
      * A file name stem made from a title.
      *
      * @param string $text
@@ -237,7 +250,7 @@ class exporter {
         foreach ($this->pages as $page) {
             $out .= '## ' . (int)$page->pagenum . '. ' . $page->title . "\n\n";
             foreach (VISUALLEARNING_CARDS as $card) {
-                $out .= '**' . approaches::card_label($this->book, $card) . ':** ' . $page->{$card . 'text'} . "\n\n";
+                $out .= '**' . $this->card_label($page, $card) . ':** ' . $page->{$card . 'text'} . "\n\n";
             }
             if (trim((string)$page->summarytext) !== '') {
                 $out .= '*' . get_string('summarytext', 'mod_visuallearning') . ':* ' . $page->summarytext . "\n\n";
@@ -278,7 +291,7 @@ class exporter {
         foreach ($this->pages as $page) {
             $body .= $p((int)$page->pagenum . '. ' . $page->title, 'Heading1');
             foreach (VISUALLEARNING_CARDS as $card) {
-                $body .= $label(approaches::card_label($this->book, $card), (string)$page->{$card . 'text'});
+                $body .= $label($this->card_label($page, $card), (string)$page->{$card . 'text'});
             }
             if (trim((string)$page->summarytext) !== '') {
                 $body .= $label(get_string('summarytext', 'mod_visuallearning'), (string)$page->summarytext);
