@@ -4697,8 +4697,10 @@
 }
 
 .mod-visuallearning .pb-page-figure.has-diagram .pb-diagram.is-svgscene {
+    /* 1.19.17: the row under the picture is the scrub bar (44px) plus the buttons (42px) plus two gaps, so 104px is
+       reserved, not 54px; with 54px the Play and Try it buttons slid under the bottom bar once the page was heard. */
     /* stylelint-disable-next-line csstree/validator -- Modern CSS the validator does not know yet. */
-    width: min(100cqw, calc((100cqh - 54px) * 1.4286));
+    width: min(100cqw, calc((100cqh - 104px) * 1.4286));
 }
 
 .mod-visuallearning.is-narrow .pb-page-figure.has-diagram .pb-diagram.is-svgscene {

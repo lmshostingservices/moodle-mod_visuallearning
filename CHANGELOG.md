@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.17 - 2026-12-23
+
+- Fixed: on animated pages the "Play animation at normal speed" and "Try it yourself" buttons could be cut off by the bottom bar once the page had been heard. The picture now leaves room for the scrub bar and both buttons, so they are always fully visible.
+
 ## 1.19.16 - 2026-12-23
 
 - Fixed: after opening a lesson with "Continue from page 2", the whole player could sit a few pixels to the left, cutting off the Contents button and the page title. The player can no longer be pushed sideways by the hidden notes panel.
