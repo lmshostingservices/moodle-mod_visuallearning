@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.18 - 2026-12-23
+
+- Tidied the player's narration code so it passes Moodle's own code checks, and brought the automated tests up to date with lessons of up to 30 pages. Nothing changes for teachers or learners, and there is nothing to do after upgrading.
+
 ## 1.19.17 - 2026-12-23
 
 - Fixed: on animated pages the "Play animation at normal speed" and "Try it yourself" buttons could be cut off by the bottom bar once the page had been heard. The picture now leaves room for the scrub bar and both buttons, so they are always fully visible.
