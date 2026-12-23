@@ -11397,7 +11397,7 @@ html body.path-mod-visuallearning #region-main > span#maincontent {
 /* 1.19.1: the player is pinned to the space the page gives it (header under the site bar, bottom bar on the window
    edge, nothing to scroll), and the contents progress block is compact like Content Creator's. */
 .mod-visuallearning.mod-visuallearning.is-pinned {
-    overflow: hidden;
+    overflow: clip;
     margin: 0;
     padding: 0;
 }

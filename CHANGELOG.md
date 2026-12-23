@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.16 - 2026-12-23
+
+- Fixed: after opening a lesson with "Continue from page 2", the whole player could sit a few pixels to the left, cutting off the Contents button and the page title. The player can no longer be pushed sideways by the hidden notes panel.
+
 ## 1.19.15 - 2026-12-23
 
 - Changed: the three text cards no longer grow, lift or show scroll bars when the mouse is over them. Each card now floats up on its own just before its voice starts, the card being read rises a little higher, and the next card arrives as the previous one finishes.
