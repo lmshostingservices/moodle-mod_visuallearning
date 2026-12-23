@@ -78,12 +78,15 @@ TXT;
         return <<<TXT
 Every page has:
 - "title": the concept in 2-7 words (shown as the page heading and in the contents page).
-- "concept": Card 1 - THE IDEA. Exactly 2 sentences stating the concept and why it matters.
-- "action": Card 2 - THE ACTION. Exactly 2 sentences describing ONE specific, concrete thing a person
-  does in a real {$where} workplace to apply the concept. Use a named character
+- "concept": Card 1 - THE IDEA. At least 2 sentences (never only 1) stating the concept and why it matters.
+- "action": Card 2 - THE ACTION. At least 2 sentences (never only 1) describing ONE specific, concrete thing a
+  person does in a real {$where} workplace to apply the concept. Use a named character
   from the cast (see Step 5) doing the action. This is exactly what the picture will show.
-- "outcome": Card 3 - THE OUTCOME. Exactly 2 sentences describing the consequence or positive result of
-  that action (or, where it teaches better, the negative consequence of NOT doing it).
+- "outcome": Card 3 - THE OUTCOME. At least 2 sentences (never only 1) describing the consequence or positive
+  result of that action (or, where it teaches better, the negative consequence of NOT doing it).
+- Each key point also gets its own "_title": a short heading (2-5 words, title case, no full stop) that sums
+  up THAT card alone, the way a good slide heading would ("What it watches", not "Key point 1" and not a
+  restatement of the whole page title). Write "concept_title", "action_title" and "outcome_title" to match.
 
 TXT;
     }
@@ -99,10 +102,13 @@ Example of ONE good page (topic: promoting teamwork, English, Australia):
   title:   "Teams that bond work better"
   concept: "It's important for everyone in a team to get to know each other. People work together
             more easily when they feel connected."
+  concept_title: "Connection Builds Trust"
   action:  "So, supervisor Maya organises a Friday team get-together at the local pub. Everyone relaxes,
             chats over a drink and swaps stories from the week."
+  action_title: "A Friday Team Get-Together"
   outcome: "The team gets to know each other better and starts to trust one another. Back at work,
             they share ideas and help each other more."
+  outcome_title: "Better Work, Together"
   summary: "Teams that take time to bond trust each other and work better together."
   question: {"type": "truefalse", "statement": "Getting to know your teammates makes it harder to
             work together.", "answer": false, "feedback": "Teammates who know each other trust each
