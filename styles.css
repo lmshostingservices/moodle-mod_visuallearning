@@ -11618,3 +11618,83 @@ html body.pb-pinned .ll-main {
     justify-self: start;
     align-self: start;
 }
+
+/* stylelint-disable declaration-no-important -- must beat earlier !important square-corner and card rules. */
+/* ==== 1.19.15: the three text cards (Jamie, 23 Dec 2026) =======================================
+   Hover never moves, grows or lifts a card (it used to scale it, which made scroll bars and tugged
+   the cards off the picture's edges). Each card floats up on its own as its voice starts, and the one
+   being read rises a little higher. Number tiles are circles; every shape gets a tiny 4px softening. */
+.mod-visuallearning.mod-visuallearning .pb-spread .pb-card {
+    animation: none !important;
+    transition:
+        transform .8s cubic-bezier(.22, 1, .36, 1),
+        opacity .7s ease-out,
+        box-shadow .35s ease-out,
+        border-color .3s ease-out;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-cards.is-staged .pb-card.is-waiting {
+    opacity: 0 !important;
+    transform: translateY(32px) !important;
+    pointer-events: none;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-spread .pb-card.is-waiting,
+.mod-visuallearning.mod-visuallearning .pb-spread .pb-card.is-waiting:hover {
+    transform: none !important;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-spread .pb-card.is-speaking,
+.mod-visuallearning.mod-visuallearning .pb-spread .pb-card.is-speaking:hover {
+    opacity: 1 !important;
+    transform: translateY(-8px) !important;
+    border-color: var(--c);
+    box-shadow: inset 0 0 0 1px var(--c), 0 22px 34px -20px var(--c-shadow);
+}
+
+.mod-visuallearning.mod-visuallearning .pb-spread .pb-card.is-done,
+.mod-visuallearning.mod-visuallearning .pb-spread .pb-card.is-done:hover {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-spread .pb-card.is-done:hover {
+    box-shadow: inset 0 0 0 1px var(--c-line), 0 10px 22px -16px var(--c-shadow);
+}
+
+/* The cards may rise above their box without a scroll bar (they fit the picture's height by design). */
+.mod-visuallearning.mod-visuallearning:not(.is-narrow) .pb-spread.is-aligned > .pb-text {
+    overflow: visible;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-card-icon {
+    border-radius: 50% !important;
+}
+
+/* Tiny softening instead of perfectly square corners; full-width bars stay square. */
+.mod-visuallearning,
+.mod-visuallearning *:not(.vl-explainer, .vl-explainer *),
+.mod-visuallearning *:not(.vl-explainer, .vl-explainer *)::before,
+.mod-visuallearning *:not(.vl-explainer, .vl-explainer *)::after {
+    border-radius: 4px !important;
+}
+
+.mod-visuallearning.mod-visuallearning .pb-toc-num,
+.mod-visuallearning.mod-visuallearning .pb-part-num,
+.mod-visuallearning.mod-visuallearning .pb-recap-num,
+.mod-visuallearning.mod-visuallearning .pb-how-num,
+.mod-visuallearning.mod-visuallearning .pb-match-badge,
+.mod-visuallearning.mod-visuallearning .pb-end-badge,
+.mod-visuallearning.mod-visuallearning .pb-step-num,
+.mod-visuallearning.mod-visuallearning .pb-how-icon,
+.mod-visuallearning.mod-visuallearning .pb-card-icon {
+    border-radius: 50% !important;
+}
+
+.mod-visuallearning.mod-visuallearning,
+.mod-visuallearning.mod-visuallearning .pb-stage,
+.mod-visuallearning.mod-visuallearning .pb-topbar,
+.mod-visuallearning.mod-visuallearning .pb-controls {
+    border-radius: 0 !important;
+}
+/* stylelint-enable declaration-no-important */

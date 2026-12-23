@@ -108,6 +108,9 @@ const cardIcon = (key) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentC
  * @param {string} key concept|action|outcome
  * @returns {string} markup
  */
+/** How long a card floats up before its voice starts. */
+const CARD_LEAD_MS = 550;
+
 const cardNumber = (key) => '<span class="pb-card-num">' + (['concept', 'action', 'outcome'].indexOf(key) + 1) + '</span>';
 
 /**
@@ -2140,6 +2143,10 @@ class Player {
             figure.classList.add('has-layers', 'has-diagram');
             // Every visit starts the diagram from the beginning: it builds again as the cards are read.
             first = this.drawDiagram(page, 0);
+            if (page.listened && this.diagram && this.diagram.narrated) {
+                // Heard before: Play the whole animation, the scrub bar and Try it are ready straight away.
+                this.diagram.narrated();
+            }
         } else if (page.cards.some((card) => card.image)) {
             // One picture per card: stacked, each rising into place as its card is read.
             figure.classList.add('has-layers');
@@ -2178,6 +2185,8 @@ class Player {
         this.q('.pb-spread .pb-page-title').innerHTML = page.title;
         const cards = this.q('.pb-cards');
         cards.innerHTML = '';
+        // Cards float in one at a time with the voice, so an unheard page starts with them out of sight.
+        cards.classList.toggle('is-staged', !page.listened);
         page.cards.forEach((card, i) => {
             const el = document.createElement('article');
             el.className = 'pb-card pb-card--' + card.key + ' is-waiting' + (this.data.numbered ? ' is-numbered' : '');
@@ -3038,6 +3047,17 @@ class Player {
             });
             this.focusRecapTile(null);
         }
+        const cardBox = step.type === 'page' ? this.q('.pb-cards') : null;
+        if (cardBox) {
+            // Cards before the one replayed stay on show; the rest float in with their voice.
+            cardBox.querySelectorAll('.pb-card').forEach((el, i) => {
+                if (i < fromCard) {
+                    el.classList.remove('is-waiting', 'is-speaking');
+                    el.classList.add('is-done');
+                }
+            });
+            cardBox.classList.add('is-staged');
+        }
         if (step.type === 'page' && this.pages[step.page].diagram && this.diagram) {
             // Read from the start: the diagram builds up again from card 1, its movement waiting for card 1's clip.
             this.drawDiagram(this.pages[step.page], fromCard);
@@ -3053,6 +3073,13 @@ class Player {
             }
             clip.el.classList.remove('is-waiting');
             clip.el.classList.add('is-speaking');
+            if (cardBox && clip.el.classList.contains('pb-card')) {
+                // The card floats up first and is in place just as the voice starts.
+                await wait(CARD_LEAD_MS);
+                if (token !== this.token) {
+                    return;
+                }
+            }
             if (clip.start) {
                 clip.start();
             }
@@ -3074,10 +3101,13 @@ class Player {
             }
             clip.el.classList.remove('is-speaking');
             clip.el.classList.add('is-done');
-            await wait(420);
+            await wait(cardBox ? 240 : 420);
         }
         if (token === this.token) {
             this.focusRecapTile(null);
+            if (cardBox) {
+                cardBox.classList.remove('is-staged');
+            }
             if (fromCard > 0 && step.type === 'page' && !this.pages[step.page].listened) {
                 // Replaying a later stage must not falsely mark earlier narration as heard.
                 this.narrating = false;

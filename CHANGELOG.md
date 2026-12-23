@@ -2,6 +2,12 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.15 - 2026-12-23
+
+- Changed: the three text cards no longer grow, lift or show scroll bars when the mouse is over them. Each card now floats up on its own just before its voice starts, the card being read rises a little higher, and the next card arrives as the previous one finishes.
+- Changed: the 1, 2, 3 number tiles are circles, and the Listen button, cards, slides and activities have a tiny 4px rounding instead of perfectly square corners (the top and bottom bars stay square).
+- Changed: Play the whole animation, the scrub bar and Try it show from the start on animated pages, greyed out until the page has been heard, and are ready at once on pages already heard.
+
 ## 1.19.14 - 2026-12-23
 
 - Changed: a lesson can now have up to 30 pages (4, 8, 12, 16, 20, 24, 28 or 30), up from 12. Every four pages are still recapped and checked together; a 30-page lesson ends with a recap of two. The lesson price still follows the number of pages.

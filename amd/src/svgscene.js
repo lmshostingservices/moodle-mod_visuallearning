@@ -366,7 +366,8 @@ export const render = (container, spec, options = {}) => {
         button.type = 'button';
         // An MDS secondary button with a play icon (1.14.0: was a custom dark pill).
         button.className = 'vl-svgscene-normal mds-btn btn btn-secondary mds-btn--size-md';
-        button.hidden = true;
+        // Visible from the start but disabled until the page has been heard, so learners can see it is coming.
+        button.disabled = true;
         const playIcon = document.createElement('i');
         playIcon.className = 'fa-solid fa-play';
         playIcon.setAttribute('aria-hidden', 'true');
@@ -525,7 +526,7 @@ export const render = (container, spec, options = {}) => {
         values = Motion.startValues(def);
         tryButton = document.createElement('button');
         tryButton.type = 'button';
-        tryButton.hidden = true;
+        tryButton.disabled = true;
         tryButton.dataset.kind = def.kind;
         setTryButton(false);
         bar.appendChild(tryButton);
@@ -1091,7 +1092,10 @@ export const render = (container, spec, options = {}) => {
          */
         stage(card, ms) {
             if (button) {
-                button.hidden = true;
+                button.disabled = true;
+            }
+            if (tryButton) {
+                tryButton.disabled = true;
             }
             const n = Math.max(1, Math.min(3, card));
             show(String(n), slow);
@@ -1142,12 +1146,14 @@ export const render = (container, spec, options = {}) => {
         narrated() {
             if (button) {
                 button.hidden = false;
+                button.disabled = false;
             }
             if (scrub) {
                 scrub.hidden = false;
             }
             if (tryButton) {
                 tryButton.hidden = false;
+                tryButton.disabled = false;
             }
         },
         /** The whole animation at normal speed. */
