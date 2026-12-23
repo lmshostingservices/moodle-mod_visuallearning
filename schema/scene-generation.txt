@@ -43,6 +43,15 @@ All actions are supported: move, rotate, scale, fade, highlight, draw_path, foll
 emit_particles, merge_particles, split_particles, morph, reveal, hide, flow, pulse, zoom, pan,
 change_colour, change_value, connect, disconnect. Their operation.params and operation.final
 must follow the schema exactly. Camera actions target @camera. Other targets are existing objects.
+Every stage's camera starts at the full scene (x 0, y 0, zoom 1): do not add a zoom/pan action at
+startMs 0 or close to it, so the learner always sees the whole picture the moment a stage begins,
+before anything draws on or is highlighted. Zoom in only once the stage is actually pointing at one
+small or crowded detail the full view would make illegible - never as a default or to vary the
+shot. If a stage zooms or pans in at all, add a later zoom/pan action in that SAME stage, well
+before its duration ends, whose final values return to zoom 1 and x 0 y 0: a stage must never end
+on a crop, because the next stage's camera inherits nothing and the learner loses the whole picture
+when the crop lingers. A stage with nothing small or crowded in it must stay at the full view for
+its whole duration, with no camera action at all.
 Do not add unsupported fields. Identifiers must be globally unique across layers, paths,
 gradients and objects. Use useful object labels and accurate full/stage accessibility descriptions.
 Reduced motion is stage-final. Descriptions must communicate the explanation without movement.

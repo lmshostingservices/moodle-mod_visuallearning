@@ -367,6 +367,24 @@ class scene_validator {
         }
         foreach ($s['stages'] as $stage) {
             $count += count($stage['actions']);
+            // 1.19.19: Jamie (23 Dec 2026) - a card must never end zoomed/panned in. Each stage is its own
+            // independent camera clock (matches scene_timeline.js's initialState: every stage's camera starts
+            // at x0 y0 zoom1), so replay only this stage's own @camera actions in time order and require the
+            // last value written to each camera channel to be back at the base view by the time the stage ends.
+            $camera = ['x' => 0, 'y' => 0, 'zoom' => 1];
+            $cameraacts = array_filter($stage['actions'], fn($a) => $a['target'] === '@camera');
+            usort($cameraacts, fn($a, $b) => $a['startMs'] <=> $b['startMs']);
+            foreach ($cameraacts as $a) {
+                foreach ($a['operation']['final'] as $k => $v) {
+                    $camera[$k] = $v;
+                }
+            }
+            if (
+                $cameraacts
+                    && (abs($camera['zoom'] - 1) > 0.05 || abs($camera['x']) > 1 || abs($camera['y']) > 1)
+            ) {
+                return false;
+            }
             foreach ($stage['actions'] as $i => $a) {
                 $op = $a['operation'];
                 $type = $op['type'];

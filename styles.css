@@ -780,7 +780,10 @@
     display: flex;
     align-items: center;
     gap: .55rem;
-    margin-bottom: .35rem;
+    /* 1.19.19: Jamie (23 Dec 2026, 21:42) - more air between the numbered circle/label row and the
+       sentence below it. Was .35rem (read as cramped); card padding and the dense/denser shrink
+       steps give this room back automatically once a card's own content needs it. */
+    margin-bottom: .75rem;
 }
 
 .mod-visuallearning .pb-card-icon {
@@ -812,8 +815,14 @@
     position: relative;
     z-index: 1;
     margin: 0;
-    font-size: 1.12rem;
-    line-height: 1.55;
+    /* 1.19.19: Jamie (23 Dec 2026, 21:44) - a short key-point sentence in a card this tall read as too
+       small, with empty space below it. Was 1.12rem/1.55 - the existing is-dense/is-denser steps
+       below already shrink this back down the moment a card's own text genuinely needs less room
+       (tightenCards() in player.js only adds those classes when content overflows the picture's
+       height), so raising the base size here does not reintroduce the overflow those steps guard
+       against. */
+    font-size: 1.35rem;
+    line-height: 1.6;
     color: var(--pb-ink);
 }
 
@@ -6348,12 +6357,12 @@
 }
 
 .mod-visuallearning .pb-spread.is-dense .pb-card-head {
-    margin-bottom: .2rem;
+    margin-bottom: .4rem;
 }
 
 .mod-visuallearning .pb-spread.is-dense .pb-card-text {
-    font-size: 1rem;
-    line-height: 1.45;
+    font-size: 1.18rem;
+    line-height: 1.5;
 }
 
 .mod-visuallearning .pb-spread.is-denser .pb-cards {
@@ -6370,8 +6379,8 @@
 }
 
 .mod-visuallearning .pb-spread.is-denser .pb-card-text {
-    font-size: .93rem;
-    line-height: 1.4;
+    font-size: 1.05rem;
+    line-height: 1.42;
 }
 
 /* ---------- Zoom: any picture opens full screen ---------- */

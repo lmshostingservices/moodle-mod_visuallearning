@@ -2,6 +2,12 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.21 - 2026-12-23
+
+- Fixed: 1.19.20's camera fix only updated the SVG-2/SVG-3 tag-based animation system (`data-vl-camera-N`). The separate JSON animated-scene engine (`@camera` zoom/pan actions, used by pages like the circular diagrams in "How a Smoke Alarm Works") had no such rule at all, so a stage could still open already zoomed in and never pull back out. The scene writer is now told every stage starts at the full view, zooms in only for a genuinely small or crowded detail, and must zoom back out again inside that same stage before it ends. A new check also rejects any generated scene that leaves a stage's camera zoomed or panned away from the full view. This changes new animations only — existing lessons keep their stored scenes until regenerated. The LMS Labs server's own copy of this prompt (the shared/credit-based generation path) needs the same text change; this repo's fix covers BYOK generation only.
+- Changed: more gap between a key-point card's numbered circle/label row and the sentence below it.
+- Changed: key-point card text is noticeably larger by default, so a short sentence no longer sits with a lot of empty space in a tall card; the existing auto-shrink for longer text is unchanged.
+
 ## 1.19.20 - 2026-12-23
 
 - Fixed: the AI scene writer was told to "zoom in to the part a card is about" as a default move on every stage, so almost every animated scene zoomed in somewhere even when the full picture already read fine, and a zoomed-in stage did not reliably pull back out before the next stage, losing the learner's sense of the whole picture. The camera now defaults to the full scene view on every stage, and only zooms in when a card is genuinely about one small, hard-to-read part (a tiny detail, a crowded label group); a stage that zooms in is always followed by a stage that pulls back out (or a different close-up), never left parked on the same crop. This changes new animations only — existing lessons keep their stored scenes until regenerated.
