@@ -3040,6 +3040,31 @@ class Player {
         if (!step || !clips.length) {
             return;
         }
+        const cardBox = this.stageNarration(step, clips, fromCard);
+        this.narrating = true;
+        this.paused = false;
+        this.setListenState('playing');
+        this.updateNext();
+        await wait(delay);
+        for (const clip of clips) {
+            if (!await this.narrateClip(clip, cardBox, token)) {
+                return;
+            }
+        }
+        if (token === this.token) {
+            this.finishNarration(step, cardBox, fromCard);
+        }
+    }
+
+    /**
+     * Put the slide's cards and diagram in their waiting state before the voice starts.
+     *
+     * @param {Object} step The current step.
+     * @param {Array} clips The clips about to be read.
+     * @param {number} fromCard First card to read.
+     * @return {HTMLElement|null} The card box when this is a page slide.
+     */
+    stageNarration(step, clips, fromCard) {
         if (step.type !== 'question') {
             clips.forEach((c) => {
                 c.el.classList.remove('is-speaking', 'is-done');
@@ -3062,61 +3087,75 @@ class Player {
             // Read from the start: the diagram builds up again from card 1, its movement waiting for card 1's clip.
             this.drawDiagram(this.pages[step.page], fromCard);
         }
-        this.narrating = true;
-        this.paused = false;
-        this.setListenState('playing');
-        this.updateNext();
-        await wait(delay);
-        for (const clip of clips) {
-            if (token !== this.token) {
-                return;
-            }
-            clip.el.classList.remove('is-waiting');
-            clip.el.classList.add('is-speaking');
-            if (cardBox && clip.el.classList.contains('pb-card')) {
-                // The card floats up first and is in place just as the voice starts.
-                await wait(CARD_LEAD_MS);
-                if (token !== this.token) {
-                    return;
-                }
-            }
-            if (clip.start) {
-                clip.start();
-            }
-            if (clip.tile) {
-                this.focusRecapTile(clip.tile);
-            }
-            const last = clip.urls.length - 1;
-            for (let u = 0; u <= last; u++) {
-                if (token !== this.token) {
-                    return;
-                }
-                // A missing lead-in clip (e.g. the spoken number) is skipped; missing content falls back to a pause.
-                if (clip.urls[u] || u === last) {
-                    await this.playClip(clip.urls[u], clip.text, token);
-                }
-            }
-            if (token !== this.token) {
-                return;
-            }
-            clip.el.classList.remove('is-speaking');
-            clip.el.classList.add('is-done');
-            await wait(cardBox ? 240 : 420);
+        return cardBox;
+    }
+
+    /**
+     * Read one clip aloud, with its card floating in first.
+     *
+     * @param {Object} clip The clip to read.
+     * @param {HTMLElement|null} cardBox The card box, or null outside page slides.
+     * @param {number} token The narration token; a newer one cancels this read.
+     * @return {Promise<boolean>} False if narration was interrupted.
+     */
+    async narrateClip(clip, cardBox, token) {
+        if (token !== this.token) {
+            return false;
         }
-        if (token === this.token) {
-            this.focusRecapTile(null);
-            if (cardBox) {
-                cardBox.classList.remove('is-staged');
+        clip.el.classList.remove('is-waiting');
+        clip.el.classList.add('is-speaking');
+        if (cardBox && clip.el.classList.contains('pb-card')) {
+            // The card floats up first and is in place just as the voice starts.
+            await wait(CARD_LEAD_MS);
+            if (token !== this.token) {
+                return false;
             }
-            if (fromCard > 0 && step.type === 'page' && !this.pages[step.page].listened) {
-                // Replaying a later stage must not falsely mark earlier narration as heard.
-                this.narrating = false;
-                this.paused = false;
-                this.setListenState('idle');
-                this.updateNext();
-            } else {
-                this.onSlideNarrated();
+        }
+        if (clip.start) {
+            clip.start();
+        }
+        if (clip.tile) {
+            this.focusRecapTile(clip.tile);
+        }
+        const last = clip.urls.length - 1;
+        for (let u = 0; u <= last; u++) {
+            if (token !== this.token) {
+                return false;
             }
+            // A missing lead-in clip (e.g. the spoken number) is skipped; missing content falls back to a pause.
+            if (clip.urls[u] || u === last) {
+                await this.playClip(clip.urls[u], clip.text, token);
+            }
+        }
+        if (token !== this.token) {
+            return false;
+        }
+        clip.el.classList.remove('is-speaking');
+        clip.el.classList.add('is-done');
+        await wait(cardBox ? 240 : 420);
+        return true;
+    }
+
+    /**
+     * Tidy up after the last clip of a slide has been read.
+     *
+     * @param {Object} step The current step.
+     * @param {HTMLElement|null} cardBox The card box, or null outside page slides.
+     * @param {number} fromCard First card that was read.
+     */
+    finishNarration(step, cardBox, fromCard) {
+        this.focusRecapTile(null);
+        if (cardBox) {
+            cardBox.classList.remove('is-staged');
+        }
+        if (fromCard > 0 && step.type === 'page' && !this.pages[step.page].listened) {
+            // Replaying a later stage must not falsely mark earlier narration as heard.
+            this.narrating = false;
+            this.paused = false;
+            this.setListenState('idle');
+            this.updateNext();
+        } else {
+            this.onSlideNarrated();
         }
     }
 

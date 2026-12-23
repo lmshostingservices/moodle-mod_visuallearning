@@ -269,13 +269,15 @@ final class picture_modes_test extends \advanced_testcase {
         $this->assertStringContainsString('Rising to the peak is 0 to 90', $text);
     }
 
-    public function test_lessons_come_in_whole_groups_of_four(): void {
+    public function test_lessons_come_in_groups_of_four_up_to_thirty(): void {
         global $CFG;
         require_once($CFG->dirroot . '/mod/visuallearning/lib.php');
-        $this->assertSame([4, 8, 12], array_keys(visuallearning_page_counts()));
+        $this->assertSame([4, 8, 12, 16, 20, 24, 28, 30], array_keys(visuallearning_page_counts()));
         $this->assertSame(4, visuallearning_page_count(3));
         $this->assertSame(8, visuallearning_page_count(5));
-        $this->assertSame(12, visuallearning_page_count(20));
+        $this->assertSame(20, visuallearning_page_count(20));
+        $this->assertSame(30, visuallearning_page_count(29));
+        $this->assertSame(30, visuallearning_page_count(99));
         // Recap numbers restart every four pages, including a short group left by pages added by hand.
         $this->assertSame([1, 2, 3, 4, 1], array_map(fn($i) => visuallearning_recap_number($i, 5), range(0, 4)));
         $this->resetAfterTest();
