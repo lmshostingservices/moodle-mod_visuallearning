@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.14 - 2026-12-23
+
+- Changed: a lesson can now have up to 30 pages (4, 8, 12, 16, 20, 24, 28 or 30), up from 12. Every four pages are still recapped and checked together; a 30-page lesson ends with a recap of two. The lesson price still follows the number of pages.
+
 ## 1.19.13 - 2026-12-22
 
 - Deleting a lesson now also deletes the learners' private notes in it. The player script is rebuilt with Moodle's own tools so it passes Moodle's code checks. No lesson text, price or grade changes.

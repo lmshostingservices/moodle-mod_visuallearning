@@ -1055,7 +1055,7 @@ class requests {
         $sent = json_decode((string)$row->body, true) ?: [];
         if (
             $row->operation === self::IMPORT && !empty($sent['_manual']) &&
-                $DB->count_records('visuallearning_pages', ['visuallearningid' => $book->id]) >= 20
+                $DB->count_records('visuallearning_pages', ['visuallearningid' => $book->id]) >= 30
         ) {
             return 'maxpagesreached';
         }

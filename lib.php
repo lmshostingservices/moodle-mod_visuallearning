@@ -56,7 +56,7 @@ define(
 define('VISUALLEARNING_GROUP_SIZE', 4);
 
 /** Page counts a lesson is written with: whole recap groups. */
-define('VISUALLEARNING_PAGE_COUNTS', [4, 8, 12]);
+define('VISUALLEARNING_PAGE_COUNTS', [4, 8, 12, 16, 20, 24, 28, 30]);
 
 /**
  * The page counts a lesson can be written with: whole groups of four, so every recap shows four square pictures.
@@ -72,7 +72,7 @@ function visuallearning_page_counts(): array {
 }
 
 /**
- * The allowed page count nearest a value (rounded up to a whole group of four, at most 12).
+ * The allowed page count nearest a value (rounded up to the next allowed size, at most 30).
  *
  * @param mixed $value
  * @return int
@@ -90,7 +90,7 @@ function visuallearning_page_count($value): int {
 /**
  * A page's number (1-based) within its recap group.
  *
- * Pages are grouped in fours; lessons are written with 4, 8 or 12 pages. If pages added by hand leave a smaller
+ * Pages are grouped in fours; lessons are written with 4 to 30 pages. If pages added by hand leave a smaller
  * group at the end, it is recapped and checked on its own. Must match pageGroups() in amd/src/player.js.
  *
  * @param int $position 0-based position of the page in the lesson

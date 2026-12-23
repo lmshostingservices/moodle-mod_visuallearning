@@ -191,7 +191,7 @@ if ($action === 'edit' || $action === 'add') {
         $page = $DB->get_record('visuallearning_pages', ['id' => $pageid, 'visuallearningid' => $book->id], '*', MUST_EXIST);
     }
     $count = $DB->count_records('visuallearning_pages', ['visuallearningid' => $book->id]);
-    if ($action === 'add' && $count >= 20) {
+    if ($action === 'add' && $count >= 30) {
         redirect($baseurl, get_string('maxpagesreached', 'mod_visuallearning'), null, \core\output\notification::NOTIFY_ERROR);
     }
     $linkedoutcomes = \mod_visuallearning\local\outcomes::for_cm($cm);
