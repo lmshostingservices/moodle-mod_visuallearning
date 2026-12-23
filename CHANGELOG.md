@@ -2,6 +2,10 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.20 - 2026-12-23
+
+- Fixed: the AI scene writer was told to "zoom in to the part a card is about" as a default move on every stage, so almost every animated scene zoomed in somewhere even when the full picture already read fine, and a zoomed-in stage did not reliably pull back out before the next stage, losing the learner's sense of the whole picture. The camera now defaults to the full scene view on every stage, and only zooms in when a card is genuinely about one small, hard-to-read part (a tiny detail, a crowded label group); a stage that zooms in is always followed by a stage that pulls back out (or a different close-up), never left parked on the same crop. This changes new animations only — existing lessons keep their stored scenes until regenerated.
+
 ## 1.19.19 - 2026-12-23
 
 - Fixed: the picture (and, on an animated page, its "Play animation at normal speed" row) could get smaller each time the Contents panel or Moodle's course index was opened and closed, and showed very small in full screen. The picture now always sizes from the full height available first, and the text cards fit themselves to that height, instead of the other way around.

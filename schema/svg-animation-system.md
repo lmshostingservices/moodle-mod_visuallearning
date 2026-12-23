@@ -130,9 +130,16 @@ SMIL loops, house style); these data-vl-* tags add explainer-video motion on top
 the start of its card's clip to 1 at the end. Tags never contain code. Use them where they help the learner see the
 point, not everywhere.
 - CAMERA. On the root: data-vl-camera-1, -2, -3 = "x y w h", a viewBox for each stage (inherit the one before when
-  left out). Keep the 10:7 shape (w = h x 800/560). Zoom in to the part a card is about (never closer than w 360)
-  and pull back out when the next card widens the view. The camera glides in each stage's first quarter. Anything
-  that must be read in a stage lies inside that stage's camera, 16px from its edges.
+  left out). Keep the 10:7 shape (w = h x 800/560). DEFAULT every stage to the full scene view (the root's own
+  viewBox) — most stages should stay there, and a stage with nothing small or crowded in it must. Zoom a stage in
+  only when that card is genuinely about one small part that the full view would make illegible or cramped (never
+  closer than w 360): a tiny detail (a cell, a bacterium, a single component), a reading or label that would be too
+  small at the full view, or a crowded area whose labels would collide if not enlarged. Zooming in because you can,
+  to vary the shot, or as a default per-card move is wrong: a scene that already reads clearly at the full view
+  stays at the full view. After a stage zooms in, the very next stage pulls back out to the full view (or to its own
+  different close-up if that card also needs one) so the learner regains the whole picture before the next idea —
+  never leave the camera parked on the same tight crop into the following stage. The camera glides in each stage's
+  first quarter. Anything that must be read in a stage lies inside that stage's camera, 16px from its edges.
 - DRAW-ON. data-vl-draw="N" on a stroked path, line, polyline, polygon, rect, circle or ellipse: it draws itself in
   stage N (and stays drawn later). Use it for outlines of the subject in stage 1, arrows, graph lines and guide lines
   as they are mentioned. Optional data-vl-at="a b" (fractions of the stage, default "0 .6") says when.
