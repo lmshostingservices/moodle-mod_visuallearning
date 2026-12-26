@@ -514,6 +514,14 @@ class requests {
                 $body = $plan['body'];
                 $price = (int)$body['maxCredits'];
             }
+            if (
+                !empty($plan['force']) &&
+                    in_array($operation, [self::VOICE, self::OPTION, self::CARD, self::ANIMATION], true)
+            ) {
+                // The teacher explicitly asked to remake this one (not a "create missing" sweep): send it even if
+                // the current media already matches these exact inputs, instead of silently cancelling as alreadymade.
+                $body['_force'] = true;
+            }
             if (in_array($operation, [self::IMAGE, self::COVER, self::OPTION, self::CARD], true)) {
                 $body += self::image_hints($book);
             }
@@ -1064,10 +1072,17 @@ class requests {
             if (!$page) {
                 return 'pagedeleted';
             }
+            // An explicit "Remake…" asked for it regardless of what already exists: still cancel on a real edit
+            // (the inputs genuinely changed since the quote), but never on alreadymade — that would silently defeat
+            // the very request the teacher made.
+            $force = !empty($sent['_force']);
             if ($row->operation === self::ANIMATION) {
                 $prompt = media::svg_prompt($book, $page);
                 if ($prompt === '' || $prompt !== ($sent['prompt'] ?? null)) {
                     return 'changed';
+                }
+                if ($force) {
+                    return '';
                 }
                 return media::svg_current($context, (int)$page->id, media::svg_key($book, $page)) ? 'alreadymade' : '';
             }
@@ -1075,6 +1090,9 @@ class requests {
                 $link = media::card_chain($context, $book, $page)[(int)$row->part] ?? null;
                 if (!$link || $link['prompt'] !== ($sent['prompt'] ?? null)) {
                     return 'changed';
+                }
+                if ($force) {
+                    return '';
                 }
                 return $link['file'] !== null ? 'alreadymade' : '';
             }
@@ -1085,6 +1103,9 @@ class requests {
                 $prompt = media::option_prompts($book, $page)[(int)$row->part] ?? null;
                 if ($prompt !== ($sent['prompt'] ?? null)) {
                     return 'changed';
+                }
+                if ($force) {
+                    return '';
                 }
                 return media::option_current($context, (int)$page->id, (int)$row->part, $prompt) ? 'alreadymade' : '';
             }
@@ -1097,6 +1118,9 @@ class requests {
                     || media::speed($book) !== ($sent['speed'] ?? null)
             ) {
                 return 'changed';
+            }
+            if ($force) {
+                return '';
             }
             return media::clip_current($context, $book, $page, $row->part, $text) ? 'alreadymade' : '';
         }

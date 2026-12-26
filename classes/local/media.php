@@ -1000,7 +1000,7 @@ class media {
                 foreach (self::option_prompts($book, $page) as $option => $prompt) {
                     if ($scope === 'all' || !self::option_current($context, (int)$page->id, $option, $prompt)) {
                         $out[] = ['operation' => 'option', 'targetid' => (int)$page->id, 'part' => (string)$option,
-                            'prompt' => $prompt];
+                            'prompt' => $prompt, 'force' => $scope === 'all'];
                     }
                 }
             }
@@ -1011,7 +1011,7 @@ class media {
                     $remake = $remake || $link['file'] === null;
                     if ($remake) {
                         $out[] = ['operation' => 'card', 'targetid' => (int)$page->id, 'part' => (string)$card,
-                            'prompt' => $link['prompt']];
+                            'prompt' => $link['prompt'], 'force' => $scope === 'all'];
                     }
                 }
             }
@@ -1019,7 +1019,7 @@ class media {
                 $svgkey = self::svg_key($book, $page);
                 if ($scope === 'all' || !self::svg_current($context, (int)$page->id, $svgkey)) {
                     $out[] = ['operation' => 'animation', 'targetid' => (int)$page->id, 'part' => '',
-                        'prompt' => $svgprompt, 'key' => $svgkey];
+                        'prompt' => $svgprompt, 'key' => $svgkey, 'force' => $scope === 'all'];
                 }
             }
             if (in_array('voice', $kinds, true)) {
@@ -1028,7 +1028,8 @@ class media {
                         continue;
                     }
                     if ($scope === 'all' || !self::clip_current($context, $book, $page, $part, $text)) {
-                        $out[] = ['operation' => 'voice', 'targetid' => (int)$page->id, 'part' => $part, 'text' => $text];
+                        $out[] = ['operation' => 'voice', 'targetid' => (int)$page->id, 'part' => $part, 'text' => $text,
+                            'force' => $scope === 'all'];
                     }
                 }
             }
