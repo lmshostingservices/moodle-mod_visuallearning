@@ -2,6 +2,18 @@
 
 All notable changes to mod_visuallearning are documented here.
 
+## 1.19.22 - 2026-12-27
+
+- Fixed: a teacher's explicit "Remake…" on one item (an animation, a voice clip, an option
+  picture, or a card picture) could silently do nothing and charge nothing, because the
+  same guard that stops a bulk "Create missing" sweep from re-buying unchanged work was
+  also blocking a direct remake request for content it judged unchanged. An explicit
+  remake now always goes through, even when nothing about the content changed; a bulk
+  sweep is unaffected and still never re-buys unchanged work, and the request is still
+  correctly cancelled first if the page itself was edited after the remake was asked for
+  (the quote is then stale, and a fresh one is needed). Covered by new automated tests.
+  Nothing to do after upgrading.
+
 ## 1.19.21 - 2026-12-23
 
 - Fixed: 1.19.20's camera fix only updated the SVG-2/SVG-3 tag-based animation system (`data-vl-camera-N`). The separate JSON animated-scene engine (`@camera` zoom/pan actions, used by pages like the circular diagrams in "How a Smoke Alarm Works") had no such rule at all, so a stage could still open already zoomed in and never pull back out. The scene writer is now told every stage starts at the full view, zooms in only for a genuinely small or crowded detail, and must zoom back out again inside that same stage before it ends. A new check also rejects any generated scene that leaves a stage's camera zoomed or panned away from the full view. This changes new animations only — existing lessons keep their stored scenes until regenerated. The LMS Labs server's own copy of this prompt (the shared/credit-based generation path) needs the same text change; this repo's fix covers BYOK generation only.
