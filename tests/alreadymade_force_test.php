@@ -133,8 +133,8 @@ final class alreadymade_force_test extends \advanced_testcase {
         $forced = $this->row(requests::ANIMATION, (int)$page->id, '', ['prompt' => $prompt, '_force' => true]);
         $this->assertSame('', $this->stale($forced), 'Forced: the unchanged scene must now be allowed through.');
 
-        $editedforced = $this->row(requests::ANIMATION, (int)$page->id, '',
-            ['prompt' => 'A completely different scene.', '_force' => true]);
+        $editedbody = ['prompt' => 'A completely different scene.', '_force' => true];
+        $editedforced = $this->row(requests::ANIMATION, (int)$page->id, '', $editedbody);
         $this->assertSame('changed', $this->stale($editedforced), 'Forced never overrides a genuine edit.');
     }
 
@@ -163,8 +163,9 @@ final class alreadymade_force_test extends \advanced_testcase {
         $forced = $this->row(requests::VOICE, (int)$page->id, $part, $base + ['_force' => true]);
         $this->assertSame('', $this->stale($forced), 'Forced: the unchanged clip must now be allowed through.');
 
-        $editedforced = $this->row(requests::VOICE, (int)$page->id, $part,
-            ['text' => 'Completely different narration.', 'voice' => $voice, 'speed' => $speed, '_force' => true]);
+        $newtext = 'Completely different narration.';
+        $editedbody = ['text' => $newtext, 'voice' => $voice, 'speed' => $speed, '_force' => true];
+        $editedforced = $this->row(requests::VOICE, (int)$page->id, $part, $editedbody);
         $this->assertSame('changed', $this->stale($editedforced), 'Forced never overrides a genuine edit.');
     }
 
@@ -202,8 +203,8 @@ final class alreadymade_force_test extends \advanced_testcase {
         $unforced = $this->row(requests::OPTION, (int)$page->id, (string)$option, ['prompt' => $prompt]);
         $this->assertSame('alreadymade', $this->stale($unforced), 'Unforced: unchanged must still block.');
 
-        $forced = $this->row(requests::OPTION, (int)$page->id, (string)$option,
-            ['prompt' => $prompt, '_force' => true]);
+        $forcedbody = ['prompt' => $prompt, '_force' => true];
+        $forced = $this->row(requests::OPTION, (int)$page->id, (string)$option, $forcedbody);
         $this->assertSame('', $this->stale($forced), 'Forced: the unchanged picture must now be allowed through.');
     }
 
