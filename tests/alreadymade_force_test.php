@@ -87,7 +87,7 @@ final class alreadymade_force_test extends \advanced_testcase {
         /** @var \mod_visuallearning_generator $gen */
         $gen = $this->getDataGenerator()->get_plugin_generator('mod_visuallearning');
         $page = $gen->create_page($this->book->id, [
-            'cardprompts' => json_encode(['A friendly scene.', 'The same scene, now showing the dial.', 'The same scene, now showing the result.']),
+            'cardprompts' => json_encode(['A friendly scene.', 'Showing the dial.', 'Showing the result.']),
             'bundleid' => 'test-bundle-0000-0000-000000000000',
         ]);
 
@@ -128,13 +128,14 @@ final class alreadymade_force_test extends \advanced_testcase {
 
         $prompt = media::svg_prompt($this->book, $page);
         $unforced = $this->row(requests::ANIMATION, (int)$page->id, '', ['prompt' => $prompt]);
-        $this->assertSame('alreadymade', $this->stale($unforced), 'Unforced: a real, unchanged scene must still block as alreadymade.');
+        $this->assertSame('alreadymade', $this->stale($unforced), 'Unforced: unchanged must still block.');
 
         $forced = $this->row(requests::ANIMATION, (int)$page->id, '', ['prompt' => $prompt, '_force' => true]);
-        $this->assertSame('', $this->stale($forced), 'Forced: the same unchanged scene must now be allowed through.');
+        $this->assertSame('', $this->stale($forced), 'Forced: the unchanged scene must now be allowed through.');
 
-        $editedforced = $this->row(requests::ANIMATION, (int)$page->id, '', ['prompt' => 'A completely different scene.', '_force' => true]);
-        $this->assertSame('changed', $this->stale($editedforced), 'Forced never overrides a genuine edit: it must still cancel as changed.');
+        $editedforced = $this->row(requests::ANIMATION, (int)$page->id, '',
+            ['prompt' => 'A completely different scene.', '_force' => true]);
+        $this->assertSame('changed', $this->stale($editedforced), 'Forced never overrides a genuine edit.');
     }
 
     /**
@@ -151,17 +152,20 @@ final class alreadymade_force_test extends \advanced_testcase {
         media::save_clip($this->context, $this->book, (int)$page->id, $part, $text, 'fake-mp3-bytes');
         $this->assertTrue(media::clip_current($this->context, $this->book, $page, $part, $text));
 
-        $voice = \mod_visuallearning\local\ai\lmslabs::voice_name((string)$this->book->language, (string)$this->book->voice);
+        $lmslabs = \mod_visuallearning\local\ai\lmslabs::class;
+        $voice = $lmslabs::voice_name((string)$this->book->language, (string)$this->book->voice);
         $speed = media::speed($this->book);
+        $base = ['text' => $text, 'voice' => $voice, 'speed' => $speed];
 
-        $unforced = $this->row(requests::VOICE, (int)$page->id, $part, ['text' => $text, 'voice' => $voice, 'speed' => $speed]);
-        $this->assertSame('alreadymade', $this->stale($unforced), 'Unforced: an unchanged, already-made clip must still block as alreadymade.');
+        $unforced = $this->row(requests::VOICE, (int)$page->id, $part, $base);
+        $this->assertSame('alreadymade', $this->stale($unforced), 'Unforced: unchanged must still block.');
 
-        $forced = $this->row(requests::VOICE, (int)$page->id, $part, ['text' => $text, 'voice' => $voice, 'speed' => $speed, '_force' => true]);
-        $this->assertSame('', $this->stale($forced), 'Forced: the same unchanged clip must now be allowed through.');
+        $forced = $this->row(requests::VOICE, (int)$page->id, $part, $base + ['_force' => true]);
+        $this->assertSame('', $this->stale($forced), 'Forced: the unchanged clip must now be allowed through.');
 
-        $editedforced = $this->row(requests::VOICE, (int)$page->id, $part, ['text' => 'Completely different narration.', 'voice' => $voice, 'speed' => $speed, '_force' => true]);
-        $this->assertSame('changed', $this->stale($editedforced), 'Forced never overrides a genuine edit: it must still cancel as changed.');
+        $editedforced = $this->row(requests::VOICE, (int)$page->id, $part,
+            ['text' => 'Completely different narration.', 'voice' => $voice, 'speed' => $speed, '_force' => true]);
+        $this->assertSame('changed', $this->stale($editedforced), 'Forced never overrides a genuine edit.');
     }
 
     /**
@@ -196,10 +200,11 @@ final class alreadymade_force_test extends \advanced_testcase {
         $this->assertTrue(media::option_current($this->context, (int)$page->id, $option, $prompt));
 
         $unforced = $this->row(requests::OPTION, (int)$page->id, (string)$option, ['prompt' => $prompt]);
-        $this->assertSame('alreadymade', $this->stale($unforced), 'Unforced: an unchanged, already-made option picture must still block as alreadymade.');
+        $this->assertSame('alreadymade', $this->stale($unforced), 'Unforced: unchanged must still block.');
 
-        $forced = $this->row(requests::OPTION, (int)$page->id, (string)$option, ['prompt' => $prompt, '_force' => true]);
-        $this->assertSame('', $this->stale($forced), 'Forced: the same unchanged option picture must now be allowed through.');
+        $forced = $this->row(requests::OPTION, (int)$page->id, (string)$option,
+            ['prompt' => $prompt, '_force' => true]);
+        $this->assertSame('', $this->stale($forced), 'Forced: the unchanged picture must now be allowed through.');
     }
 
     /**
@@ -214,7 +219,7 @@ final class alreadymade_force_test extends \advanced_testcase {
         $gen = $this->getDataGenerator()->get_plugin_generator('mod_visuallearning');
         $page = $gen->create_page($this->book->id, [
             'title' => 'Ohms Law',
-            'cardprompts' => json_encode(['A friendly scene.', 'The same scene, now showing the dial.', 'The same scene, now showing the result.']),
+            'cardprompts' => json_encode(['A friendly scene.', 'Showing the dial.', 'Showing the result.']),
         ]);
 
         $chain = media::card_chain($this->context, $this->book, $page);
@@ -229,9 +234,9 @@ final class alreadymade_force_test extends \advanced_testcase {
         }
 
         $unforced = $this->row(requests::CARD, (int)$page->id, '1', ['prompt' => $card1['prompt']]);
-        $this->assertSame('alreadymade', $this->stale($unforced), 'Unforced: an unchanged, already-made card picture must still block as alreadymade.');
+        $this->assertSame('alreadymade', $this->stale($unforced), 'Unforced: unchanged must still block.');
 
         $forced = $this->row(requests::CARD, (int)$page->id, '1', ['prompt' => $card1['prompt'], '_force' => true]);
-        $this->assertSame('', $this->stale($forced), 'Forced: the same unchanged card picture must now be allowed through.');
+        $this->assertSame('', $this->stale($forced), 'Forced: the unchanged picture must now be allowed through.');
     }
 }
